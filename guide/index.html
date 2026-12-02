@@ -1,0 +1,182 @@
+<!doctype html>
+<!--
+  מדריך החלטה: מניות — כלי מקומי
+  =================================
+  פותחים את הקובץ הזה בכרום (לחיצה כפולה). הכל רץ במחשב, בלי אינטרנט.
+
+  מבנה הקבצים:
+    index.html        — הקובץ הזה: מבנה הפאנל ושני עמודי הדוח
+    css/style.css     — העיצוב (מסך + הדפסה)
+    js/data.js        — נתוני ברירת המחדל (הענקות, תרחישים, הנחות)
+    js/tax.js         — חישוב המס
+    js/simulate.js    — הסימולציה ושש האפשרויות
+    js/charts.js      — הגרפים (SVG)
+    js/report.js      — ממלא את הדוח במספרים ובטקסט
+    js/app.js         — הפאנל: קלט, שמירה, טעינה, הדפסה
+    fonts/            — הגופנים (כדי שהעברית תיראה אותו דבר גם בלי אינטרנט)
+
+  בדוח, כל אלמנט עם id מתמלא ב-report.js. הטקסטים הקבועים כתובים כאן ישירות.
+-->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מדריך החלטה · RSU Buddy</title>
+<link rel="stylesheet" href="css/style.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QW1LPEEZMQ"></script>
+<script src="/assets/analytics.js"></script>
+<script src="/assets/consent.js" defer></script>
+<script src="/assets/tour.js" defer></script>
+</head>
+<body data-tool="guide">
+<p class="rsu-alpha" role="note">גרסת אלפא לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<nav class="rsu-bar no-print" aria-label="ניווט ראשי">
+  <a class="rsu-brand" href="/">RSU Buddy</a>
+  <div class="rsu-links">
+    <a href="/calculator/">מחשבון מכירה</a>
+    <a href="/guide/" aria-current="page">מדריך החלטה</a>
+    <a href="/simulator/">סימולטור</a>
+    <a href="/about/">אודות ופרטיות</a>
+  </div>
+</nav>
+<p class="rsu-mobile-note no-print">הכלי הזה עובד הכי טוב במסך של מחשב.</p>
+
+
+<!-- ===================== הפאנל (לא מודפס) ===================== -->
+<aside id="panel" class="no-print">
+  <div class="panel-head">
+    <h1>מדריך החלטה: הגדרות</h1>
+    <div class="panel-actions">
+      <button id="btn-print" class="primary">הדפסה / PDF</button>
+      <button id="btn-save">שמירת הגדרות</button>
+      <label class="button">טעינת הגדרות<input id="file-load" type="file" accept=".json" hidden></label>
+      <button id="btn-reset">ברירת מחדל</button>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+  <!-- התוכן נבנה ב-app.js מתוך רשימת השדות -->
+  <div id="panel-body"></div>
+</aside>
+
+<!-- ===================== הדוח ===================== -->
+<main id="report">
+
+  <!-- ---------- עמוד 1: תמונה כללית ---------- -->
+  <section class="page">
+    <header>
+      <div>
+        <h1>מדריך החלטה: מניות <span data-fill="company"></span></h1>
+        <div class="sub">שש דרכים לעשר השנים הקרובות, ומה כל אחת משאירה לך ביד</div>
+      </div>
+      <div class="meta"><span data-fill="version"></span> · <span data-fill="date"></span><br>עמוד 1 מתוך 2: תמונה כללית</div>
+    </header>
+
+    <div class="facts">
+      <div class="fact"><span>אחזקה</span><b id="f-shares"></b><small>לפי הנתונים שהוזנו בטבלת ההענקות</small></div>
+      <div class="fact"><span>שווי לפני מס</span><b id="f-gross"></b><small id="f-gross-note"></small></div>
+      <div class="fact hl"><span>היום, נטו</span><b id="f-today"></b><small id="f-today-note"></small></div>
+      <div class="fact"><span>מה השוק מתמחר</span><b id="f-return"></b><small id="f-return-note"></small></div>
+    </div>
+
+    <div class="netnote">
+      <div>
+        <p><b>כל הסכומים נטו:</b> כסף ביד אם מוכרים הכל באותו יום, אחרי מס, במיליוני ₪. משווים לשווי נטו היום.</p>
+        <p><b>התמורה ממכירות לא נצרכת:</b> היא מושקעת בקרן מדד עולמית. חיים מהכרית ומההכנסות האחרות.</p>
+        <p><b id="n-paths"></b> לכל אפשרות, בהנחה שהמחיר של היום הוגן. הפירוט בעמוד 2.</p>
+      </div>
+      <div class="legend">
+        <div><svg width="44" height="12" viewBox="0 0 44 12"><path d="M5,2 H3 V10 H5" fill="none" stroke="#8b95a1" stroke-width="1.3"/><line x1="3" x2="41" y1="6" y2="6" stroke="#8b95a1" stroke-width="1.6"/><path d="M39,2 H41 V10 H39" fill="none" stroke="#8b95a1" stroke-width="1.3"/><circle cx="20" cy="6" r="3.2" fill="#8b95a1" stroke="#fff"/></svg><span><b>אפור:</b> בעוד 5 שנים (<span id="lg-y5"></span>)</span></div>
+        <div><svg width="44" height="12" viewBox="0 0 44 12"><path d="M5,2 H3 V10 H5" fill="none" stroke="#2b3a67" stroke-width="1.3"/><line x1="3" x2="41" y1="6" y2="6" stroke="#2b3a67" stroke-width="2.6"/><path d="M39,2 H41 V10 H39" fill="none" stroke="#2b3a67" stroke-width="1.3"/><circle cx="20" cy="6" r="3.2" fill="#2b3a67" stroke="#fff"/></svg><span><b>כחול:</b> בעוד 10 שנים (<span id="lg-y10"></span>)</span></div>
+        <div><span class="legend-icon">[ &nbsp;●&nbsp; ]</span><span>סוגר שמאלי = רע (1 מתוך 10), נקודה = חציון, סוגר ימני = טוב (1 מתוך 10)</span></div>
+        <div><svg width="44" height="12" viewBox="0 0 44 12"><rect x="0" y="0" width="22" height="12" fill="#fbecea"/><line x1="22" x2="22" y1="0" y2="12" stroke="#b3362d" stroke-width="1.3"/></svg><span><b class="red">אדום:</b> השווי נטו היום. משמאלו: פחות מהיום</span></div>
+      </div>
+    </div>
+
+    <div class="opts">
+      <div class="opt head"><div>האפשרות</div><div>מה מקבלים ובמה מוותרים</div><div id="axis-head"></div></div>
+      <div id="opt-rows"></div>
+    </div>
+    <div class="small">הציר לוגריתמי: כל שנתה היא בערך פי 2 מהקודמת, כך שגם סכומים קטנים וגם גדולים נכנסים לאותה שורה וההפרשים באחוזים נראים בגודל אמיתי.</div>
+
+    <div class="take">
+      <h3>מה המספרים אומרים</h3>
+      <ul id="takeaways"></ul>
+    </div>
+
+    <div class="foot" id="foot1"></div>
+  </section>
+
+  <!-- ---------- עמוד 2: פירוט ---------- -->
+  <section class="page">
+    <header>
+      <div>
+        <h1>פירוט: הסימולציה וההנחות</h1>
+        <div class="sub">איך נוצרו העתידים, מה הם אומרים על המחיר, ומה עולה גידור</div>
+      </div>
+      <div class="meta"><span data-fill="version"></span> · <span data-fill="date"></span><br>עמוד 2 מתוך 2: פירוט</div>
+    </header>
+
+    <div class="sec">
+      <h2>הסימולציה: איפה המניה תהיה בעוד 10 שנים</h2>
+      <p class="lead" id="sim-lead"></p>
+      <div class="simgrid">
+        <div>
+          <div id="hist"></div>
+          <div class="kv" id="hist-note"></div>
+        </div>
+        <div>
+          <table>
+            <thead><tr><th>תרחיש</th><th class="num">סיכוי<br>לפי השוק</th><th class="num">לפי<br>ההשקפה שלך</th><th class="num">צמיחת<br>הכנסות</th><th class="num">רווח<br>נקי</th><th class="num">מכפיל</th><th class="num">מחיר<br>בעוד 10</th><th class="num">תשואה<br>בשנה</th></tr></thead>
+            <tbody id="scen-rows"></tbody>
+          </table>
+          <p class="small">צמיחת הכנסות בשנה. רווח נקי כאחוז מההכנסות בשנה העשירית. מחיר = רווח למניה × מכפיל, לפני התנודה האקראית. התשואה ממחיר היום.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>מכפיל הרווח, לפי רבעון</h2>
+      <p class="lead" id="pe-lead"></p>
+      <div id="pe-chart"></div>
+    </div>
+
+    <div class="two">
+      <div class="box">
+        <h3>אם ההשקפה שלך נכונה</h3>
+        <p class="small" id="view-lead"></p>
+        <table>
+          <thead><tr><th>אפשרות</th><th class="num">חציון<br>לפי השוק</th><th class="num">לפי ההשקפה שלך<br>רע · חציון · טוב</th><th class="num">פחות<br>מהיום</th><th class="num" id="view-target-head"></th></tr></thead>
+          <tbody id="view-rows"></tbody>
+        </table>
+      </div>
+      <div class="box">
+        <h3>כמה עולה הגידור (אפשרות 2)</h3>
+        <ul id="hedge-list"></ul>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>הנחות</h2>
+      <ul class="assume" id="assumptions"></ul>
+    </div>
+
+    <div class="foot">אין זה ייעוץ השקעות או מס. הסימולציה מראה טווח של עתידים אפשריים לפי הנחות, לא תחזית.</div>
+  </section>
+</main>
+
+<!-- הסדר חשוב: כל קובץ משתמש בפונקציות מהקבצים שלפניו -->
+<script src="js/data.js"></script>
+<script src="js/tax.js"></script>
+<script src="js/simulate.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/report.js"></script>
+<script src="js/app.js"></script>
+<footer class="rsu-foot no-print">
+  <p>מידע וחישובים כלליים, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. <a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="/about/#privacy">פרטיות</a></p>
+  <p>שאלות, באגים ומשוב: <a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
+</footer>
+</body>
+</html>

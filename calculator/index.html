@@ -1,0 +1,1053 @@
+<!doctype html>
+<!--
+  מחשבון מכירה שנתית: מניות 102 במסלול הוני
+  ==========================================
+  קובץ אחד, רץ בדפדפן בלי אינטרנט. שום נתון לא יוצא מהמחשב.
+
+  המודל (ראו המסמך "מימוש מניות 102 במסלול הוני: מזעור המס הכולל"):
+    1. לכל מענק:  r_k = min(f_k, P) / P   = חלק הרכיב הפירותי בשווי המניה.
+    2. של כל מה שנשאר:  r* = F_rem / V_rem.
+    3. ממשים רכיב פירותי  F = min(r*·S , B − L)   (B = תקרת המדרגה, L = הכנסת עבודה).
+    4. בוחרים שני מענקים משני צדי ρ = F/S, ומחלקים ביניהם בנוסחה סגורה:
+         x_b = (S/P)·(ρ − r_a)/(r_b − r_a),   x_a = S/P − x_b
+    5. מחשבים את המס, ומחפשים את סכום הברוטו S שנותן את הנטו המבוקש.
+
+  גרסה: ראו APP_VERSION בתחילת הסקריפט. מעלים אותה בכל שינוי.
+
+  מבנה הקוד: עיצוב (style) → מבנה הדף (body) → בסקריפט: נתוני דוגמה, מס, הקצאה, גרפים, ממשק.
+-->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחשבון מכירה שנתית · RSU Buddy</title>
+<style>
+  :root {
+    --ink: #17212b; --ink-2: #4a5663; --ink-3: #7a8591; --line: #dde2e8; --soft: #f3f5f8;
+    --accent: #2b3a67; --fruit: #d98a2b; --gain: #3d6fb6; --net: #2e8a57; --bad: #b3362d; --bg: #eef1f4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 "Segoe UI", Arial, "Noto Sans Hebrew", sans-serif; }
+  header { padding: 16px 20px 6px; }
+  h1 { margin: 0; font-size: 22px; color: var(--accent); }
+  header p { margin: 4px 0 0; color: var(--ink-2); }
+  header p.version { font-size: 12px; color: var(--ink-3); }
+  main { display: grid; grid-template-columns: 520px 1fr; gap: 16px; padding: 12px 20px 30px; align-items: start; }
+  @media (max-width: 1000px) { main { grid-template-columns: minmax(0, 1fr); } main > section, .card { min-width: 0; } }
+  @media (max-width: 700px) { table.grants { display: block; overflow-x: auto; } }
+  main > section.card { margin: 0; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card + .card { margin-top: 14px; }
+  h2 { margin: 0 0 8px; font-size: 15px; color: var(--accent); }
+  label.f { display: flex; flex-direction: column; gap: 3px; font-weight: 500; }
+  label.f small { color: var(--ink-3); font-weight: 400; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+  input { font: inherit; padding: 5px 7px; border: 1px solid #cdd4dc; border-radius: 6px; width: 100%; background: #fff; }
+  select { font: inherit; padding: 5px 7px; border: 1px solid #cdd4dc; border-radius: 6px; width: 100%; background: #fff; }
+  input:focus { outline: 2px solid #c0cae6; border-color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; }
+  th { font-size: 12px; color: var(--ink-2); font-weight: 600; text-align: start; padding: 3px 3px; border-bottom: 1px solid var(--line); }
+  td { padding: 2px 3px; }
+  .grants td input { padding: 3px 5px; font-size: 13px; }
+  .grants input[type=month] { min-width: 118px; }
+  .grants input[type=number] { min-width: 64px; }
+  .grants td:first-child input { width: 80px; }
+  button { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--soft); cursor: pointer; }
+  button:hover { background: #e7ebf0; }
+  button.x { padding: 0 7px; color: var(--ink-3); }
+  .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 8px; flex-wrap: wrap; }
+  details summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: 4px; }
+  details .grid2 { margin-top: 8px; }
+  .big { font-size: 20px; font-weight: 700; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 700px) { .kpis { grid-template-columns: 1fr 1fr; } }
+  .kpi { background: var(--soft); border-radius: 8px; padding: 8px 10px; }
+  .kpi span { display: block; font-size: 12px; color: var(--ink-2); }
+  .kpi b { font-size: 19px; }
+  .sell { font-size: 16px; margin: 10px 0 0; min-height: 2.9em; }
+  #exec-note { min-height: 2.9em; flex: 1; }
+  button:disabled { opacity: .45; cursor: default; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+  .field > label { font-weight: 600; font-size: 13.5px; }
+  .field small { color: var(--ink-3); font-size: 12px; line-height: 1.35; }
+  .field small:empty { display: none; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; align-self: flex-start; }
+  .seg button { border: 0; border-radius: 0; background: #fff; padding: 5px 12px; }
+  .seg button + button { border-inline-start: 1px solid var(--line); }
+  .seg button.on { background: var(--accent); color: #fff; }
+  input[readonly] { background: var(--soft); color: var(--ink-2); }
+  .inline { display: flex; gap: 8px; align-items: stretch; }
+  .inline input { flex: 1; min-width: 0; }
+  .inline button { white-space: nowrap; }
+  .adv { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .adv h3 { margin: 12px 0 0; font-size: 12.5px; color: var(--ink-3); font-weight: 600; letter-spacing: .02em; }
+  .adv .grid2 { align-items: start; }
+  .adv .field { margin-top: 6px; }
+  .hint { margin: 6px 0 0; color: var(--ink-3); font-size: 12px; line-height: 1.4; }
+  .small-btn { margin-top: 6px; font-size: 12.5px; padding: 4px 8px; }
+  .filebtn { display: inline-block; font-size: 13px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--soft); cursor: pointer; }
+  .filebtn:hover { background: #e7ebf0; }
+  .sell b { color: var(--accent); }
+  .warn { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #fbecea; color: var(--bad); }
+  .note { color: var(--ink-2); font-size: 13px; margin: 6px 0 0; }
+  svg { width: 100%; height: auto; display: block; direction: ltr; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+  .linekey { margin: 0 0 4px; font-size: 13px; }
+  .linekey i.ln { width: 18px; height: 0; border-top: 2.5px dashed; border-radius: 0; vertical-align: 3px; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-inline-end: 4px; vertical-align: -1px; }
+  .sumtable td, .sumtable th { padding: 4px 6px; font-size: 13px; }
+  .sumtable td.num, .sumtable th.num { text-align: left; direction: ltr; }
+  .demo { margin: 0 0 10px; padding: 7px 10px; border-radius: 8px; background: #fff6e5; color: #8a5a12; font-size: 13px; }
+  .explain { margin: 8px 0 0; padding: 8px 10px; border-inline-start: 3px solid var(--accent); background: var(--soft); border-radius: 0 6px 6px 0; font-size: 13px; color: var(--ink-2); }
+  .explain b { color: var(--ink); }
+  .wide { grid-column: 1 / -1; }
+  .brackets-info { margin-top: 8px; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { background: #22305a; }
+  button.danger { background: #b3362d; color: #fff; border-color: #b3362d; }
+  button.danger:hover { background: #962c25; }
+  .ledger td, .ledger th { font-size: 12.5px; padding: 4px 5px; border-bottom: 1px solid #eef1f4; vertical-align: top; }
+  .ledger td.num { direction: ltr; text-align: right; white-space: nowrap; }
+  .ledger-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 700px) { .ledger-sum { grid-template-columns: 1fr 1fr; } }
+  .brackets-info table { max-width: 360px; margin-top: 6px; }
+  .faq details { border-top: 1px solid var(--line); padding: 8px 0; }
+  .faq details:first-of-type { border-top: 0; }
+  .faq summary { color: var(--ink); font-weight: 600; }
+  .faq p, .model p, .model li { color: var(--ink-2); font-size: 13.5px; }
+  .faq p { margin: 6px 0 0; }
+  .model h3 { font-size: 14px; margin: 14px 0 4px; color: var(--ink); }
+  .model code, .formula { font-family: Consolas, "Courier New", monospace; direction: ltr; unicode-bidi: embed; background: var(--soft); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  .formula { display: block; padding: 6px 10px; margin: 6px 0; text-align: left; white-space: pre; overflow-x: auto; }
+  .model ol, .model ul { margin: 4px 0; padding-inline-start: 20px; }
+</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QW1LPEEZMQ"></script>
+<script src="/assets/analytics.js"></script>
+<script src="/assets/consent.js" defer></script>
+<script src="/assets/tour.js" defer></script>
+</head>
+<body data-tool="calculator">
+<p class="rsu-alpha" role="note">גרסת אלפא לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<nav class="rsu-bar no-print" aria-label="ניווט ראשי">
+  <a class="rsu-brand" href="/">RSU Buddy</a>
+  <div class="rsu-links">
+    <a href="/calculator/" aria-current="page">מחשבון מכירה</a>
+    <a href="/guide/">מדריך החלטה</a>
+    <a href="/simulator/">סימולטור</a>
+    <a href="/about/">אודות ופרטיות</a>
+  </div>
+</nav>
+<p class="rsu-mobile-note no-print">הכלי הזה עובד הכי טוב במסך של מחשב.</p>
+
+<header>
+  <h1>מחשבון מכירה שנתית: מניות 102 במסלול הוני</h1>
+  <p>כמה מניות למכור, מאילו מענקים, וכמה מס תשלם, כך שהמס הכולל לאורך כל שנות המכירה יהיה הנמוך ביותר. החישוב רץ בדפדפן שלך, והמספרים שאתה מזין לא יוצאים מהמחשב.</p>
+  <p class="version" id="app-version"></p>
+</header>
+
+<main>
+  <!-- ======== קלט ======== -->
+  <section>
+    <div class="card">
+      <h2>1. המענקים שלך</h2>
+      <p class="demo" id="demo-note">המספרים בטבלה הם <b>הדוגמה של האתר</b>: עובד בדוי שעזב את גוגל במרץ 2025, עם 5 הענקות של 100 אלף ₪. החליפו אותם בנתונים שלכם מהפורטל או מהנאמן: כמה מניות נשארו, הרכיב הפירותי שמופיע לכל מענק, כמה מניות הוענקו במקור, ותאריך ההענקה.</p>
+      <table class="grants">
+        <thead><tr><th>מענק</th><th>מניות שבידך</th><th>רכיב פירותי בפורטל (₪)</th><th>מניות שהוענקו</th><th>תאריך הענקה</th><th></th></tr></thead>
+        <tbody id="grant-rows"></tbody>
+      </table>
+      <div class="row"><span class="note" id="grant-total"></span><span><button id="add-grant">הוספת מענק</button> <button id="reset-all" class="danger">איפוס נתונים</button></span></div>
+      <div class="row">
+        <span class="note" id="io-note">שמירה וטעינה של טבלת המענקים כקובץ אקסל.</span>
+        <span><button id="export-xlsx">ייצוא לאקסל</button> <label class="filebtn">ייבוא מאקסל<input id="import-file" type="file" accept=".xlsx,.csv" hidden></label></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. השוק</h2>
+      <div class="grid2">
+        <label class="f">מחיר מניה ($)<input id="price" type="number" step="any"></label>
+        <label class="f">שער דולר (₪)<input id="fx" type="number" step="any"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. השנה</h2>
+      <div class="field">
+        <label for="net">כמה כסף אתה צריך השנה (₪ נטו)</label>
+        <div class="seg" role="group">
+          <button id="mode-manual" type="button">סכום שאני מזין</button>
+          <button id="mode-max" type="button">מקסימום בלי מס יסף</button>
+        </div>
+        <input id="net" type="number" step="any">
+        <small id="max-note"></small>
+      </div>
+      <div class="field">
+        <label for="labor">הכנסת עבודה השנה (₪)</label>
+        <input id="labor" type="number" step="any">
+        <small>משכורת, דמי אבטלה. בלי המכירה עצמה.</small>
+      </div>
+
+      <details class="adv">
+        <summary>מתקדם</summary>
+
+        <h3>השנה</h3>
+        <div class="grid2">
+          <div class="field"><label for="saleMonth">חודש המכירה</label><input id="saleMonth" type="month"></div>
+          <div class="field"><label for="capital">הכנסה הונית אחרת השנה (₪)</label><input id="capital" type="number" step="any"><small>ריבית, דיבידנדים, רווחים אחרים</small></div>
+        </div>
+
+        <h3>מס</h3>
+        <div class="grid2">
+          <div class="field"><label for="maxBracket">המדרגה המקסימלית לרכיב הפירותי</label>
+            <select id="maxBracket">
+              <option value="0">10%</option><option value="1">14%</option><option value="2">20%</option>
+              <option value="3">31%</option><option value="4">35%</option><option value="5">ללא הגבלה</option>
+            </select>
+            <small id="ceiling-ils"></small></div>
+          <div class="field"><label for="points">נקודות זיכוי</label><input id="points" type="number" step="any"><small>לתושב 2.25. ילדים, תואר וכו' מוסיפים</small></div>
+        </div>
+        <p class="hint">עד איזו מדרגת מס מותר לרכיב הפירותי להגיע השנה. מעליה המחשבון עובר למענקים עם רכיב פירותי נמוך. ברירת המחדל היא 20%: מעליה הרכיב הפירותי ממוסה ב-31% ומעלה, יותר מה-25% של רווח הון.</p>
+
+        <h3>המכירה הבאה</h3>
+        <div class="grid2">
+          <div class="field"><label for="growth">צמיחה שנתית של המניה (%)</label><input id="growth" type="number" step="any"></div>
+          <div class="field"><label for="inflation">אינפלציה שנתית (%)</label><input id="inflation" type="number" step="any"></div>
+        </div>
+        <p class="hint">משפיעות רק על ההצעה למכירה הבאה אחרי "בצע": הצמיחה מעלה את המחיר, והאינפלציה את הסכום הנדרש. לפני כל מכירה אמיתית עדכן את המחיר והשער בפועל. מדרגות המס מוצמדות ב-2.5% בשנה מ-2028 בכל מקרה.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ======== תוצאות ======== -->
+  <section>
+    <div class="card">
+      <div class="kpis">
+        <div class="kpi"><span>מוכרים (ברוטו)</span><b id="k-gross"></b></div>
+        <div class="kpi"><span>מס</span><b id="k-tax"></b></div>
+        <div class="kpi"><span>נכנס לחשבון (נטו)</span><b id="k-net"></b></div>
+        <div class="kpi"><span>מס ממוצע</span><b id="k-rate"></b></div>
+      </div>
+      <p class="sell" id="sell-line"></p>
+      <div id="warnings"></div>
+      <div class="row">
+        <span class="note" id="exec-note">אחרי שמכרת בפועל, לחץ כדי לרשום את המכירה. האחזקה תתעדכן, והמחשבון יעבור למכירה הבאה.</span>
+        <button id="execute" class="primary">בצע את המכירה המוצעת</button>
+      </div>
+    </div>
+
+
+    <div class="card">
+      <h2>אילו מענקים ולמה</h2>
+      <div id="chart-grants"></div>
+      <div class="explain" id="grants-note"></div>
+    </div>
+
+    <div class="card">
+      <h2>איך המכירה ממלאת את מדרגות המס</h2>
+      <div id="chart-brackets"></div>
+      <div class="explain" id="brackets-note"></div>
+      <details class="brackets-info">
+        <summary>מדרגות מס הכנסה 2026</summary>
+        <table class="sumtable">
+          <tr><th>הכנסה שנתית (₪)</th><th class="num">שיעור המס</th></tr>
+          <tr><td>עד 84,120</td><td class="num">10%</td></tr>
+          <tr><td>84,121 עד 120,720</td><td class="num">14%</td></tr>
+          <tr><td>120,721 עד 228,000</td><td class="num">20%</td></tr>
+          <tr><td>228,001 עד 301,200</td><td class="num">31%</td></tr>
+          <tr><td>301,201 עד 560,280</td><td class="num">35%</td></tr>
+          <tr><td>מעל 560,280</td><td class="num">47%</td></tr>
+        </table>
+        <p class="note">המדרגות חלות על הכנסת עבודה, ובכלל זה הרכיב הפירותי. מהמס מנכים נקודות זיכוי: 2,904 ₪ לשנה לכל נקודה (לתושב 2.25 נקודות, כלומר 6,534 ₪). על כל ההכנסות יחד מעל 721,560 ₪ בשנה משלמים מס יסף של 3%, ועל רווח הון מעל הסף עוד 2%. רווח הון ממוסה ב-25% ללא תלות במדרגות. המדרגות והסף קפואים עד סוף 2027.</p>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>לאן הולך הכסף</h2>
+      <div id="chart-money"></div>
+      <div class="explain" id="money-note"></div>
+      <table class="sumtable" id="sum-table"></table>
+    </div>
+  </section>
+
+  <!-- ======== יומן המכירות (תמיד באותו מקום) ======== -->
+  <section class="card wide" id="ledger-card">
+    <h2>המכירות שבוצעו</h2>
+    <p class="note" id="ledger-empty">עוד לא נרשמו מכירות. אחרי שמכרת בפועל, לחץ "בצע את המכירה המוצעת" כדי לרשום את המכירה ולראות כאן את התזרים ואת יתרת האחזקה.</p>
+    <div id="ledger-body">
+      <div class="ledger-sum" id="ledger-sum"></div>
+      <div id="ledger-chart"></div>
+      <div style="overflow-x:auto"><table class="ledger" id="ledger-table"></table></div>
+    </div>
+    <div class="row"><span class="note">מכירה נוספת באותה שנה מחושבת יחד עם המכירות הקודמות של אותה שנה, כך שהמדרגות וסף מס היסף נשארים נכונים.</span><button id="undo">ביטול המכירה האחרונה</button></div>
+  </section>
+
+  <!-- ======== שאלות והסברים ======== -->
+  <section class="card faq wide">
+    <h2>שאלות נפוצות</h2>
+    <details open>
+      <summary>למה לא פשוט למכור קודם את המענקים החדשים?</summary>
+      <p>במענקים החדשים רוב השווי הוא רכיב פירותי, שממוסה כמו משכורת. אם מוכרים אותם ראשונים, הרבה רכיב פירותי נכנס לשנה אחת ועולה למדרגות של 31% ו-35%. בשנים הבאות יישאר רכיב פירותי קטן, והמדרגות הזולות שלהן יישארו לא מנוצלות. המס של השנה הראשונה אולי ייראה נמוך, אבל המס הכולל לאורך השנים יהיה גבוה יותר.</p>
+    </details>
+    <details>
+      <summary>אם אמכור מענק לפני שעברו 24 חודשים, כל התמורה תמוסה כמו משכורת במדרגות נמוכות. זה לא עדיף?</summary>
+      <p>זה נכון למס של אותה שנה, אבל כמעט אף פעם לא למס הכולל. שתי סיבות:</p>
+      <p><b>1. הרווח קטן.</b> במענק חדש רוב השווי הוא ממילא רכיב פירותי, ואותו משלמים כמו משכורת בכל מקרה, לפני 24 חודשים או אחרי. מכירה מוקדמת משנה רק את החלק הקטן של רווח ההון: במקום 25% הוא ממוסה במדרגה שלכם, נניח 20%. החיסכון הוא 5% מרווח ההון של המענק, בדרך כלל כמה אלפי שקלים.</p>
+      <p><b>2. יש מחיר.</b> כל הרכיב הפירותי של המענק נדחס לשנה אחת ותופס את המדרגות הזולות שלה. בשנים הבאות יישאר פחות רכיב פירותי לפזר, והפיזור הכולל יהיה פחות אחיד. בדרך כלל המחיר הזה גדול מהחיסכון.</p>
+      <p>המצב היחיד שבו זה עשוי להשתלם: המחיר עלה מאוד מאז ההענקה, ולכן רווח ההון במענק החדש גדול. גם אז ההבדל הוא בדרך כלל אלפי שקלים בודדים. לכן המחשבון לא מוכר מענקים לפני 24 חודשים.</p>
+    </details>
+    <details>
+      <summary>למה דווקא תערובת עם הרכיב הפירותי הממוצע?</summary>
+      <p>את רווח ההון משלמים ב-25% לא משנה מתי מוכרים, אז הוא לא משנה את המס הכולל. מה שמשנה הוא איך הרכיב הפירותי מתחלק בין השנים. מדרגות המס עולות, ולכן הכי זול להעביר אותו בכל שנה במנה שווה וקטנה, ולא בכמה מנות גדולות. כשמוכרים כל שנה תערובת שבה חלק הרכיב הפירותי שווה לממוצע של כל מה שנשאר, הממוצע של מה שנשאר לא משתנה, והרכיב הפירותי מתפזר שווה מעצמו, גם בלי לדעת מראש כמה שנים תמכרו.</p>
+    </details>
+    <details>
+      <summary>למה כדאי לא לעבור את סף מס היסף?</summary>
+      <p>מעל הסף (721,560 ₪ בשנה ב-2026, כולל כל ההכנסות) כל שקל נוסף משלם עוד 3%, ושקל של רווח הון עוד 5%. אם צריך יותר כסף, בדרך כלל זול יותר לפצל את המכירה על פני שנתיים. המחשבון מראה כמה זה היה חוסך.</p>
+    </details>
+    <details>
+      <summary>מה קורה כשמוכרים סכום גדול בשנה אחת?</summary>
+      <p>הרכיב הפירותי מוגבל לתקרת המדרגה, כברירת מחדל סוף מדרגת ה-20%. כשהסכום גדול, המחשבון עובר למענקים הישנים, שבהם הרכיב הפירותי נמוך, כדי שרוב המכירה תהיה רווח הון ב-25% ולא משכורת ב-31% או 35%.</p>
+    </details>
+  </section>
+
+  <!-- ======== תיאור המודל ======== -->
+  <section class="card model wide">
+    <h2>המודל שמאחורי החישוב</h2>
+    <p>מניות במסלול ההוני של סעיף 102 ממוסות בשני חלקים. <b>הרכיב הפירותי</b>, כלומר שווי המניה ביום ההענקה, ממוסה כמו משכורת לפי מדרגות המס ובביטוח לאומי. <b>רווח ההון</b>, כל מה שמעליו, ממוסה ב-25%. מניה שנמכרת לפני שעברו 24 חודשים מההענקה ממוסה כולה כמו משכורת.</p>
+
+    <h3>סימונים</h3>
+    <ul>
+      <li><code>P</code>: מחיר המניה בשקלים (מחיר בדולר כפול השער).</li>
+      <li><code>f_k</code>: הרכיב הפירותי למניה במענק k (הסכום בפורטל חלקי המניות שהוענקו). <code>h_k</code>: המניות שנשארו במענק k.</li>
+      <li><code>r_k = min(f_k, P) / P</code>: איזה חלק משווי המניה הוא רכיב פירותי.</li>
+      <li><code>L</code>: הכנסת עבודה השנה. <code>K</code>: הכנסה הונית אחרת השנה. <code>B</code>: תקרת המדרגה. <code>Θ</code>: סף מס היסף.</li>
+      <li><code>S</code>: סכום המכירה ברוטו השנה. <code>F</code>: הרכיב הפירותי שבו. <code>G = S − F</code>: רווח ההון שבו.</li>
+    </ul>
+
+    <h3>פונקציית המטרה</h3>
+    <p>המחשבון מחפש את דרך המכירה שבה <b>המס הכולל על כל המכירות, לאורך כל השנים</b>, הוא הנמוך ביותר, ולא רק את המס של השנה. כמה למכור בכל שנה (<code>S_t</code>) נקבע מראש, לפי הצורך בכסף. המשתנה הוא מאילו מענקים מוכרים (<code>x_k,t</code>, כמה מניות ממענק k בשנה t):</p>
+    <span class="formula">min  Σ_t  Tax_t( F_t , G_t )
+
+s.t.  Σ_k x_k,t · P = S_t        (סכום המכירה בכל שנה)
+      Σ_t x_k,t ≤ h_k           (לא מוכרים יותר ממה שיש)
+      F_t = Σ_k x_k,t · r_k · P ,   G_t = S_t − F_t</span>
+    <p>ההוכחה בקצרה: סך רווח ההון לאורך השנים קבוע (כל השווי פחות כל הרכיב הפירותי), ותמיד ממוסה ב-25%. לכן הבעיה מצטמצמת למזעור Σ_t τ(L_t + F_t), כלומר איך לחלק את הרכיב הפירותי בין השנים. מכיוון ש-τ קמורה, החלוקה הזולה ביותר היא שווה, וזה מה שהכלל "תערובת עם הממוצע" עושה. המגבלות היחידות: תקרת המדרגה, וסף מס היסף שמומלץ לא לעבור.</p>
+
+    <h3>שלוש תובנות</h3>
+    <ol>
+      <li><b>רווח ההון לא משנה את המס הכולל.</b> כל רווח הון ממוסה ב-25%, היום או בעתיד. לכן הסך הכולל של מס רווח ההון קבוע, ומה שמשתנה הוא רק איך הרכיב הפירותי מתחלק בין השנים.</li>
+      <li><b>הכי זול לפזר את הרכיב הפירותי שווה.</b> מדרגות המס עולות, כלומר פונקציית המס קמורה. לפי אי-שוויון ינסן, סכום המס על הרכיב הפירותי הוא הנמוך ביותר כשהוא מחולק שווה בין השנים.</li>
+      <li><b>תערובת עם הממוצע שומרת על הממוצע.</b> אם מוכרים בכל שנה תערובת שבה חלק הרכיב הפירותי שווה ל-<code>r*</code>, הממוצע של מה שנשאר, הממוצע של מה שנשאר אחרי המכירה נשאר <code>r*</code>. כך הפיזור השווה קורה בלי לתכנן מראש כמה שנים תמכרו.</li>
+    </ol>
+
+    <h3>החישוב בכל שנה</h3>
+    <span class="formula">r*  = Σ h_k·min(f_k, P) / Σ h_k·P
+F   = min( r*·S , B − L )
+ρ   = F / S
+x_b = (S/P)·(ρ − r_a) / (r_b − r_a)
+x_a = S/P − x_b</span>
+    <ul>
+      <li><code>r*</code>: החלק הפירותי הממוצע בכל מה שנשאר.</li>
+      <li><code>F</code>: יעד הרכיב הפירותי במכירה, בגבול תקרת המדרגה.</li>
+      <li><code>ρ</code>: החלק הפירותי שהמכירה צריכה להשיג.</li>
+      <li><code>a</code>: המענק עם <code>r_k</code> הגדול ביותר שעדיין קטן או שווה ל-<code>ρ</code>. <code>b</code>: המענק עם <code>r_k</code> הקטן ביותר שגדול מ-<code>ρ</code>. <code>x_a</code> ו-<code>x_b</code>: כמה מניות מוכרים מכל אחד.</li>
+    </ul>
+    <p>אם באחד המענקים אין מספיק מניות, ממשיכים למענק הבא באותו כיוון. לבסוף מחשבים את המס, ובחיפוש בינארי מוצאים את סכום הברוטו S שנותן בדיוק את הנטו המבוקש.</p>
+
+    <h3>המס</h3>
+    <span class="formula">Tax = [ τ(L+F) − τ(L) ] + NI(F) + 0.25·G
+    + 0.03·[ (L+K+S−Θ)⁺ − (L+K−Θ)⁺ ]
+    + 0.02·[ (K+G−Θ)⁺ − (K−Θ)⁺ ]</span>
+    <p><code>τ</code> הוא מס ההכנסה לפי מדרגות 2026 (10%, 14%, 20%, 31%, 35%, 47%), פחות נקודות הזיכוי. <code>NI</code> הוא ביטוח לאומי על הרכיב הפירותי, כאילו שולם בחודש אחד, עד התקרה החודשית. <code>Θ</code> = ‏721,560 ₪, ו-<code>x⁺ = max(x, 0)</code>. המדרגות קפואות עד 2027, ומ-2028 המחשבון מצמיד אותן ב-2.5% בשנה.</p>
+
+    <h3>הנחות ומגבלות</h3>
+    <ul>
+      <li>ההוכחה שהפיזור השווה אופטימלי מניחה מחיר קבוע והכנסות דומות בכל שנה. כשהמחיר משתנה, חישוב מחדש בכל שנה הוא כלל אצבע טוב, אבל לא אופטימום מוכח.</li>
+      <li>המחשבון עונה על השאלה <b>מה</b> למכור. <b>כמה</b> למכור בכל שנה היא החלטה של צרכי כסף וסיכון.</li>
+      <li>לא נכללים: הפסדי הון לקיזוז, מכירות קודמות באותה שנה, הכנסות של בן או בת זוג, ושיטת ההמרה של הנאמן לשקלים.</li>
+      <li>זהו מודל חישובי ולא ייעוץ מס. לפני מכירה כדאי לאמת את המספרים עם רואה חשבון.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+/* גרסת הכלי: מעלים בכל שינוי */
+const APP_VERSION = '2.1';
+const APP_DATE = '01/12/2026';
+document.getElementById('app-version').textContent = `גרסה ${APP_VERSION} · חוקי המס מעודכנים ל-${APP_DATE} · מחיר ברירת המחדל: 290$ ו-3.30 ₪ לדולר (30/11/2026)`;
+
+/* =====================================================================
+   נתוני דוגמה (בדויים)
+   ===================================================================== */
+const EXAMPLE = {
+  // הדוגמה של האתר: עובד בדוי שעזב את גוגל במרץ 2025 אחרי 5 שנים, עם הענקה של 100 אלף ₪ בכל מרץ שמבשילה חודשית על פני 4 שנים. מחיר ההענקה = ממוצע מרץ של אותה שנה.
+  grants: [
+    { label: "2020", shares: 473, fruitTotal: 99934, granted: 473, date: "2020-03" },
+    { label: "2021", shares: 295, fruitTotal: 99763, granted: 295, date: "2021-03" },
+    { label: "2022", shares: 172, fruitTotal: 99952, granted: 230, date: "2022-03" },
+    { label: "2023", shares: 141, fruitTotal: 99830, granted: 283, date: "2023-03" },
+    { label: "2024", shares: 48, fruitTotal: 99930, granted: 194, date: "2024-03" },
+  ],
+  price: 290, fx: 3.30, net: 100000, labor: 0,
+  saleMonth: '2027-07', capital: 0, points: 2.25, ceiling: 228000, maxBracket: 2,
+  growth: 2.5, inflation: 2.5,
+  netMode: 'manual',   // 'manual' = סכום שמזינים, 'max' = המקסימום בלי מס יסף (מחושב לבד)
+  ledger: [],   // המכירות שבוצעו
+};
+const STORAGE_KEY = 'rsu-buddy-calculator-v1';
+// גרסת ברירות המחדל. כשמשנים ברירות מחדל בקובץ, מעלים את המספר, ונתונים שמורים מגרסה ישנה
+// מקבלים את הערכים החדשים בשדות שהשתנו. המענקים ויומן המכירות נשמרים.
+const DEFAULTS_VERSION = 4;
+const CHANGED_IN = { 2: ['labor', 'capital', 'growth', 'inflation'], 3: ['maxBracket', 'ceiling'], 4: ['net'] };
+function migrate(s) {
+  if (!s) return null;
+  for (let v = (s.defaultsVersion || 1) + 1; v <= DEFAULTS_VERSION; v++) for (const k of CHANGED_IN[v] || []) s[k] = EXAMPLE[k];
+  s.defaultsVersion = DEFAULTS_VERSION;
+  return s;
+}
+let state = migrate(withDefaults(loadSaved())) || { ...JSON.parse(JSON.stringify(EXAMPLE)), defaultsVersion: DEFAULTS_VERSION };
+/** משלים שדות חסרים (למשל מגרסה קודמת של הכלי) מנתוני הדוגמה. */
+function withDefaults(s) { if (!s) return null; const d = JSON.parse(JSON.stringify(EXAMPLE)); for (const k of Object.keys(d)) if (s[k] === undefined) s[k] = d[k]; return s; }
+
+/* =====================================================================
+   מס (ישראל, ערכי 2026; קפואים עד 2027 וצמודים 2.5% בשנה מ-2028)
+   ===================================================================== */
+const TAX = {
+  brackets: [[84120, .10], [120720, .14], [228000, .20], [301200, .31], [560280, .35], [Infinity, .47]],
+  pointValue: 2904,                 // שווי נקודת זיכוי לשנה
+  capitalRate: 0.25,
+  surtaxThreshold: 721560, surtaxAll: 0.03, surtaxCapital: 0.02,
+  niCeiling: 51910, niLow: 7703, niLowRate: 0.0427, niRate: 0.1217,   // ביטוח לאומי, חודשי
+};
+const indexFactor = year => year <= 2027 ? 1 : Math.pow(1.025, year - 2027);
+
+/** מס הכנסה פרוגרסיבי על הכנסת עבודה, אחרי זיכויים. */
+function incomeTax(y, f, credits) {
+  let t = 0, lo = 0;
+  for (const [cap, rate] of TAX.brackets) {
+    const hi = cap * f;
+    if (y > lo) t += (Math.min(y, hi) - lo) * rate;
+    if (y <= hi) break;
+    lo = hi;
+  }
+  return Math.max(0, t - credits);
+}
+/** ביטוח לאומי על רכיב פירותי שמשולם בחודש אחד (עד התקרה החודשית). */
+function nationalInsurance(F, f) {
+  const x = Math.min(F, TAX.niCeiling * f), low = TAX.niLow * f;
+  return Math.min(x, low) * TAX.niLowRate + Math.max(0, x - low) * TAX.niRate;
+}
+/** המס על המכירה, מפורק לרכיבים. L ו-K = ההכנסות האחרות באותה שנה. */
+function saleTax(F, G, L, K, year, points) {
+  const f = indexFactor(year), credits = points * TAX.pointValue * f, T = TAX.surtaxThreshold * f;
+  const pos = x => Math.max(0, x);
+  const fruitTax = incomeTax(L + F, f, credits) - incomeTax(L, f, credits);
+  const ni = nationalInsurance(F, f);
+  const capTax = TAX.capitalRate * G;
+  const surtax = TAX.surtaxAll * (pos(L + K + F + G - T) - pos(L + K - T))
+               + TAX.surtaxCapital * (pos(K + G - T) - pos(K - T));
+  return { fruitTax, ni, capTax, surtax, total: fruitTax + ni + capTax + surtax };
+}
+
+/* =====================================================================
+   המודל: איזה רכיב פירותי לממש, ואילו מענקים למכור
+   ===================================================================== */
+function addMonths(ym, n) { const [y, m] = ym.split('-').map(Number); const t = y * 12 + (m - 1) + n; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, '0')}`; }
+
+/** מידע בסיסי על כל מענק במחיר הנוכחי. */
+function grantInfo(s) {
+  const P = s.price * s.fx;
+  return s.grants.map((g, k) => {
+    const fps = g.granted > 0 ? g.fruitTotal / g.granted : 0;      // רכיב פירותי למניה
+    const eligible = addMonths(g.date, 24) <= s.saleMonth;          // עברו 24 חודשים
+    return { k, label: g.label, shares: Math.max(0, g.shares || 0), fps, r: Math.min(fps, P) / P, eligible };
+  });
+}
+
+/**
+ * הקצאה לסכום ברוטו S: r*, יעד רכיב פירותי, ושני מענקים משני צדי היעד.
+ * מחזיר את כמות המניות מכל מענק, הרכיב הפירותי ורווח ההון בפועל.
+ */
+function allocate(s, S) {
+  const P = s.price * s.fx, info = grantInfo(s), year = Number(s.saleMonth.slice(0, 4)), f = indexFactor(year);
+  const V = info.reduce((a, g) => a + g.shares * P, 0);
+  const Frem = info.reduce((a, g) => a + g.shares * g.r * P, 0);
+  const rStar = V > 0 ? Frem / V : 0;
+  const avail = info.filter(g => g.eligible && g.shares > 0);
+  const notes = [];
+  const take = info.map(() => 0);
+  if (S <= 0 || !avail.length) return { take, F: 0, G: 0, rStar, rho: rStar, capRatio: Infinity, notes, info };
+
+  // יעד הרכיב הפירותי: r*·S, אבל לא מעל תקרת המדרגה
+  let F = rStar * S;
+  const cap = Math.max(0, s.ceiling * f - s.labor);
+  if (F > cap) { F = cap; notes.push('ceiling'); }
+  let rho = F / S;
+  const rMin = Math.min(...avail.map(g => g.r)), rMax = Math.max(...avail.map(g => g.r));
+  if (rho < rMin) { rho = rMin; notes.push('ceiling-unreachable'); }
+  if (rho > rMax) rho = rMax;
+
+  // שני מענקים: הקרוב ביותר מתחת ל-ρ והקרוב ביותר מעליו; כשאחד נגמר, ממשיכים לבא בתור
+  const lows = avail.filter(g => g.r <= rho).sort((a, b) => b.r - a.r);   // מהקרוב לרחוק
+  const highs = avail.filter(g => g.r > rho).sort((a, b) => a.r - b.r);
+  const left = info.map(g => g.shares);
+  let need = S / P, li = 0, hi = 0;
+  while (need > 1e-9 && (li < lows.length || hi < highs.length)) {
+    const a = lows[li], b = highs[hi];
+    if (a && b) {
+      const wB = (rho - a.r) / (b.r - a.r);            // חלק המענק שמעל היעד
+      const nB = need * wB, nA = need - nB;
+      const scale = Math.min(1, nB > 0 ? left[b.k] / nB : 1, nA > 0 ? left[a.k] / nA : 1);
+      take[b.k] += nB * scale; take[a.k] += nA * scale;
+      left[b.k] -= nB * scale; left[a.k] -= nA * scale; need -= need * scale;
+      if (left[b.k] < 1e-9) hi++;
+      if (left[a.k] < 1e-9) li++;
+    } else {
+      const g = a || b, x = Math.min(need, left[g.k]);
+      take[g.k] += x; left[g.k] -= x; need -= x;
+      if (a) li++; else hi++;
+    }
+  }
+  if (need > 1e-6) notes.push('not-enough');
+  const Fact = take.reduce((acc, x, k) => acc + x * info[k].r * P, 0);
+  const Sact = take.reduce((acc, x) => acc + x * P, 0);
+  return { take, F: Fact, G: Sact - Fact, S: Sact, rStar, rho, capRatio: cap / S, notes, info };
+}
+
+/** תוצאה מלאה לסכום ברוטו S. */
+function evaluate(s, S) {
+  const a = allocate(s, S), year = Number(s.saleMonth.slice(0, 4));
+  const tax = saleTax(a.F, a.G, s.labor, s.capital, year, s.points);
+  return { ...a, S: a.S ?? 0, tax, net: (a.S ?? 0) - tax.total };
+}
+
+/** חיפוש בינארי: איזה ברוטו נותן את הנטו המבוקש. */
+function solveForNet(s, net) {
+  const P = s.price * s.fx;
+  const Smax = grantInfo(s).filter(g => g.eligible).reduce((a, g) => a + g.shares * P, 0);
+  const top = evaluate(s, Smax);
+  if (net >= top.net) return { ...top, capped: true };
+  let lo = 0, hi = Smax;
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (evaluate(s, m).net < net) lo = m; else hi = m; }
+  return evaluate(s, hi);
+}
+
+/* =====================================================================
+   גרפים (SVG)
+   ===================================================================== */
+const ILS = v => Math.round(v).toLocaleString('en-US') + ' ₪';
+const K_ = v => v >= 1e6 ? +(v / 1e6).toFixed(2) + 'M' : Math.round(v / 1000) + 'K';
+const PCT = x => Math.round(x * 100) + '%';
+
+/** גרף 1: המענקים לפי חלק הרכיב הפירותי, קו היעד, והמענקים שנבחרו. */
+function grantsChart(res) {
+  const W = 640, H = 236, x0 = 40, x1 = 630, y0 = 30, y1 = 186;
+  const items = res.info.filter(g => g.shares > 0).slice().sort((a, b) => a.r - b.r);
+  const bw = (x1 - x0) / Math.max(items.length, 1);
+  const y = v => y1 - (y1 - y0) * Math.min(v, 1);
+  const bracketName = ['10%', '14%', '20%', '31%', '35%'][state.maxBracket ?? 2];
+  const capKey = !Number.isFinite(res.capRatio) || state.ceiling >= 1e11 ? 'תקרה: ללא הגבלה'
+    : res.capRatio > 1 ? `תקרה (מדרגת ${bracketName}): לא מגבילה במכירה הזו` : `תקרה (מדרגת ${bracketName}): ${PCT(res.capRatio)}`;
+  const key = `<div class="legend linekey"><span><i class="ln" style="border-color:#d98a2b"></i><b>יעד: ${PCT(res.rho)}</b></span>` +
+    `<span><i class="ln" style="border-color:#8b95a1"></i>ממוצע האחזקה: ${PCT(res.rStar)}</span>` +
+    `<span><i class="ln" style="border-color:#b3362d"></i>${capKey}</span></div>`;
+  let s = key + `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">`;
+  s += `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f1f3f6"/><line x1="0" y1="0" x2="0" y2="6" stroke="#cfd5dc" stroke-width="3"/></pattern></defs>`;
+  for (const v of [0, .25, .5, .75, 1]) {
+    s += `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f4"/><text x="${x0 - 6}" y="${y(v) + 4}" font-size="11" fill="#7a8591" text-anchor="end">${v * 100}%</text>`;
+  }
+  items.forEach((g, i) => {
+    const sold = res.take[g.k] || 0, cx = x0 + bw * i + bw / 2, w = Math.min(bw * 0.7, 46);
+    const fill = !g.eligible ? 'url(#hatch)' : sold > 0.5 ? '#2b3a67' : '#c3cad3';
+    s += `<rect x="${cx - w / 2}" y="${y(g.r)}" width="${w}" height="${y1 - y(g.r)}" fill="${fill}" rx="2"/>`;
+    s += `<text x="${cx}" y="${y1 + 14}" font-size="11" fill="#4a5663" text-anchor="middle">${g.label}</text>`;
+    if (sold > 0.5) s += `<text x="${cx}" y="${y(g.r) - 6}" font-size="12" font-weight="700" fill="#2b3a67" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="middle">${Math.round(sold)}</text>`;
+    if (!g.eligible) s += `<text x="${cx}" y="${y1 + 27}" font-size="9.5" fill="#7a8591" text-anchor="middle" direction="rtl">לפני 24 ח'</text>`;
+  });
+  // שלושה קווים: ממוצע האחזקה (אפור), התקרה (אדום), והיעד בפועל (כתום) = הנמוך מביניהם
+  const near = (a, b) => Math.abs(a - b) < 0.005;
+  const capOn = Number.isFinite(res.capRatio) && res.capRatio <= 1;
+  const tgtIsAvg = near(res.rho, res.rStar), tgtIsCap = capOn && near(res.rho, res.capRatio);
+  const line = (v, col, w, dash) => `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+  const label = (v, txt, col, right, dy = -6) => `<text x="${right ? x1 : x0 + 4}" y="${y(v) + dy}" font-size="12" font-weight="700" fill="${col}" stroke="#fff" stroke-width="3.5" paint-order="stroke" direction="rtl" text-anchor="${right ? 'start' : 'end'}">${txt}</text>`;
+  // הקווים שאינם היעד מזוהים לפי הצבע, והערכים שלהם מופיעים במקרא שמעל הגרף (כדי שלא יתנגשו בעמודות)
+  if (!tgtIsAvg) s += line(res.rStar, '#8b95a1', 1.6, '4 4');
+  if (capOn && !tgtIsCap) s += line(res.capRatio, '#b3362d', 1.6, '4 4');
+  s += line(res.rho, '#d98a2b', 2.4, '7 4');
+  s += label(res.rho, tgtIsAvg ? `יעד: ${PCT(res.rho)} (ממוצע האחזקה)` : tgtIsCap ? `יעד: ${PCT(res.rho)} (התקרה)` : `יעד בפועל: ${PCT(res.rho)}`, '#d98a2b', true);
+  return s + '</svg>' +
+    `<div class="legend"><span><i style="background:#2b3a67"></i>נמכר (המספר = כמות מניות)</span><span><i style="background:#c3cad3"></i>לא נמכר השנה</span><span><i style="background:repeating-linear-gradient(45deg,#cfd5dc 0 3px,#f1f3f6 3px 6px)"></i>עוד לא עברו 24 חודשים</span></div>`;
+}
+
+/** גרף 2: מדרגות המס (הכנסת עבודה + רכיב פירותי), וסך ההכנסות מול סף מס היסף. */
+function bracketsChart(res, s) {
+  const W = 640, H = 170, x0 = 20, x1 = 620;
+  const f = indexFactor(Number(s.saleMonth.slice(0, 4)));
+  const T = TAX.surtaxThreshold * f, total = s.labor + s.capital + res.S;
+  const max = Math.max(T, total, s.labor + res.F) * 1.08;
+  const x = v => x0 + (x1 - x0) * Math.min(v, max) / max;
+  const shades = ['#eef6ee', '#e3f0e3', '#f6f1dc', '#f9e6d2', '#f6d9cf', '#f1c9c4'];
+  let s2 = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">`;
+  // שורה 1: מדרגות
+  let lo = 0;
+  TAX.brackets.forEach(([cap, rate], j) => {
+    const hi = Math.min(cap * f, max); if (lo >= max) return;
+    s2 += `<rect x="${x(lo)}" y="18" width="${x(hi) - x(lo)}" height="44" fill="${shades[j]}"/>`;
+    if (x(hi) - x(lo) > 26) s2 += `<text x="${(x(lo) + x(hi)) / 2}" y="14" font-size="11" fill="#4a5663" text-anchor="middle">${Math.round(rate * 100)}%</text>`;
+    lo = cap * f;
+  });
+  s2 += `<rect x="${x(0)}" y="28" width="${x(s.labor) - x(0)}" height="24" fill="#8b95a1"/>`;
+  s2 += `<rect x="${x(s.labor)}" y="28" width="${x(s.labor + res.F) - x(s.labor)}" height="24" fill="#d98a2b"/>`;
+  const hasCap = s.ceiling < 1e11;
+  if (hasCap) {
+    s2 += `<line x1="${x(s.ceiling * f)}" x2="${x(s.ceiling * f)}" y1="18" y2="66" stroke="#b3362d" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+    s2 += `<text x="${x(s.ceiling * f)}" y="78" font-size="11" fill="#b3362d" text-anchor="middle" direction="rtl">תקרה: סוף מדרגת ${['10%', '14%', '20%', '31%', '35%'][s.maxBracket ?? 2]}</text>`;
+  }
+  // הכיתוב של השורה בצד הרחוק מקו התקרה, כדי שלא יתנגשו
+  const capRight = x(s.ceiling * f) < (x0 + x1) / 2;
+  s2 += `<text x="${capRight ? x1 : x0}" y="78" font-size="11" fill="#4a5663" direction="rtl" text-anchor="${capRight ? 'start' : 'end'}">הכנסת עבודה ורכיב פירותי</text>`;
+  // שורה 2: סך ההכנסות מול סף מס היסף
+  let c = 0; const seg = (v, col) => { const r = `<rect x="${x(c)}" y="100" width="${x(c + v) - x(c)}" height="24" fill="${col}"/>`; c += v; return r; };
+  s2 += seg(s.labor, '#8b95a1') + seg(s.capital, '#b9c3cf') + seg(res.F, '#d98a2b') + seg(res.G, '#3d6fb6');
+  s2 += `<line x1="${x(T)}" x2="${x(T)}" y1="94" y2="130" stroke="#b3362d" stroke-width="2"/>`;
+  s2 += `<text x="${x(T)}" y="142" font-size="11" fill="#b3362d" text-anchor="middle" direction="rtl">סף מס יסף</text>`;
+  s2 += `<text x="${x1}" y="94" font-size="11" fill="#4a5663" direction="rtl" text-anchor="start">סך ההכנסות השנה</text>`;
+  for (const t of [0, 200e3, 400e3, 600e3, 800e3, 1e6, 1.5e6, 2e6, 3e6].filter(v => v <= max)) s2 += `<text x="${x(t)}" y="162" font-size="10" fill="#7a8591" text-anchor="middle">${K_(t)}</text>`;
+  return s2 + '</svg>' +
+    `<div class="legend"><span><i style="background:#8b95a1"></i>הכנסת עבודה</span><span><i style="background:#b9c3cf"></i>הכנסה הונית אחרת</span><span><i style="background:#d98a2b"></i>רכיב פירותי</span><span><i style="background:#3d6fb6"></i>רווח הון</span></div>`;
+}
+
+/** גרף 3: כל שקל ברוטו לאן הוא הולך. */
+function moneyChart(res) {
+  const W = 640, H = 70, x0 = 10, x1 = 630, S = res.S || 1;
+  const parts = [['נטו', res.net, '#2e8a57'], ['מס על הרכיב הפירותי + ב"ל', res.tax.fruitTax + res.tax.ni, '#d98a2b'], ['מס רווח הון', res.tax.capTax, '#3d6fb6'], ['מס יסף', res.tax.surtax, '#b3362d']];
+  let c = 0, s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">`;
+  for (const [, v, col] of parts) {
+    const w = (x1 - x0) * Math.max(0, v) / S;
+    s += `<rect x="${x0 + c}" y="10" width="${w}" height="34" fill="${col}"/>`;
+    if (w > 46) s += `<text x="${x0 + c + w / 2}" y="32" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">${PCT(v / S)}</text>`;
+    c += w;
+  }
+  return s + '</svg>' + `<div class="legend">${parts.map(([n, , col]) => `<span><i style="background:${col}"></i>${n}</span>`).join('')}</div>`;
+}
+
+/* =====================================================================
+   ממשק
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+
+function buildGrantRows() {
+  const tb = $('grant-rows'); tb.innerHTML = '';
+  state.grants.forEach((g, i) => {
+    const tr = document.createElement('tr');
+    const cell = (key, type) => {
+      const td = document.createElement('td'), inp = document.createElement('input');
+      inp.type = type; if (type === 'number') inp.step = 'any'; inp.value = g[key];
+      inp.addEventListener('input', () => {
+        const v = type === 'number' ? parseFloat(inp.value) : inp.value;
+        if (type === 'number' && !Number.isFinite(v)) return;
+        if (type === 'month' && !/^\d{4}-\d{2}$/.test(v)) return;
+        g[key] = v; update();
+      });
+      td.appendChild(inp); return td;
+    };
+    tr.append(cell('label', 'text'), cell('shares', 'number'), cell('fruitTotal', 'number'), cell('granted', 'number'), cell('date', 'month'));
+    const del = document.createElement('td'); del.innerHTML = '<button class="x" title="מחיקה">×</button>';
+    del.firstChild.onclick = () => { state.grants.splice(i, 1); buildGrantRows(); update(); };
+    tr.appendChild(del); tb.appendChild(tr);
+  });
+}
+
+/** סכום התקרה (₪, ערכי 2026) לפי המדרגה שנבחרה. "ללא הגבלה" = מספר עצום. */
+const BRACKET_TOPS = [84120, 120720, 228000, 301200, 560280, 1e12];
+function bindFields() {
+  const mb = $('maxBracket'); mb.value = String(state.maxBracket ?? 2);
+  mb.onchange = () => { state.maxBracket = Number(mb.value); state.ceiling = BRACKET_TOPS[state.maxBracket]; update(); };
+  for (const id of ['price', 'fx', 'net', 'labor', 'capital', 'points', 'saleMonth', 'growth', 'inflation']) {
+    const el = $(id); el.value = state[id];
+    if (id === 'net') el.onkeydown = () => { if (state.netMode === 'max') { state.netMode = 'manual'; el.readOnly = false; $('mode-manual').classList.add('on'); $('mode-max').classList.remove('on'); } };
+    el.oninput = () => {
+      if (id === 'saleMonth') { if (/^\d{4}-\d{2}$/.test(el.value)) state[id] = el.value; else return; }
+      else { const v = parseFloat(el.value); if (!Number.isFinite(v)) return; state[id] = v; }
+      if (id === 'net') state.netMode = 'manual';
+      update();
+    };
+  }
+}
+
+/**
+ * המצב לחישוב: אם כבר בוצעו מכירות באותה שנה, הרכיב הפירותי שלהן נוסף להכנסת העבודה
+ * ורווח ההון שלהן להכנסה ההונית. כך המכירה הנוכחית ממוסה במדרגות שנשארו.
+ */
+function effective() {
+  const year = state.saleMonth.slice(0, 4);
+  const same = (state.ledger || []).filter(l => l.saleMonth.slice(0, 4) === year);
+  const Fprev = same.reduce((a, l) => a + l.F, 0), Gprev = same.reduce((a, l) => a + l.G, 0);
+  return { ...state, labor: state.labor + Fprev, capital: state.capital + Gprev, Fprev, Gprev, sameYear: same.length };
+}
+
+function update() {
+  // מצב "מקסימום": מחשבים את הנטו מחדש בכל עדכון, לפני שפותרים את המכירה
+  const maxMode = state.netMode === 'max';
+  $('mode-manual').classList.toggle('on', !maxMode); $('mode-max').classList.toggle('on', maxMode);
+  $('net').readOnly = maxMode;
+  if (maxMode) {
+    const m = computeMaxNet();
+    state.net = m ? m.net : 0;
+    $('net').value = state.net;
+    $('max-note').textContent = m
+      ? (m.S < m.threshold - effective().labor - effective().capital
+          ? 'מחושב לבד: מכירת כל המניות הזמינות, ועדיין מתחת לסף מס היסף.'
+          : `מחושב לבד: מוכרים עד שסך ההכנסות השנה מגיע לסף מס היסף (${ILS(m.threshold)}).`)
+        + ' מתעדכן בכל שינוי ואחרי כל "בצע". כדי להזין סכום אחר, פשוט מקלידים בשדה.'
+      : 'השנה ההכנסות כבר עוברות את סף מס היסף, כך שאין מכירה בלי מס יסף.';
+  } else {
+    $('max-note').textContent = '';
+  }
+  const eff = effective();
+  const res = solveForNet(eff, state.net);
+  const total = state.grants.reduce((a, g) => a + (g.shares || 0), 0);
+  $('grant-total').textContent = `סך הכל ${Math.round(total).toLocaleString('en-US')} מניות, שוות ${ILS(total * state.price * state.fx)} לפני מס`;
+
+  $('k-gross').textContent = ILS(res.S);
+  $('k-tax').textContent = ILS(res.tax.total);
+  $('k-net').textContent = ILS(res.net);
+  $('k-rate').textContent = res.S > 0 ? (res.tax.total / res.S * 100).toFixed(1) + '%' : '—';
+
+  const sold = res.info.filter(g => res.take[g.k] > 0.5).map(g => `<b>${Math.round(res.take[g.k]).toLocaleString('en-US')}</b> מניות ממענק <b>${g.label}</b>`);
+  $('sell-line').innerHTML = sold.length ? 'למכור: ' + sold.join(' ו-') + '.' : '';
+
+  // אזהרות
+  const f = indexFactor(Number(state.saleMonth.slice(0, 4)));
+  const w = [];
+  if (res.capped) w.push('אין מספיק מניות זמינות כדי לקבל את הסכום הזה. מוצג המקסימום האפשרי.');
+  if (eff.labor + eff.capital + res.S > TAX.surtaxThreshold * f + 1) {
+    const half = solveForNet(eff, state.net / 2);
+    const saving = res.tax.total - 2 * half.tax.total;
+    w.push(`סך ההכנסות עובר את סף מס היסף, והמס על כל שקל נוסף עולה. פיצול המכירה לשתי שנים (באותן הכנסות) היה חוסך כ-${ILS(saving)}.`);
+  }
+  if (res.notes.includes('ceiling')) w.push('תקרת המדרגה הגבילה את הרכיב הפירותי, ולכן נבחרו מענקים עם רכיב פירותי נמוך מהממוצע.');
+  if (res.notes.includes('ceiling-unreachable')) w.push('גם המענק עם הרכיב הפירותי הנמוך ביותר עובר את תקרת המדרגה בסכום הזה.');
+  $('warnings').innerHTML = w.map(t => `<div class="warn">${t}</div>`).join('');
+
+  $('chart-grants').innerHTML = grantsChart(res);
+  const soldNames = res.info.filter(g => res.take[g.k] > 0.5).map(g => g.label);
+  const ceilingHit = res.notes.includes('ceiling');
+  const P_ = state.price * state.fx;
+  const Vall = res.info.reduce((a, g) => a + g.shares * P_, 0), Fall = res.info.reduce((a, g) => a + g.shares * g.r * P_, 0);
+  const capPct = res.capRatio, capTxt = Number.isFinite(capPct) && capPct <= 1
+    ? `<b>התקרה (${PCT(capPct)}, אדום):</b> הרכיב הפירותי שהמדרגה שבחרת מאפשרת, כחלק מסכום המכירה. היא נמוכה יותר כשמוכרים יותר או כשיש משכורת. `
+    : `<b>התקרה:</b> במכירה הזו המדרגה שבחרת מאפשרת יותר רכיב פירותי ממה שהמכירה מכילה, ולכן היא לא מגבילה. `;
+  $('ceiling-ils').textContent = state.ceiling >= 1e11 ? 'בלי תקרה' : `כלומר עד ${ILS(state.ceiling * indexFactor(Number(state.saleMonth.slice(0, 4))))} הכנסת עבודה (כולל רכיב פירותי) בשנת ${state.saleMonth.slice(0, 4)}`;
+  $('grants-note').innerHTML =
+    `<b>ממוצע האחזקה (${PCT(res.rStar)}):</b> סך הרכיב הפירותי של כל המניות שנשארו (${ILS(Fall)}) חלקי השווי שלהן במחיר של היום (${ILS(Vall)}). כלומר: איזה חלק מכל האחזקה ימוסה בסוף כמו משכורת.<br>` +
+    capTxt + `<b>היעד (כתום)</b> הוא הנמוך מבין השניים: בדרך כלל הממוצע, ורק כשהתקרה נמוכה ממנו, התקרה.<br>` +
+    `<b>מה רואים:</b> כל עמודה היא מענק, והגובה שלה הוא איזה חלק מהשווי שלו הוא רכיב פירותי (ממוסה כמו משכורת). ` +
+    (ceilingHit
+      ? `השנה הסכום גדול, ולכן הרכיב הפירותי הוגבל לתקרת המדרגה, והיעד ירד ל-<b>${PCT(res.rho)}</b>. לכן נבחרו המענקים הישנים, שבהם הרכיב הפירותי נמוך.`
+      : `המחשבון מוכר תערובת של ${soldNames.length > 1 ? 'שני המענקים שמשני צדי הקו' : 'המענק שעל הקו'} (${soldNames.join(' ו-')}), כך שגם במכירה החלק הזה יוצא בדיוק ${PCT(res.rho)}.`) +
+    `<br><b>למה:</b> את הרכיב הפירותי משלמים לפי המדרגות בכל מקרה, אז הכי זול להעביר אותו בכל שנה במנה שווה וקטנה. מענקים עם פסים עוד לא עברו 24 חודשים, ולכן לא נמכרים (ראו "שאלות נפוצות").`;
+  const fIdx = indexFactor(Number(state.saleMonth.slice(0, 4)));
+  const work = eff.labor + res.F, totalInc = eff.labor + eff.capital + res.S;
+  $('brackets-note').innerHTML =
+    (eff.sameYear ? `<b>שימו לב:</b> כבר בוצעו השנה ${eff.sameYear} מכירות. הרכיב הפירותי שלהן (${ILS(eff.Fprev)}) נכלל בהכנסת העבודה, ורווח ההון שלהן (${ILS(eff.Gprev)}) בהכנסה ההונית.<br>` : '') +
+    `<b>שורה עליונה:</b> הכנסת העבודה (${ILS(eff.labor)}) ועוד הרכיב הפירותי של המכירה (${ILS(res.F)}) הם ${ILS(work)}, ` +
+    (state.ceiling >= 1e11 ? `בלי הגבלת מדרגה. ` : work <= state.ceiling * fIdx + 1 ? `מתחת לתקרה (${ILS(state.ceiling * fIdx)}, סוף מדרגת ${['10%', '14%', '20%', '31%', '35%'][state.maxBracket ?? 2]}). ` : `מעל התקרה. `) +
+    `<br><b>שורה תחתונה:</b> סך כל ההכנסות השנה הם ${ILS(totalInc)}, ` +
+    (totalInc <= TAX.surtaxThreshold * fIdx + 1 ? `מתחת לסף מס היסף, אז אין מס יסף.` : `מעל סף מס היסף, אז על החלק שמעליו משלמים עוד 3%–5%.`) +
+    ` רווח ההון (הכחול) ממוסה ב-25% בכל מקרה.`;
+  $('money-note').innerHTML = `מכל 100 ₪ שנמכרים, <b>${(res.net / (res.S || 1) * 100).toFixed(0)} ₪</b> נכנסים לחשבון. רוב המס הוא מס רווח הון של 25%, שאי אפשר לחסוך. מה שהמחשבון חוסך הוא את המס על הרכיב הפירותי ואת מס היסף.`;
+  $('chart-brackets').innerHTML = bracketsChart(res, eff);
+  $('chart-money').innerHTML = moneyChart(res);
+  $('sum-table').innerHTML = `
+    <tr><th>פריט</th><th class="num">סכום</th></tr>
+    <tr><td>מכירה ברוטו</td><td class="num">${ILS(res.S)}</td></tr>
+    <tr><td>מתוכה רכיב פירותי (ממוסה כעבודה)</td><td class="num">${ILS(res.F)}</td></tr>
+    <tr><td>מתוכה רווח הון (25%)</td><td class="num">${ILS(res.G)}</td></tr>
+    <tr><td>מס הכנסה על הרכיב הפירותי</td><td class="num">${ILS(res.tax.fruitTax)}</td></tr>
+    <tr><td>ביטוח לאומי</td><td class="num">${ILS(res.tax.ni)}</td></tr>
+    <tr><td>מס רווח הון</td><td class="num">${ILS(res.tax.capTax)}</td></tr>
+    <tr><td>מס יסף</td><td class="num">${ILS(res.tax.surtax)}</td></tr>
+    <tr><td><b>נטו</b></td><td class="num"><b>${ILS(res.net)}</b></td></tr>`;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  // הודעת "דוגמה" מוצגת רק כל עוד הטבלה היא נתוני הדוגמה
+  $('demo-note').style.display = JSON.stringify(state.grants) === JSON.stringify(EXAMPLE.grants) ? '' : 'none';
+  window.lastResult = res;
+  renderLedger();
+}
+
+/* =====================================================================
+   ביצוע מכירה ויומן המכירות
+   ===================================================================== */
+const shiftMonth = (ym, n) => addMonths(ym, n);
+
+/** רושם את המכירה המוצעת, מעדכן את האחזקה, ומכין את המכירה הבאה. */
+function executeSale() {
+  const r0 = window.lastResult;
+  if (!r0 || r0.S <= 0) return;
+  // במכירה אמיתית מוכרים מניות שלמות: מעגלים, ומחשבים מחדש את המס על הכמויות המעוגלות
+  const take = r0.take.map(x => Math.round(x));
+  const P0 = state.price * state.fx, eff = effective(), year = Number(state.saleMonth.slice(0, 4));
+  const S = take.reduce((a, x) => a + x * P0, 0), F = take.reduce((a, x, k) => a + x * r0.info[k].r * P0, 0), G = S - F;
+  const tax = saleTax(F, G, eff.labor, eff.capital, year, state.points).total;
+  const res = { take, info: r0.info };
+  const entry = {
+    saleMonth: state.saleMonth, price: state.price, fx: state.fx,
+    sold: res.info.filter(g => take[g.k] > 0).map(g => ({ label: g.label, shares: take[g.k] })),
+    S, F, G, tax, net: S - tax,
+    // לצורך ביטול
+    before: { shares: state.grants.map(g => g.shares), price: state.price, net: state.net, saleMonth: state.saleMonth, netMode: state.netMode },
+  };
+  state.grants.forEach((g, k) => { g.shares = Math.max(0, g.shares - (res.take[k] || 0)); });
+  const P = state.price * state.fx;
+  entry.leftShares = state.grants.reduce((a, g) => a + g.shares, 0);
+  entry.leftValue = entry.leftShares * P;
+  state.ledger.push(entry);
+  // המכירה הבאה: שנה אחרי, עם צמיחה ואינפלציה (אם הוגדרו)
+  state.saleMonth = shiftMonth(state.saleMonth, 12);
+  state.price = +(state.price * (1 + (state.growth || 0) / 100)).toFixed(2);
+  if (state.netMode !== 'max') state.net = Math.round(state.net * (1 + (state.inflation || 0) / 100));   // במצב מקסימום הסכום מחושב מחדש לבד
+  buildGrantRows(); bindFields(); update();
+  const [ny, nm] = state.saleMonth.split('-');
+  $('exec-note').textContent = `המכירה נרשמה. המכירה הבאה: ${Number(nm)}/${ny}, במחיר ${state.price} דולר. אם הכנסת העבודה משתנה בשנה החדשה, עדכן אותה.`;
+}
+
+/** מבטל את המכירה האחרונה ומחזיר את האחזקה ואת ההגדרות למצב שלפניה. */
+function undoSale() {
+  const e = state.ledger.pop(); if (!e) return;
+  if (!e.before) { state.ledger.push(e); $('exec-note').textContent = 'אי אפשר לבטל מכירה שנרשמה לפני ייבוא טבלת מענקים.'; return; }
+  state.grants.forEach((g, k) => { if (e.before.shares[k] !== undefined) g.shares = e.before.shares[k]; });
+  state.price = e.before.price; state.net = e.before.net; state.saleMonth = e.before.saleMonth; if (e.before.netMode) state.netMode = e.before.netMode;
+  buildGrantRows(); bindFields(); update();
+}
+
+/** טבלה וגרף של המכירות שבוצעו: תזרים מצטבר ויתרת האחזקה. */
+function renderLedger() {
+  const L = state.ledger || [];
+  $('ledger-empty').style.display = L.length ? 'none' : '';
+  $('ledger-body').style.display = L.length ? '' : 'none';
+  $('undo').disabled = !L.length;
+  if (!L.length) return;
+  const totNet = L.reduce((a, e) => a + e.net, 0), totTax = L.reduce((a, e) => a + e.tax, 0), totS = L.reduce((a, e) => a + e.S, 0);
+  const last = L[L.length - 1];
+  $('ledger-sum').innerHTML = `
+    <div class="kpi"><span>נטו שהתקבל</span><b>${ILS(totNet)}</b></div>
+    <div class="kpi"><span>מס ששולם</span><b>${ILS(totTax)}</b></div>
+    <div class="kpi"><span>מס ממוצע</span><b>${(totTax / totS * 100).toFixed(1)}%</b></div>
+    <div class="kpi"><span>מניות שנותרו</span><b>${Math.round(last.leftShares).toLocaleString('en-US')}</b></div>`;
+  let cum = 0;
+  $('ledger-table').innerHTML = `<tr><th>#</th><th>מועד</th><th>מחיר</th><th>מה נמכר</th><th>ברוטו</th><th>מס</th><th>נטו</th><th>נטו מצטבר</th><th>שווי האחזקה שנותרה</th></tr>` +
+    L.map((e, i) => { cum += e.net; return `<tr><td>${i + 1}</td><td>${e.saleMonth}</td><td class="num">${e.price}$</td>
+      <td>${e.sold.map(x => `${x.label}: ${Math.round(x.shares).toLocaleString('en-US')}`).join('<br>')}</td>
+      <td class="num">${ILS(e.S)}</td><td class="num">${ILS(e.tax)}</td><td class="num">${ILS(e.net)}</td><td class="num">${ILS(cum)}</td><td class="num">${ILS(e.leftValue)}</td></tr>`; }).join('');
+  $('ledger-chart').innerHTML = ledgerChart(L);
+}
+
+/** גרף: לכל מכירה, יתרת האחזקה (כחול כהה) והנטו המצטבר שהתקבל (ירוק). */
+function ledgerChart(L) {
+  const W = 640, H = 200, x0 = 50, x1 = 630, y0 = 14, y1 = 160;
+  let cum = 0; const pts = L.map(e => { cum += e.net; return { hold: e.leftValue, cum, label: e.saleMonth.slice(0, 4) }; });
+  const first = { hold: L[0].leftValue + L[0].S * 1, cum: 0, label: 'לפני' };   // האחזקה לפני המכירה הראשונה
+  const all = [first, ...pts];
+  // ציר אנכי בערכים עגולים: 1, 2 או 5 כפול חזקה של 10
+  const raw = Math.max(...all.map(p => Math.max(p.hold, p.cum))) / 4;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+  const step = [1, 2, 5, 10].map(m => m * mag).find(v => v >= raw);
+  const max = step * 4;
+  const y = v => y1 - (y1 - y0) * v / max, gw = (x1 - x0) / all.length, bw = Math.max(1.5, Math.min(gw * 0.32, 26));
+  const every = Math.ceil(all.length / 12);   // לא יותר מ-12 תוויות בציר
+  const last = all.length - 1, lastMult = last - (last % every);
+  const showLabel = i => i === last || (i % every === 0 && !(i === lastMult && lastMult !== last));   // התווית האחרונה תמיד, בלי התנגשות
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">`;
+  for (let k = 0; k <= 4; k++) { const v = step * k; s += `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f4"/><text x="${x0 - 6}" y="${y(v) + 4}" font-size="10" fill="#7a8591" text-anchor="end">${v === 0 ? '0' : K_(v)}</text>`; }
+  all.forEach((p, i) => {
+    const cx = x0 + gw * i + gw / 2;
+    s += `<rect x="${cx - bw - 0.5}" y="${y(p.hold)}" width="${bw}" height="${y1 - y(p.hold)}" fill="#2b3a67"/>`;
+    s += `<rect x="${cx + 0.5}" y="${y(p.cum)}" width="${bw}" height="${y1 - y(p.cum)}" fill="#2e8a57"/>`;
+    if (showLabel(i)) s += `<text x="${cx}" y="${y1 + 14}" font-size="10.5" fill="#4a5663" text-anchor="middle" direction="rtl">${p.label}</text>`;
+  });
+  return s + '</svg><div class="legend"><span><i style="background:#2b3a67"></i>שווי האחזקה שנותרה (ברוטו, במחיר המכירה)</span><span><i style="background:#2e8a57"></i>נטו מצטבר שהתקבל</span></div>';
+}
+
+/* =====================================================================
+   ייצוא וייבוא של טבלת המענקים (אקסל)
+   קובץ xlsx נכתב ונקרא כאן ישירות, בלי ספריות ובלי אינטרנט.
+   ===================================================================== */
+const GRANT_COLS = ['מענק', 'מניות שבידך', 'רכיב פירותי בפורטל (₪)', 'מניות שהוענקו', 'תאריך הענקה (YYYY-MM)'];
+
+// --- כתיבת zip (בלי דחיסה) ---
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(bytes) { let c = 0xFFFFFFFF; for (const b of bytes) c = CRC_TABLE[(c ^ b) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {   // files: [{name, data: Uint8Array}]
+  const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(8, 0, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(lh.buffer), name, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true); ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + size;
+  }
+  const cdSize = central.reduce((a, p) => a + p.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const xmlEsc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const colName = i => String.fromCharCode(65 + i);
+
+/** מייצא את טבלת המענקים לקובץ xlsx (גיליון מימין לשמאל). */
+function exportGrantsXlsx() {
+  const rows = [GRANT_COLS, ...state.grants.map(g => [g.label, g.shares, g.fruitTotal, g.granted, g.date])];
+  const sheetRows = rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => {
+    const ref = colName(ci) + (ri + 1);
+    return (typeof v === 'number' && Number.isFinite(v)) ? `<c r="${ref}"><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"><is><t>${xmlEsc(v)}</t></is></c>`;
+  }).join('') + '</row>').join('');
+  const enc = new TextEncoder(), f = (name, xml) => ({ name, data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + xml) });
+  const files = [
+    f('[Content_Types].xml', '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'),
+    f('_rels/.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'),
+    f('xl/workbook.xml', '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="מענקים" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+    f('xl/_rels/workbook.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'),
+    f('xl/worksheets/sheet1.xml', `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="5" width="22" customWidth="1"/></cols><sheetData>${sheetRows}</sheetData></worksheet>`),
+  ];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(zipStore(files));
+  a.download = `grants-${new Date().toISOString().slice(0, 10)}.xlsx`;   // שם באנגלית: שמות בעברית לא תמיד נשמרים בהורדה
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('io-note').textContent = `יוצאו ${state.grants.length} מענקים לקובץ אקסל.`;
+}
+
+// --- קריאת zip (כולל דחיסה, דרך DecompressionStream של הדפדפן) ---
+async function unzip(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+  let e = buf.byteLength - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('הקובץ אינו קובץ אקסל תקין');
+  const count = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = {};
+  for (let i = 0; i < count; i++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), loc = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+    const start = loc + 30 + dv.getUint16(loc + 26, true) + dv.getUint16(loc + 28, true), data = u8.subarray(start, start + csize);
+    out[name] = method === 0 ? data
+      : new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    p += 46 + nlen + xlen + clen;
+  }
+  return out;
+}
+/** ממיר ערך תאריך מאקסל (מספר סידורי או טקסט) ל-YYYY-MM. */
+function toYM(v) {
+  if (v === '' || v == null) return null;
+  const n = Number(v);
+  if (Number.isFinite(n) && n > 20000 && n < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + n * 86400000); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`; }
+  const t = String(v).trim();
+  let m = t.match(/^(\d{4})[-/.](\d{1,2})/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}`;
+  m = t.match(/^(\d{1,2})[-/.](\d{4})$/); if (m) return `${m[2]}-${m[1].padStart(2, '0')}`;
+  m = t.match(/^\d{1,2}[-/.](\d{1,2})[-/.](\d{4})$/); if (m) return `${m[2]}-${m[1].padStart(2, '0')}`;   // יום/חודש/שנה
+  return null;
+}
+/** קורא את השורות מגיליון xlsx כמערך של מערכים. */
+async function readXlsxRows(buf) {
+  const z = await unzip(buf), dec = new TextDecoder(), parse = x => new DOMParser().parseFromString(dec.decode(x), 'application/xml');
+  const shared = z['xl/sharedStrings.xml'] ? [...parse(z['xl/sharedStrings.xml']).getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
+  const sheetName = Object.keys(z).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort()[0];
+  if (!sheetName) throw new Error('לא נמצא גיליון בקובץ');
+  const rows = [];
+  for (const r of parse(z[sheetName]).getElementsByTagName('row')) {
+    const row = [];
+    for (const c of r.getElementsByTagName('c')) {
+      const ci = c.getAttribute('r').replace(/\d+/g, '').split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+      const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0];
+      row[ci] = t === 's' ? shared[Number(v.textContent)] : t === 'inlineStr' ? [...c.getElementsByTagName('t')].map(x => x.textContent).join('') : v ? v.textContent : '';
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+/** קורא קובץ CSV (למשל אם נשמר מאקסל כ-CSV). */
+function readCsvRows(text) {
+  return text.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim()).map(l => l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x => x.replace(/^"|"$/g, '').replace(/""/g, '"').trim()));
+}
+/** מייבא קובץ: מחליף את טבלת המענקים. העמודות לפי הסדר: מענק, מניות שבידך, רכיב פירותי, מניות שהוענקו, תאריך. */
+async function importGrants(file) {
+  try {
+    const rows = /\.csv$/i.test(file.name) ? readCsvRows(await file.text()) : await readXlsxRows(await file.arrayBuffer());
+    const nonEmpty = rows.filter(r => r && r.some(v => String(v ?? '').trim()));
+    const hasHeader = nonEmpty.length && !Number.isFinite(Number(nonEmpty[0][1]));
+    const body = hasHeader ? nonEmpty.slice(1) : nonEmpty;   // מדלג על שורת הכותרות
+    const grants = [], bad = [];
+    body.forEach((r, i) => {
+      const g = { label: String(r[0] ?? '').trim(), shares: Number(r[1]), fruitTotal: Number(r[2]), granted: Number(r[3]), date: toYM(r[4]) };
+      if (![g.shares, g.fruitTotal, g.granted].every(Number.isFinite) || !g.date) bad.push(i + (hasHeader ? 2 : 1)); else grants.push(g);
+    });
+    if (!grants.length) throw new Error('לא נמצאו שורות תקינות');
+    state.grants = grants;
+    state.ledger.forEach(e => { e.before = null; });   // מכירות קודמות כבר לא ניתנות לביטול
+    buildGrantRows(); update();
+    $('io-note').textContent = `יובאו ${grants.length} מענקים.` + (bad.length ? ` שורות שלא נקראו: ${bad.join(', ')}.` : '');
+  } catch (err) {
+    $('io-note').textContent = 'הייבוא נכשל: ' + err.message;
+  }
+}
+$('export-xlsx').onclick = exportGrantsXlsx;
+$('import-file').onchange = e => { if (e.target.files[0]) importGrants(e.target.files[0]); e.target.value = ''; };
+
+/**
+ * המקסימום בלי מס יסף: סכום הברוטו הגדול ביותר שבו סך ההכנסות השנה
+ * (הכנסת עבודה, הכנסה הונית ומכירות קודמות באותה שנה) עדיין לא עובר את הסף.
+ * מחזיר את הנטו המתאים, או null אם השנה כבר אין מקום מתחת לסף.
+ */
+function computeMaxNet() {
+  const eff = effective(), f = indexFactor(Number(state.saleMonth.slice(0, 4)));
+  const P = state.price * state.fx;
+  const avail = grantInfo(state).filter(g => g.eligible).reduce((a, g) => a + g.shares * P, 0);
+  const room = TAX.surtaxThreshold * f - eff.labor - eff.capital;
+  if (room <= 0 || avail <= 0) return null;
+  const S = Math.min(room, avail);
+  return { S, net: Math.floor(evaluate(eff, S).net / 100) * 100, threshold: TAX.surtaxThreshold * f };   // מעגלים כלפי מטה, כדי להישאר מתחת לסף
+}
+/** מצב הסכום: 'manual' או 'max'. במצב 'max' השדה לקריאה בלבד ומתעדכן לבד. */
+function setNetMode(mode) { state.netMode = mode; update(); }
+$('mode-manual').onclick = () => setNetMode('manual');
+$('mode-max').onclick = () => setNetMode('max');
+
+$('execute').onclick = executeSale;
+$('undo').onclick = undoSale;
+
+function loadSaved() { try { const r = localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+/** טעינת מצב שלם (משמש גם לכפתור "חזרה לדוגמה"). */
+function loadState(s) { state = withDefaults(JSON.parse(JSON.stringify(s))); state.defaultsVersion = DEFAULTS_VERSION; if (!state.ledger) state.ledger = []; buildGrantRows(); bindFields(); update(); }
+
+$('add-grant').onclick = () => { state.grants.push({ label: 'חדש', shares: 0, fruitTotal: 0, granted: 1, date: '2026-01' }); buildGrantRows(); update(); };
+// איפוס: מוחק את הנתונים השמורים בדפדפן וחוזר לנתוני הדוגמה.
+// האישור נעשה בתוך הדף (לחיצה שנייה), כי חלונות confirm() חסומים כשהדף מוצג בתוך מסגרת מוגנת.
+let resetArmed = null;
+$('reset-all').onclick = () => {
+  const btn = $('reset-all');
+  if (!resetArmed) {
+    btn.textContent = 'לחץ שוב לאישור האיפוס';
+    btn.style.background = '#7d221c'; btn.style.color = '#fff'; btn.style.borderColor = '#7d221c';
+    resetArmed = setTimeout(() => { resetArmed = null; btn.textContent = 'איפוס נתונים'; btn.style.background = ''; btn.style.color = ''; btn.style.borderColor = ''; }, 4000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = null;
+  btn.textContent = 'איפוס נתונים'; btn.style.background = ''; btn.style.color = ''; btn.style.borderColor = '';
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  loadState(EXAMPLE);
+};
+loadState(state);
+</script>
+<footer class="rsu-foot no-print">
+  <p>מידע וחישובים כלליים, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. <a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="/about/#privacy">פרטיות</a></p>
+  <p>שאלות, באגים ומשוב: <a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
+</footer>
+</body>
+</html>
