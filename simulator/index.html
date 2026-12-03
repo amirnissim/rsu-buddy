@@ -65,6 +65,7 @@
   button.danger:hover { background: #962c25; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
   .muted { color: var(--ink-3); font-size: 12px; }
+  .demo { margin: 0 0 10px; padding: 7px 10px; border-radius: 8px; background: #fff6e5; color: #8a5a12; font-size: 13px; }
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   @media (max-width: 760px) { .kpis { grid-template-columns: 1fr 1fr; } }
   .kpi { background: var(--soft); border-radius: 8px; padding: 8px 10px; }
@@ -203,6 +204,7 @@
       </div>
       <div class="card">
         <h2>האחזקה (מענקים)</h2>
+        <p class="demo" id="demo-note">המספרים בטבלה שייכים ל<b>עובד בדוי</b>, להמחשה בלבד, ואינם הנתונים שלי: עבד בגוגל מ-2015 עד 2026 וקיבל 100 מניות בכל שנה. החליפו אותם בנתונים שלכם מהפורטל או מהנאמן: כמה מניות נשארו, הרכיב הפירותי שמופיע לכל הענקה, כמה מניות הוענקו במקור, ותאריך ההענקה.</p>
         <div class="scroll"><table class="t grants" id="grants"></table></div>
         <div class="row">
           <button id="g-add" type="button">+ מענק</button>
@@ -667,13 +669,19 @@ const STORAGE_KEY = 'rsu-buddy-simulator-v1';
 const $ = id => document.getElementById(id);
 const LAST = DATA.months.length - 1;
 
-/** ברירות מחדל — אין כאן נתון אישי. המענקים: הדוגמה של האתר: עובד בדוי שעזב את גוגל במרץ 2025 אחרי 5 שנים, עם הענקה של 100 אלף ₪ בכל מרץ שמבשילה חודשית על פני 4 שנים. מחיר ההענקה = ממוצע מרץ של אותה שנה. */
+/** ברירות מחדל — אין כאן נתון אישי. המענקים: הדוגמה של האתר: עובד בדוי (לא הנתונים של מחבר האתר). עבד בגוגל ממרץ 2015 עד סוף מרץ 2026, וקיבל 100 מניות בכל מרץ. כל הענקה מבשילה חודשית על פני 4 שנים, ומה שלא הבשיל עד העזיבה פקע. מחיר ההענקה ושער הדולר = ממוצע מרץ של אותה שנה, אחרי הפיצול של 2022. */
 const EXAMPLE_GRANTS = [
-  { label: "2020", shares: 473, fruitTotal: 99934, granted: 473, date: "2020-03" },
-  { label: "2021", shares: 295, fruitTotal: 99763, granted: 295, date: "2021-03" },
-  { label: "2022", shares: 172, fruitTotal: 99952, granted: 230, date: "2022-03" },
-  { label: "2023", shares: 141, fruitTotal: 99830, granted: 283, date: "2023-03" },
-  { label: "2024", shares: 48, fruitTotal: 99930, granted: 194, date: "2024-03" },
+  { label: "2015", shares: 100, fruitTotal: 11069, granted: 100, date: "2015-03" },
+  { label: "2016", shares: 100, fruitTotal: 13929, granted: 100, date: "2016-03" },
+  { label: "2017", shares: 100, fruitTotal: 15090, granted: 100, date: "2017-03" },
+  { label: "2018", shares: 100, fruitTotal: 18733, granted: 100, date: "2018-03" },
+  { label: "2019", shares: 100, fruitTotal: 21130, granted: 100, date: "2019-03" },
+  { label: "2020", shares: 100, fruitTotal: 21128, granted: 100, date: "2020-03" },
+  { label: "2021", shares: 100, fruitTotal: 33818, granted: 100, date: "2021-03" },
+  { label: "2022", shares: 100, fruitTotal: 43457, granted: 100, date: "2022-03" },
+  { label: "2023", shares: 75, fruitTotal: 35276, granted: 100, date: "2023-03" },
+  { label: "2024", shares: 50, fruitTotal: 51510, granted: 100, date: "2024-03" },
+  { label: "2025", shares: 25, fruitTotal: 60838, granted: 100, date: "2025-03" },
 ];
 const DEFAULTS = {
   // כללים
@@ -683,11 +691,13 @@ const DEFAULTS = {
   // מס
   labor: 0, capital: 0, points: 2.25, remFruitRate: 20, infl: 2.5,
   // מבחן עבר
-  startYear: 2017, years: 10, holdValue: 1100000, spread: 10,
+  startYear: 2017, years: 10, holdValue: 900000, spread: 10,
   // תרחיש עתידי
   fPrice: Math.round(DATA.price[LAST]), fFx: Math.round(DATA.fx[LAST] * 100) / 100, fGrowth: 10, fPE: 0, fundRate: 7, fPaths: 300, fYears: 10, seed: 1,
 };
 let state = loadSaved() || { params: { ...DEFAULTS }, grants: EXAMPLE_GRANTS.map(g => ({ ...g })), tab: 'back' };
+// מי ששמר את הדוגמה הקודמת של האתר בלי לשנות אותה, מקבל את הדוגמה החדשה. נתונים אישיים לא נוגעים.
+if (Array.isArray(state.grants) && state.grants.map(g => g.shares).join(',') === '473,295,172,141,48') { state.grants = EXAMPLE_GRANTS.map(g => ({ ...g })); if (state.params.holdValue === 1100000) state.params.holdValue = 900000; }
 state.params = { ...DEFAULTS, ...state.params };
 
 /* ---------- פורמט ---------- */
@@ -1051,12 +1061,15 @@ function updateFut() {
 }
 
 /* ---------- טבלת מענקים ---------- */
+function demoNote() { $('demo-note').style.display = JSON.stringify(state.grants) === JSON.stringify(EXAMPLE_GRANTS) ? '' : 'none'; }
 function buildGrants() {
+  demoNote();
   $('grants').innerHTML = `<tr><th>מענק</th><th>מניות שנותרו</th><th>רכיב פירותי כולל (₪)</th><th>מניות שהוענקו</th><th>חודש הענקה</th><th></th></tr>`
     + state.grants.map((g, j) => `<tr><td><input data-j="${j}" data-k="label" value="${esc(g.label)}" style="width:70px"></td>`
       + ['shares', 'fruitTotal', 'granted'].map(k => `<td><input data-j="${j}" data-k="${k}" type="number" step="any" value="${g[k]}"></td>`).join('')
       + `<td><input data-j="${j}" data-k="date" type="month" value="${esc(g.date)}"></td><td><button data-del="${j}" type="button" title="מחיקה">×</button></td></tr>`).join('');
   $('grants').querySelectorAll('input').forEach(el => el.oninput = () => {
+    setTimeout(demoNote, 0);
     const g = state.grants[el.dataset.j], k = el.dataset.k;
     g[k] = ['label', 'date'].includes(k) ? el.value : Number(el.value);
     schedule();
@@ -1178,7 +1191,7 @@ $('src-list').innerHTML = Object.values(DATA.source).map(s => `<li>${esc(s)}</li
 buildFields(); buildGrants(); update();
 </script>
 <footer class="rsu-foot no-print">
-  <p>מידע וחישובים כלליים, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. <a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="/about/#privacy">פרטיות</a></p>
+  <p>מידע וחישובים כלליים, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet. <a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="/about/#privacy">פרטיות</a></p>
   <p>שאלות, באגים ומשוב: <a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
 </footer>
 </body>

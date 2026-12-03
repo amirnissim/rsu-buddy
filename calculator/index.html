@@ -143,8 +143,8 @@
 <p class="rsu-mobile-note no-print">הכלי הזה עובד הכי טוב במסך של מחשב.</p>
 
 <header>
-  <h1>מחשבון מכירה שנתית: מניות 102 במסלול הוני</h1>
-  <p>כמה מניות למכור, מאילו מענקים, וכמה מס תשלם, כך שהמס הכולל לאורך כל שנות המכירה יהיה הנמוך ביותר. החישוב רץ בדפדפן שלך, והמספרים שאתה מזין לא יוצאים מהמחשב.</p>
+  <h1>מחשבון מכירה שנתית: מניות גוגל בסעיף 102</h1>
+  <p>כמה מניות למכור, מאילו מענקים, וכמה מס תשלם, במטרה להקטין את המס הכולל לאורך שנות המכירה. החישוב רץ בדפדפן שלך, והמספרים שאתה מזין לא יוצאים מהמחשב.</p>
   <p class="version" id="app-version"></p>
 </header>
 
@@ -153,7 +153,7 @@
   <section>
     <div class="card">
       <h2>1. המענקים שלך</h2>
-      <p class="demo" id="demo-note">המספרים בטבלה הם <b>הדוגמה של האתר</b>: עובד בדוי שעזב את גוגל במרץ 2025, עם 5 הענקות של 100 אלף ₪. החליפו אותם בנתונים שלכם מהפורטל או מהנאמן: כמה מניות נשארו, הרכיב הפירותי שמופיע לכל מענק, כמה מניות הוענקו במקור, ותאריך ההענקה.</p>
+      <p class="demo" id="demo-note">המספרים בטבלה שייכים ל<b>עובד בדוי</b>, להמחשה בלבד, ואינם הנתונים שלי: עבד בגוגל מ-2015 עד 2026 וקיבל 100 מניות בכל שנה. החליפו אותם בנתונים שלכם מהפורטל או מהנאמן: כמה מניות נשארו, הרכיב הפירותי שמופיע לכל הענקה, כמה מניות הוענקו במקור, ותאריך ההענקה.</p>
       <table class="grants">
         <thead><tr><th>מענק</th><th>מניות שבידך</th><th>רכיב פירותי בפורטל (₪)</th><th>מניות שהוענקו</th><th>תאריך הענקה</th><th></th></tr></thead>
         <tbody id="grant-rows"></tbody>
@@ -382,13 +382,19 @@ document.getElementById('app-version').textContent = `גרסה ${APP_VERSION} ·
    נתוני דוגמה (בדויים)
    ===================================================================== */
 const EXAMPLE = {
-  // הדוגמה של האתר: עובד בדוי שעזב את גוגל במרץ 2025 אחרי 5 שנים, עם הענקה של 100 אלף ₪ בכל מרץ שמבשילה חודשית על פני 4 שנים. מחיר ההענקה = ממוצע מרץ של אותה שנה.
+  // הדוגמה של האתר: עובד בדוי (לא הנתונים של מחבר האתר). עבד בגוגל ממרץ 2015 עד סוף מרץ 2026, וקיבל 100 מניות בכל מרץ. כל הענקה מבשילה חודשית על פני 4 שנים, ומה שלא הבשיל עד העזיבה פקע. מחיר ההענקה ושער הדולר = ממוצע מרץ של אותה שנה, אחרי הפיצול של 2022.
   grants: [
-    { label: "2020", shares: 473, fruitTotal: 99934, granted: 473, date: "2020-03" },
-    { label: "2021", shares: 295, fruitTotal: 99763, granted: 295, date: "2021-03" },
-    { label: "2022", shares: 172, fruitTotal: 99952, granted: 230, date: "2022-03" },
-    { label: "2023", shares: 141, fruitTotal: 99830, granted: 283, date: "2023-03" },
-    { label: "2024", shares: 48, fruitTotal: 99930, granted: 194, date: "2024-03" },
+    { label: "2015", shares: 100, fruitTotal: 11069, granted: 100, date: "2015-03" },
+    { label: "2016", shares: 100, fruitTotal: 13929, granted: 100, date: "2016-03" },
+    { label: "2017", shares: 100, fruitTotal: 15090, granted: 100, date: "2017-03" },
+    { label: "2018", shares: 100, fruitTotal: 18733, granted: 100, date: "2018-03" },
+    { label: "2019", shares: 100, fruitTotal: 21130, granted: 100, date: "2019-03" },
+    { label: "2020", shares: 100, fruitTotal: 21128, granted: 100, date: "2020-03" },
+    { label: "2021", shares: 100, fruitTotal: 33818, granted: 100, date: "2021-03" },
+    { label: "2022", shares: 100, fruitTotal: 43457, granted: 100, date: "2022-03" },
+    { label: "2023", shares: 75, fruitTotal: 35276, granted: 100, date: "2023-03" },
+    { label: "2024", shares: 50, fruitTotal: 51510, granted: 100, date: "2024-03" },
+    { label: "2025", shares: 25, fruitTotal: 60838, granted: 100, date: "2025-03" },
   ],
   price: 290, fx: 3.30, net: 100000, labor: 0,
   saleMonth: '2027-07', capital: 0, points: 2.25, ceiling: 228000, maxBracket: 2,
@@ -403,6 +409,8 @@ const DEFAULTS_VERSION = 4;
 const CHANGED_IN = { 2: ['labor', 'capital', 'growth', 'inflation'], 3: ['maxBracket', 'ceiling'], 4: ['net'] };
 function migrate(s) {
   if (!s) return null;
+  // מי ששמר את הדוגמה הקודמת של האתר בלי לשנות אותה, מקבל את הדוגמה החדשה. נתונים אישיים לא נוגעים.
+  if (Array.isArray(s.grants) && s.grants.map(g => g.shares).join(',') === '473,295,172,141,48') s.grants = JSON.parse(JSON.stringify(EXAMPLE.grants));
   for (let v = (s.defaultsVersion || 1) + 1; v <= DEFAULTS_VERSION; v++) for (const k of CHANGED_IN[v] || []) s[k] = EXAMPLE[k];
   s.defaultsVersion = DEFAULTS_VERSION;
   return s;
@@ -1046,7 +1054,7 @@ $('reset-all').onclick = () => {
 loadState(state);
 </script>
 <footer class="rsu-foot no-print">
-  <p>מידע וחישובים כלליים, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. <a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="/about/#privacy">פרטיות</a></p>
+  <p>מידע וחישובים כלליים, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet. <a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="/about/#privacy">פרטיות</a></p>
   <p>שאלות, באגים ומשוב: <a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
 </footer>
 </body>

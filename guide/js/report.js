@@ -151,7 +151,9 @@ function renderPage1(settings, R) {
   const bT = best('aboveTarget'), bF = best('aboveFloor');
   $('takeaways').innerHTML = `
     <li><b>ריכוז מרחיב את הטווח.</b> לפי השוק, בעוד 10 שנים: חציון ${M(res[1].y10.p50)} למחזיקים הכל מול ${M(res[5].y10.p50)} לפיזור מלא, ותרחיש רע ${M(res[1].y10.p10)} מול ${M(res[5].y10.p10)}.</li>
-    <li><b>לפי ההשקפה שלך:</b> חציון ${M(v[1].y10.p50)} למחזיקים הכל מול ${M(v[5].y10.p50)} לפיזור מלא (טבלה בעמוד 2).</li>
+    ${(settings.scenarios || []).every(s => s.pView === s.pMarket)
+      ? '<li><b>השקפה אישית:</b> לא הוזנה. כדי לבדוק השקפה משלכם על המניה, משנים את העמודה "ההשקפה שלך" בפאנל.</li>'
+      : `<li><b>לפי ההשקפה שלך:</b> חציון ${M(v[1].y10.p50)} למחזיקים הכל מול ${M(v[5].y10.p50)} לפיזור מלא (טבלה בעמוד 2).</li>`}
     <li><b>היעדים, לפי השוק:</b> הסיכוי הגבוה ביותר להגיע ל-${GOAL(goals.target)} מיליון הוא באפשרות ${bT} (${PCT(res[bT].y10.aboveTarget)}%). הסיכוי הגבוה ביותר לא לרדת מתחת ל-${GOAL(goals.floor)} מיליון הוא באפשרות ${bF} (${PCT(res[bF].y10.aboveFloor)}%).</li>`;
 
   $('foot1').textContent = `אין זה ייעוץ השקעות או מס. מחיר ${market.price}$ ושער ${market.fx.toFixed(2)} ₪ לחישוב (מחיר השוק ב-${market.marketDate}: ${market.marketPrice}$). כמויות המניות הן הערכה. הנחות מלאות בעמוד 2.`;
@@ -185,7 +187,10 @@ function renderPage2(settings, R) {
 
   // אם ההשקפה שלך נכונה
   const res = R.views.market.results, v = R.views.view.results;
-  $('view-lead').textContent = `ההסתברויות בעמודה "לפי ההשקפה שלך" בטבלה למעלה. תשואה צפויה כ-${PCT(R.views.view.expectedReturn)}% בשנה. בעוד 10 שנים, מיליוני ₪ נטו:`;
+  const sameAsMarket = (settings.scenarios || []).every(s => s.pView === s.pMarket);
+  $('view-lead').textContent = sameAsMarket
+    ? 'כרגע זהה ל"לפי השוק": האתר לא מניח השקפה על המניה. כדי לראות תרחיש אחר, משנים את העמודה "ההשקפה שלך" בפאנל. בעוד 10 שנים, מיליוני ₪ נטו:'
+    : `ההסתברויות בעמודה "לפי ההשקפה שלך" בטבלה למעלה. תשואה צפויה כ-${PCT(R.views.view.expectedReturn)}% בשנה. בעוד 10 שנים, מיליוני ₪ נטו:`;
   $('view-target-head').innerHTML = `${GOAL(goals.target)}+<br>מיליון`;
   $('view-rows').innerHTML = [1, 2, 3, 4, 5, 6].map(id => {
     const b = v[id].y10;

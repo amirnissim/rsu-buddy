@@ -159,6 +159,12 @@ function buildGrantsTable() {
   const box = document.createElement('section');
   box.innerHTML = `<h2>ההענקות</h2>
     <p class="hint">רכיב פירותי ומניות שהוענקו: מהפורטל. "מסלול הוני מ-" = 24 חודשים אחרי ההענקה.</p>`;
+  if (JSON.stringify(settings.grants) === JSON.stringify(DEFAULTS.grants)) {
+    const demo = document.createElement('p');
+    demo.className = 'demo';
+    demo.innerHTML = 'המספרים בטבלה שייכים ל<b>עובד בדוי</b>, להמחשה בלבד, ואינם הנתונים שלי: עבד בגוגל מ-2015 עד 2026 וקיבל 100 מניות בכל שנה. החליפו אותם בנתונים שלכם מהפורטל או מהנאמן: כמה מניות נשארו, הרכיב הפירותי שמופיע לכל הענקה, כמה מניות הוענקו במקור, ותאריך ההענקה.';
+    box.appendChild(demo);
+  }
   const table = document.createElement('table');
   table.className = 'edit';
   table.innerHTML = `<thead><tr><th>הענקה</th><th>מניות שבידך</th><th>רכיב פירותי (₪)</th><th>מניות שהוענקו</th><th>מסלול הוני מ-</th><th></th></tr></thead>`;
@@ -312,7 +318,11 @@ function saveToBrowser() {
 function loadFromBrowser() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? mergeDefaults(JSON.parse(raw), DEFAULTS) : null;
+    if (!raw) return null;
+    const s = mergeDefaults(JSON.parse(raw), DEFAULTS);
+    // מי ששמר את הדוגמה הקודמת של האתר בלי לשנות אותה, מקבל את הדוגמה החדשה. נתונים אישיים לא נוגעים.
+    if (Array.isArray(s.grants) && s.grants.map(g => g.shares).join(',') === '473,295,172,141,48') s.grants = JSON.parse(JSON.stringify(DEFAULTS.grants));
+    return s;
   } catch (e) { return null; }
 }
 

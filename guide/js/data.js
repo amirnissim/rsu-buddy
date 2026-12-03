@@ -34,17 +34,23 @@ const DEFAULTS = {
   },
 
   // ---- ההענקות ----
-  // *** הדוגמה של האתר (בדויה): הדוגמה של האתר: עובד בדוי שעזב את גוגל במרץ 2025 אחרי 5 שנים, עם הענקה של 100 אלף ₪ בכל מרץ שמבשילה חודשית על פני 4 שנים. מחיר ההענקה = ממוצע מרץ של אותה שנה. ***
+  // *** הדוגמה של האתר: עובד בדוי (לא הנתונים של מחבר האתר). עבד בגוגל ממרץ 2015 עד סוף מרץ 2026, וקיבל 100 מניות בכל מרץ. כל הענקה מבשילה חודשית על פני 4 שנים, ומה שלא הבשיל עד העזיבה פקע. מחיר ההענקה ושער הדולר = ממוצע מרץ של אותה שנה, אחרי הפיצול של 2022. ***
   // shares        = מניות שבידך היום מההענקה (רק מניות שכבר הבשילו)
   // fruitTotal    = "הרכיב הפירותי" הכולל של ההענקה בפורטל, בש"ח
   // grantedShares = כמה מניות הוענקו במקור (כדי לחשב רכיב פירותי למניה)
   // capitalFrom   = החודש שבו עוברים 24 חודשים מההענקה (מכאן מסלול הוני)
   grants: [
-    { label: "2020", shares: 473, fruitTotal: 99934, grantedShares: 473, capitalFrom: "2022-03" },
-    { label: "2021", shares: 295, fruitTotal: 99763, grantedShares: 295, capitalFrom: "2023-03" },
-    { label: "2022", shares: 172, fruitTotal: 99952, grantedShares: 230, capitalFrom: "2024-03" },
-    { label: "2023", shares: 141, fruitTotal: 99830, grantedShares: 283, capitalFrom: "2025-03" },
-    { label: "2024", shares: 48, fruitTotal: 99930, grantedShares: 194, capitalFrom: "2026-03" },
+    { label: "2015", shares: 100, fruitTotal: 11069, grantedShares: 100, capitalFrom: "2017-03" },
+    { label: "2016", shares: 100, fruitTotal: 13929, grantedShares: 100, capitalFrom: "2018-03" },
+    { label: "2017", shares: 100, fruitTotal: 15090, grantedShares: 100, capitalFrom: "2019-03" },
+    { label: "2018", shares: 100, fruitTotal: 18733, grantedShares: 100, capitalFrom: "2020-03" },
+    { label: "2019", shares: 100, fruitTotal: 21130, grantedShares: 100, capitalFrom: "2021-03" },
+    { label: "2020", shares: 100, fruitTotal: 21128, grantedShares: 100, capitalFrom: "2022-03" },
+    { label: "2021", shares: 100, fruitTotal: 33818, grantedShares: 100, capitalFrom: "2023-03" },
+    { label: "2022", shares: 100, fruitTotal: 43457, grantedShares: 100, capitalFrom: "2024-03" },
+    { label: "2023", shares: 75, fruitTotal: 35276, grantedShares: 100, capitalFrom: "2025-03" },
+    { label: "2024", shares: 50, fruitTotal: 51510, grantedShares: 100, capitalFrom: "2026-03" },
+    { label: "2025", shares: 25, fruitTotal: 60838, grantedShares: 100, capitalFrom: "2027-03" },
   ],
 
   // ---- הכנסות אחרות ----
@@ -67,12 +73,13 @@ const DEFAULTS = {
   // sh     = שינוי שנתי במספר המניות (שלילי = רכישה עצמית)
   // pe     = מכפיל הרווח ב-2036
   // pMarket / pView = הסתברות באחוזים לפי "השוק צודק" / לפי ההשקפה שלך
+  // pView מתחיל זהה ל-pMarket בכוונה: האתר לא מציג השקפה על המניה. המשתמש ממלא את שלו.
   scenarios: [
-    { name: 'מהפכה',        rev: 0.20, margin: 0.35, sh: -0.005, pe: 28, pMarket: 4,  pView: 15 },
-    { name: 'מנצחת ב-AI',   rev: 0.15, margin: 0.32, sh: -0.005, pe: 25, pMarket: 15, pView: 30 },
-    { name: 'בסיס',         rev: 0.10, margin: 0.28, sh: 0,      pe: 20, pMarket: 33, pView: 30 },
-    { name: 'השקעת יתר',    rev: 0.08, margin: 0.22, sh: 0.005,  pe: 16, pMarket: 27, pView: 15 },
-    { name: 'שיבוש החיפוש', rev: 0.03, margin: 0.20, sh: 0,      pe: 13, pMarket: 21, pView: 10 },
+    { name: 'מהפכה',        rev: 0.20, margin: 0.35, sh: -0.005, pe: 28, pMarket: 4,  pView: 4  },
+    { name: 'מנצחת ב-AI',   rev: 0.15, margin: 0.32, sh: -0.005, pe: 25, pMarket: 15, pView: 15 },
+    { name: 'בסיס',         rev: 0.10, margin: 0.28, sh: 0,      pe: 20, pMarket: 33, pView: 33 },
+    { name: 'השקעת יתר',    rev: 0.08, margin: 0.22, sh: 0.005,  pe: 16, pMarket: 27, pView: 27 },
+    { name: 'שיבוש החיפוש', rev: 0.03, margin: 0.20, sh: 0,      pe: 13, pMarket: 21, pView: 21 },
   ],
 
   // ---- הגדרות הסימולציה ----
