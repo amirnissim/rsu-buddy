@@ -6,17 +6,29 @@
    טקסט עברי בתוך SVG מקבל direction="rtl".
    ========================================================================== */
 
+/* כל הצבעים של הגרפים מוגדרים במקום אחד: משתני --c-* בראש css/style.css.
+   כאן רק קוראים אותם (עם ברירת מחדל, אם הגיליון לא נטען). */
+const cssVar = (name, fallback) => {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback;
+};
 const COLORS = {
-  grey: '#8b95a1',   // 5 שנים
-  blue: '#2b3a67',   // 10 שנים
-  red: '#b3362d',    // היום
-  redBg: '#fbecea',
-  grid: '#e8ecf0',
-  text: '#4a5663',
-  ink: '#16202b',
-  warm: '#f6efe3',
+  grey: cssVar('--c-5y', '#8b95a1'),          // 5 שנים
+  blue: cssVar('--c-10y', '#2b3a67'),         // 10 שנים
+  red: cssVar('--c-today', '#b3362d'),        // היום
+  redBg: cssVar('--c-today-bg', '#fbecea'),
+  grid: cssVar('--c-grid', '#e8ecf0'),
+  grid2: cssVar('--c-grid-2', '#eef1f4'),
+  band: cssVar('--c-band', '#f2f4f7'),
+  axis: cssVar('--c-axis', '#9aa4ae'),
+  muted: cssVar('--c-muted', '#7a8591'),
+  text: cssVar('--c-text', '#4a5663'),
+  ink: cssVar('--c-ink', '#16202b'),
+  warm: cssVar('--c-warm', '#f6efe3'),
+  warmText: cssVar('--c-warm-text', '#9a6a1f'),
+  paper: cssVar('--c-paper', '#fff'),
   // צבע לכל תרחיש, מהטוב לרע
-  scenarios: ['#1f6f4a', '#62a882', '#7d8fb3', '#d39a4f', '#b3362d'],
+  scenarios: ['--c-s1', '--c-s2', '--c-s3', '--c-s4', '--c-s5'].map((n, i) => cssVar(n, ['#1f6f4a', '#62a882', '#7d8fb3', '#d39a4f', '#b3362d'][i])),
 };
 
 /* עיגול סכומים: מיליונים שלמים, או (אם MONEY_DECIMALS) ספרה אחת אחרי הנקודה מתחת ל-10 מיליון.
@@ -56,7 +68,7 @@ function bracketLine(axis, y, stats, color, strokeWidth, label) {
   // סוגר שמאלי [ וסוגר ימני ]
   s += `<path d="M${a + 2.5},${y - 4} H${a} V${y + 4} H${a + 2.5}" fill="none" stroke="${color}" stroke-width="1.3"/>`;
   s += `<path d="M${b - 2.5},${y - 4} H${b} V${y + 4} H${b - 2.5}" fill="none" stroke="${color}" stroke-width="1.3"/>`;
-  s += `<circle cx="${m}" cy="${y}" r="3.3" fill="${color}" stroke="#fff" stroke-width="1"/>`;
+  s += `<circle cx="${m}" cy="${y}" r="3.3" fill="${color}" stroke="${COLORS.paper}" stroke-width="1"/>`;
   // המספרים
   s += `<text x="${a}" y="${y - 6}" font-size="7" fill="${COLORS.text}" text-anchor="middle">${millions(stats.p10)}</text>`;
   s += `<text x="${m}" y="${y - 6}" font-size="8" font-weight="700" fill="${color}" text-anchor="middle">${millions(stats.p50)}</text>`;
@@ -88,7 +100,7 @@ function rangeAxisHeader(axis, todayMillions) {
   for (const t of axis.ticks) s += `<text x="${axis.x(t)}" y="28" font-size="7.5" fill="${COLORS.text}" text-anchor="middle">${t}</text>`;
   s += `<line x1="${xt}" x2="${xt}" y1="13" y2="30" stroke="${COLORS.red}" stroke-width="1.2"/>`;
   s += `<text x="${xt + 3}" y="10" font-size="9" font-weight="700" fill="${COLORS.red}" direction="rtl" text-anchor="end">היום: ${fmtM(todayMillions * 1e6)} מיליון ₪ נטו</text>`;
-  s += `<text x="${W - 2}" y="28" font-size="6.8" fill="#7a8591" direction="rtl" text-anchor="start">מיליון ₪</text>`;
+  s += `<text x="${W - 2}" y="28" font-size="6.8" fill="${COLORS.muted}" direction="rtl" text-anchor="start">מיליון ₪</text>`;
   return s + '</svg>';
 }
 
@@ -115,7 +127,7 @@ function histogramChart(prices, stats, todayPrice, nScenarios) {
 
   let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Plex">`;
   // רקע לטווח "1 מתוך 10" עד "9 מתוך 10"
-  s += `<rect x="${x(stats.p10)}" y="${y0 - 6}" width="${x(stats.p90) - x(stats.p10)}" height="${y1 - y0 + 6}" fill="#f2f4f7"/>`;
+  s += `<rect x="${x(stats.p10)}" y="${y0 - 6}" width="${x(stats.p90) - x(stats.p10)}" height="${y1 - y0 + 6}" fill="${COLORS.band}"/>`;
   // העמודות: התרחישים הרעים בתחתית
   bins.forEach((counts, j) => {
     let acc = 0;
@@ -128,9 +140,9 @@ function histogramChart(prices, stats, todayPrice, nScenarios) {
     }
   });
   // ציר המחירים
-  s += `<line x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}" stroke="#9aa4ae" stroke-width="0.8"/>`;
+  s += `<line x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}" stroke="${COLORS.axis}" stroke-width="0.8"/>`;
   for (const t of [50, 100, 200, 500, 1000, 2000, 5000]) {
-    s += `<line x1="${x(t)}" x2="${x(t)}" y1="${y1}" y2="${y1 + 3}" stroke="#9aa4ae"/>`;
+    s += `<line x1="${x(t)}" x2="${x(t)}" y1="${y1}" y2="${y1 + 3}" stroke="${COLORS.axis}"/>`;
     s += `<text x="${x(t)}" y="${y1 + 12}" font-size="8" fill="${COLORS.text}" text-anchor="middle">${t.toLocaleString('en-US')}$</text>`;
   }
   // קווי היום והחציון
@@ -173,16 +185,16 @@ function peChart(history, peToday, peForward) {
   history.distorted.forEach((d, k) => {
     s += `<rect x="${x(d.from) - 6}" y="${y0}" width="${x(d.to) - x(d.from) + 12}" height="${y1 - y0}" fill="${COLORS.warm}"/>`;
     const nearEnd = d.to >= history.values.length - 4; // התווית האחרונה נכתבת שמאלה
-    s += `<text x="${nearEnd ? x(d.from) - 8 : x(d.to) + 6}" y="${y0 + 9}" font-size="8" fill="#9a6a1f" direction="rtl" text-anchor="${nearEnd ? 'start' : 'end'}">${d.label}</text>`;
+    s += `<text x="${nearEnd ? x(d.from) - 8 : x(d.to) + 6}" y="${y0 + 9}" font-size="8" fill="${COLORS.warmText}" direction="rtl" text-anchor="${nearEnd ? 'start' : 'end'}">${d.label}</text>`;
   });
   // רשת וציר
   for (let v = 0; v <= top; v += 10) {
-    s += `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f4"/>`;
-    s += `<text x="${x0 - 6}" y="${y(v) + 3}" font-size="8" fill="#7a8591" text-anchor="end">${v}</text>`;
+    s += `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="${COLORS.grid2}"/>`;
+    s += `<text x="${x0 - 6}" y="${y(v) + 3}" font-size="8" fill="${COLORS.muted}" text-anchor="end">${v}</text>`;
   }
   for (let yr = history.firstYear; yr <= lastYear; yr++) {
     const i = (yr - history.firstYear) * 4;
-    s += `<line x1="${x(i) - 6}" x2="${x(i) - 6}" y1="${y1}" y2="${y1 + 4}" stroke="#9aa4ae"/>`;
+    s += `<line x1="${x(i) - 6}" x2="${x(i) - 6}" y1="${y1}" y2="${y1 + 4}" stroke="${COLORS.axis}"/>`;
     s += `<text x="${x(i + 1.5)}" y="${y1 + 14}" font-size="8" fill="${COLORS.text}" text-anchor="middle">${yr}</text>`;
   }
   // קו החציון
@@ -197,7 +209,7 @@ function peChart(history, peToday, peForward) {
   s += `<line x1="${x(last)}" y1="${y(history.values[last])}" x2="${x(ti)}" y2="${y(peToday)}" stroke="${COLORS.red}" stroke-width="1.2" stroke-dasharray="2 2"/>`;
   s += `<circle cx="${x(ti)}" cy="${y(peToday)}" r="3.2" fill="${COLORS.red}"/>`;
   s += `<text x="${x(ti) - 5}" y="${y(peToday) + 11}" font-size="8" font-weight="700" fill="${COLORS.red}" direction="rtl" text-anchor="start">היום ${peToday.toFixed(1)}</text>`;
-  s += `<circle cx="${x(ti)}" cy="${y(peForward)}" r="3.2" fill="#fff" stroke="${COLORS.red}" stroke-width="1.3"/>`;
+  s += `<circle cx="${x(ti)}" cy="${y(peForward)}" r="3.2" fill="${COLORS.paper}" stroke="${COLORS.red}" stroke-width="1.3"/>`;
   s += `<text x="${x(ti) - 5}" y="${y(peForward) - 4}" font-size="8" fill="${COLORS.red}" direction="rtl" text-anchor="start">צפוי ${Math.round(peForward)}</text>`;
   return s + '</svg>';
 }

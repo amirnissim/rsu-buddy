@@ -8,7 +8,17 @@
 
 // מפתח נפרד מהעותק האישי: בכרום כל הקבצים המקומיים חולקים את אותו זיכרון דפדפן
 const STORAGE_KEY = 'rsu-buddy-guide-v1';
-let settings = loadFromBrowser() || clone(DEFAULTS);
+let settings = applyShared(loadFromBrowser() || clone(DEFAULTS));
+
+/* טבלת ההענקות, המחיר והשער מגיעים מ"הנתונים שלי" (משותף לכל האתר), ונערכים שם. */
+function applyShared(s) {
+  if (!window.RSUData) return s;
+  const d = RSUData.load();
+  s.grants = RSUData.toGuide(d);
+  s.market.price = d.price; s.market.fx = d.fx;
+  s.report.version = RSUData.isExample(d) ? 'דוגמה: ' + RSUData.PERSONA.name + ', דמות בדויה' : 'הנתונים שלכם';
+  return s;
+}
 
 /* ---------- עזרים כלליים ---------- */
 
@@ -53,8 +63,6 @@ const FIELD_TYPES = {
    כל שדה: [נתיב בתוך settings, תווית, סוג, הסבר קצר (לא חובה)] */
 const PANEL_SECTIONS = [
   { title: 'שוק', fields: [
-    ['market.price', 'מחיר מניה לחישוב ($)', 'num'],
-    ['market.fx', 'שער דולר (₪)', 'num'],
     ['market.marketPrice', 'מחיר השוק בפועל ($)', 'num', 'לנקודת "היום" בגרף המכפיל'],
     ['market.marketDate', 'תאריך מחיר השוק', 'text'],
     ['market.ttmEps', 'רווח למניה, 4 רבעונים ($)', 'num'],
@@ -155,6 +163,14 @@ function makeCell(row, key, type) {
 }
 
 /** טבלת ההענקות: אפשר לערוך, להוסיף ולמחוק שורות. */
+/** במקום טבלת ההענקות: סיכום קצר וקישור ל"הנתונים שלי", שם עורכים אותה. */
+function buildGrantsNote() {
+  const box = document.createElement('section');
+  const n = settings.grants.reduce((a, g) => a + g.shares, 0);
+  box.innerHTML = `<h2>ההענקות</h2><p class="hint" style="font-size:13px">מ"הנתונים שלי": ${settings.grants.length} הענקות, ${Math.round(n).toLocaleString('en-US')} מניות, מחיר ${settings.market.price}$, שער ${settings.market.fx} ₪. <a href="/data/">עריכה</a></p>`;
+  return box;
+}
+
 function buildGrantsTable() {
   const box = document.createElement('section');
   box.innerHTML = `<h2>ההענקות</h2>
@@ -253,7 +269,7 @@ function updateScenarioInfo() {
 function buildPanel() {
   const body = document.getElementById('panel-body');
   body.innerHTML = '';
-  body.appendChild(buildGrantsTable());
+  body.appendChild(buildGrantsNote());
   for (const sec of PANEL_SECTIONS) {
     const box = document.createElement('section');
     box.innerHTML = `<h2>${sec.title}</h2>`;
@@ -341,7 +357,7 @@ function uploadSettings(file) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      settings = mergeDefaults(JSON.parse(reader.result), DEFAULTS);
+      settings = applyShared(mergeDefaults(JSON.parse(reader.result), DEFAULTS));
       buildPanel(); recompute();
     } catch (e) {
       setStatus('הקובץ לא נקרא: ' + e.message, true);
@@ -360,7 +376,7 @@ document.getElementById('file-load').addEventListener('change', e => {
 });
 document.getElementById('btn-reset').addEventListener('click', () => {
   if (!confirm('לחזור לנתוני ברירת המחדל? שינויים שלא נשמרו לקובץ יאבדו.')) return;
-  settings = clone(DEFAULTS);
+  settings = applyShared(clone(DEFAULTS));
   buildPanel(); recompute();
 });
 

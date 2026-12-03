@@ -17,252 +17,53 @@
 <script src="/assets/consent.js" defer></script>
 </head>
 <body class="site" data-tool="landing">
-
-<p class="rsu-alpha" role="note">גרסת אלפא לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
-<nav class="rsu-bar" aria-label="ניווט ראשי">
-  <a class="rsu-brand" href="/" aria-current="page">RSU Buddy</a>
-  <div class="rsu-links">
-    <a href="/calculator/">מחשבון מכירה</a>
-    <a href="/guide/">מדריך החלטה</a>
-    <a href="/simulator/">סימולטור</a>
-    <a href="/about/">אודות ופרטיות</a>
-  </div>
-</nav>
-
-<main>
-
-<!-- 1. כותרת ופתיחה -->
+<p class="rsu-alpha" role="note">גרסת אלפא 0.3 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/">הנתונים שלי</a><a class="m-today" href="/calculator/">היום</a><a class="m-future" href="/guide/">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header><main>
+<!-- 1. פתיחה -->
 <section class="hero">
   <div class="wrap">
     <h1>להבין את מה שיש היום<span class="h1-sub">כדי לתכנן מה למכור בעתיד</span></h1>
-    <p class="lead">כשעזבתי את גוגל אחרי יותר מעשור רציתי להבין כמה שוות המניות שבידי אחרי מס, מאיזו הענקה כדאי למכור קודם, ומה כל דרך מכירה תהיה שווה נטו בעוד כמה שנים. בניתי לעצמי שלושה כלים, ואני משתף אותם כאן.</p>
-    <div class="btns">
-      <a class="btn primary" href="/calculator/" data-track="cta_calculator">למחשבון המכירה</a>
-      <a class="btn" href="#how" data-track="cta_how">איך משתמשים</a>
-    </div>
-    <p class="fictional">המספרים באתר נועדו להמחשה בלבד. הם אינם הנתונים שלי. כדי לחשב את המצב שלכם, מזינים את טבלת ההענקות שלכם.</p>
-    <p class="scope">גרסת אלפא. מותאמת למניות GOOG במסלול רווח הון בסעיף 102, לתושבי ישראל, ולחוקי המס של 2026. החישוב רץ בדפדפן שלך באופן אנונימי וללא הרשמה.</p>
+    <p class="lead">כשעזבתי את גוגל אחרי יותר מעשור, רציתי להבין כמה שוות המניות שבידי אחרי מס ומה כדאי למכור. בניתי לעצמי כלים, ואני משתף אותם כאן.</p>
   </div>
 </section>
 
-<!-- 2. מה יש היום, ומה למכור בעתיד -->
-<section id="tools" aria-labelledby="tools-h">
+<!-- 2. שלושה שלבים = התפריט -->
+<section class="steps3" aria-label="שלושה שלבים">
   <div class="wrap">
-    <h2 id="tools-h">הכלים</h2>
-    <p class="muted">כל הכלים משתמשים בטבלת ההענקות מהפורטל של גוגל או מהנאמן.</p>
-    <div class="toolgroups">
-      <div class="toolgroup now">
-        <h3 class="group">מה יש היום</h3>
-        <div class="cards">
-        <a class="card tool" data-shape="circle" href="/calculator/" data-track="tool_calculator">
-          <img src="/assets/img/calculator.png" alt="צילום מסך של מחשבון המכירה" loading="lazy" width="720" height="380">
-          <div class="body">
-            <h3>מחשבון המכירה</h3>
-            <p class="q">כמה מניות למכור מכל הענקה כדי לקבל סכום נטו מסוים השנה, וכמה מס ישולם.</p>
-            <p class="meta">לשימוש בכל שנה</p>
-            <span class="go">לפתיחה</span>
-          </div>
-        </a>
-        </div>
-      </div>
-      <div class="toolgroup later">
-        <h3 class="group">מה למכור בעתיד</h3>
-        <div class="cards">
-        <a class="card tool" data-shape="square" href="/guide/" data-track="tool_guide">
-          <img src="/assets/img/guide.png" alt="צילום מסך של מדריך ההחלטה" loading="lazy" width="720" height="380">
-          <div class="body">
-            <h3>מדריך ההחלטה</h3>
-            <p class="q">השוואה בין שש דרכים להחזיק או למכור, לאורך 5 ו-10 שנים, בתרחיש רע, רגיל וטוב. התוצאות תלויות בהנחות על עתיד המניה, שאפשר לשנות.</p>
-            <p class="meta">כולל דוח PDF בשני עמודים</p>
-            <span class="go">לפתיחה</span>
-          </div>
-        </a>
-        <a class="card tool" data-shape="half" href="/simulator/" data-track="tool_simulator">
-          <img src="/assets/img/simulator.png" alt="צילום מסך של הסימולטור" loading="lazy" width="720" height="380">
-          <div class="body">
-            <h3>הסימולטור</h3>
-            <p class="q">בדיקה של כלל מכירה קבוע, שמוכר יותר כשהמניה יקרה ופחות כשהיא זולה, על מחירי העבר ועל עתידים מדומים.</p>
-            <p class="meta">לבדיקת שיטה, לא החלטה חד-פעמית</p>
-            <span class="go">לפתיחה</span>
-          </div>
-        </a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 3. עקרונות -->
-<section aria-label="עקרונות">
-  <div class="wrap">
-    <ul class="promises">
-      <li>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2b3a67" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-        <div><b>החישוב רץ בדפדפן</b><span>הנתונים שמזינים לא נשלחים לשרת ולא נשמרים מחוץ למחשב. <a href="#privacy">פרטים</a></span></div>
-      </li>
-      <li>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2b3a67" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>
-        <div><b>ללא עלות וללא הרשמה</b><span>אין חשבון משתמש ואין מנוי.</span></div>
-      </li>
-      <li>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2b3a67" stroke-width="1.8" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
-        <div><b>חוקי המס של 2026</b><span>מדרגות מס, מס יסף וביטוח לאומי, נכון ל-1 בדצמבר 2026.</span></div>
-      </li>
-    </ul>
-  </div>
-</section>
-
-<!-- 4. איך משתמשים -->
-<section id="how" aria-labelledby="how-h">
-  <div class="wrap">
-    <h2 id="how-h">איך משתמשים</h2>
-    <ol class="steps">
-      <li><b>טבלת ההענקות</b><span>מורידים מהפורטל של גוגל או מהנאמן: מספר המניות, הרכיב הפירותי ותאריך ההענקה.</span></li>
-      <li><b>הזנת הנתונים</b><span>כל כלי נפתח עם נתוני העובד הבדוי. מחליפים אותם בנתונים שלכם, או מייבאים מאקסל.</span></li>
-      <li><b>התוצאה</b><span>כמה למכור, מאיזו הענקה, כמה מס ומה נשאר. אפשר לשמור לקובץ במחשב או להדפיס.</span></li>
-    </ol>
-  </div>
-</section>
-
-<!-- 5. העובד הבדוי -->
-<section id="example" aria-labelledby="ex-h">
-  <div class="wrap example">
-    <div>
-      <h2 id="ex-h">העובד הבדוי</h2>
-      <p>כל הכלים נפתחים עם אותו עובד בדוי. הוא עבד בגוגל ממרץ 2015 עד מרץ 2026, וקיבל 100 מניות בכל מרץ. כל הענקה הבשילה חודשית לאורך ארבע שנים, ומה שלא הבשיל עד העזיבה פקע: 950 מניות הבשילו ו-150 פקעו. הוא לא מכר מניות, ואין לו משכורת אחרי העזיבה.</p>
-      <p>לפי המחשבון, כדי לקבל 100 אלף ₪ נטו ב-2027 הוא צריך למכור 132 מניות, מההענקות של 2019 ו-2021. המס המחושב: 26,664 ₪, שהם 21.1% מסכום המכירה.</p>
-      <table class="grants">
-        <thead><tr><th>הענקה</th><th>מחיר במרץ</th><th>הוענקו</th><th>הבשילו</th></tr></thead>
-        <tbody>
-          <tr><td>2015</td><td class="n">$27.65</td><td class="n">100</td><td class="n">100</td></tr>
-          <tr><td>2016</td><td class="n">$36.01</td><td class="n">100</td><td class="n">100</td></tr>
-          <tr><td>2017</td><td class="n">$41.31</td><td class="n">100</td><td class="n">100</td></tr>
-          <tr><td>2018</td><td class="n">$54.06</td><td class="n">100</td><td class="n">100</td></tr>
-          <tr><td>2019</td><td class="n">$58.41</td><td class="n">100</td><td class="n">100</td></tr>
-          <tr><td>2020</td><td class="n">$58.86</td><td class="n">100</td><td class="n">100</td></tr>
-          <tr><td>2021</td><td class="n">$102.03</td><td class="n">100</td><td class="n">100</td></tr>
-          <tr><td>2022</td><td class="n">$134.09</td><td class="n">100</td><td class="n">100</td></tr>
-          <tr><td>2023</td><td class="n">$97.63</td><td class="n">100</td><td class="n">75</td></tr>
-          <tr><td>2024</td><td class="n">$142.14</td><td class="n">100</td><td class="n">50</td></tr>
-          <tr><td>2025</td><td class="n">$166.52</td><td class="n">100</td><td class="n">25</td></tr>
-        </tbody>
-        <tfoot><tr><td>סה"כ</td><td></td><td class="n">1,100</td><td class="n">950</td></tr></tfoot>
-      </table>
-      <p class="muted" style="margin-top:10px">מחיר ההענקה ושער הדולר הם הממוצע של מרץ באותה שנה, אחרי פיצול המניה ב-2022. החישוב לפי מחיר של 290$ ושער של 3.30 ₪. נתונים שמזינים מחליפים את הדוגמה.</p>
-    </div>
-    <figure style="margin:0">
-      <div class="shot"><img src="/assets/img/example-report.png" alt="עמוד 1 של דוח מדריך ההחלטה, לפי נתוני העובד הבדוי" decoding="async" width="794" height="1123"></div>
-      <figcaption>עמוד 1 מתוך 2 בדוח של מדריך ההחלטה, לפי נתוני העובד הבדוי.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<!-- 6. פרטיות -->
-<section id="privacy" aria-labelledby="privacy-h">
-  <div class="wrap privacy">
-    <div>
-      <h2 id="privacy-h">פרטיות</h2>
-      <p>החישוב מתבצע בדפדפן. אין שרת שמקבל את הנתונים, ואין מסד נתונים ששומר אותם.</p>
-      <p>בכל דף מוגדר כלל אבטחה (Content-Security-Policy) שמאפשר שליחת מידע רק ל-Google Analytics. נשלחים נתוני שימוש כלליים, כמו כניסה לדף ולחיצה על כפתור. ערכים שהוזנו לא נשלחים.</p>
-      <p>הקוד פתוח ב-<a href="https://github.com/amirnissim/rsu-buddy" data-track="repo_link">GitHub</a>.</p>
-    </div>
-    <div class="check">
-      <h3>בדיקה עצמית</h3>
-      <ol>
-        <li>פותחים אחד הכלים בכרום.</li>
-        <li>לוחצים <code>F12</code> ועוברים ללשונית <b>Network</b>.</li>
-        <li>מזינים ומשנים נתונים.</li>
-        <li>הבקשות היחידות שיוצאות הן ל-<code>google-analytics.com</code>, ואין בהן את הנתונים שהוזנו.</li>
-      </ol>
-      <p class="muted" style="margin-top:10px">לשימוש ללא אינטרנט: שומרים את הדף (<code>Ctrl+S</code>) ופותחים אותו מהמחשב.</p>
-    </div>
-  </div>
-</section>
-
-<!-- 7. מה הכלים לא עושים -->
-<section id="limits" aria-labelledby="limits-h">
-  <div class="wrap"><div class="doc">
-    <h2 id="limits-h">מה הכלים לא עושים</h2>
-    <p>החישובים מפשטים את המציאות. כדאי לדעת מה נשאר בחוץ:</p>
-    <ul>
-      <li>רק מניות גוגל (GOOG) במסלול רווח הון בסעיף 102, ורק מניות שכבר הבשילו. אופציות, ESPP ומסלול הכנסת עבודה לא נכללים.</li>
-      <li>ביטוח לאומי מחושב כאילו הרכיב הפירותי שולם בחודש אחד. דיבידנדים לא נכללים.</li>
-      <li>מס עיזבון בארה"ב לא מחושב. נקודות הזיכוי מוגדרות ל-2.25: במחשבון ובסימולטור אפשר לשנות אותן, ובמדריך ההחלטה הן קבועות.</li>
-      <li>תרחישי העתיד של המניה הם הנחות להמחשה, לא תחזית.</li>
-      <li>החישובים לא מחליפים בדיקה מקצועית. לפני מכירה כדאי לבדוק את הנתונים מול הנאמן, ואת המס מול רואה חשבון.</li>
-    </ul>
-    <p class="disclose"><b>גילוי נאות:</b> אני לא מומחה למס, וייתכן שיש בכלים טעויות. אשמח לכל תיקון. אני מחזיק מניות גוגל, ואין לי הכנסה מהאתר. אינני יועץ השקעות ואינני רואה חשבון. — אמיר נסים</p>
-  </div></div>
-</section>
-
-<!-- 8. שאלות נפוצות -->
-<section id="faq" aria-labelledby="faq-h">
-  <div class="wrap">
-    <h2 id="faq-h">שאלות נפוצות</h2>
-    <details>
-      <summary>האם זה ייעוץ השקעות?</summary>
-      <div><p>לא. הכלים מחשבים מס ומשווים תרחישים לפי הנתונים וההנחות שמוזנים בהם, ואינם ממליצים על פעולה. לפני החלטה מומלץ לבדוק את החישוב עם רואה חשבון, ואת ההחלטה עם יועץ השקעות מורשה.</p></div>
-    </details>
-    <details>
-      <summary>מהו הרכיב הפירותי?</summary>
-      <div><p>שווי המניה ביום ההענקה. במסלול רווח הון בסעיף 102, החלק הזה ממוסה כהכנסת עבודה: מדרגות מס וביטוח לאומי. העלייה שמעליו ממוסה ב-25% מס רווח הון. מניה שנמכרת לפני תום 24 חודשים מההענקה ממוסה כולה כהכנסת עבודה.</p></div>
-    </details>
-    <details>
-      <summary>למה חשוב מאיזו הענקה מוכרים?</summary>
-      <div><p>לכל הענקה רכיב פירותי אחר. מניה מהענקה שניתנה במחיר נמוך מוסיפה מעט הכנסת עבודה, ומניה מהענקה שניתנה במחיר גבוה מוסיפה הרבה. מחשבון המכירה מחפש שילוב שמשאיר את הכנסת העבודה במדרגות נמוכות ככל האפשר, בשנה שבה מוכרים.</p></div>
-    </details>
-    <details>
-      <summary>היכן נשמרים הנתונים?</summary>
-      <div><p>בדפדפן בלבד. הדפדפן זוכר את הנתונים האחרונים, וניקוי היסטוריית הגלישה מוחק אותם. לשמירה קבועה יש בכל כלי כפתור ששומר קובץ במחשב.</p></div>
-    </details>
-    <details>
-      <summary>איך אפשר לוודא שהנתונים לא נשלחים?</summary>
-      <div><p>בכלי המפתח של הדפדפן, כמתואר בפרק <a href="#privacy">פרטיות</a>. הקוד פתוח ב-GitHub.</p></div>
-    </details>
-    <details>
-      <summary>מה לגבי מס עיזבון בארה"ב?</summary>
-      <div><p>מי שאינו אזרח ארה"ב ומחזיק מניות אמריקאיות עשוי לחוב במס עיזבון אמריקאי על שווי מעל 60 אלף דולר. הכלים אינם מחשבים אותו. מומלץ לבדוק עם עורך דין או רואה חשבון שמתמחים בנושא.</p></div>
-    </details>
-    <details>
-      <summary>מה קורה כשחוקי המס משתנים?</summary>
-      <div><p>תאריך העדכון מופיע בכל כלי, והכלים מתעדכנים כשהחוק משתנה. <a href="#contact">אפשר להירשם לעדכון במייל</a>.</p></div>
-    </details>
-  </div>
-</section>
-
-<!-- 9. יצירת קשר -->
-<section id="contact" class="contact" aria-labelledby="contact-h">
-  <div class="wrap">
-    <h2 id="contact-h">יצירת קשר</h2>
-    <p class="muted">זו גרסת אלפא. דיווח על טעות או הערה על הכלים יעזרו לשפר אותם.</p>
-    <div class="cards">
-      <a class="card" href="mailto:rsu@amirnissim.com" data-track="contact_email">
-        <h3>שאלות ודיווח על טעויות</h3>
-        <p>במייל, לכל שאלה על הכלים או על החישוב.</p>
-        <span class="go">rsu@amirnissim.com</span>
+    <div class="step-cards">
+      <a class="step-card" data-shape="data" href="/data/" data-track="home_step_data">
+        <span class="step-n">שלב 1</span>
+        <b>הנתונים שלי</b>
+        <span class="step-d">מזינים פעם אחת את טבלת ההענקות מהפורטל או מהנאמן.</span>
+        <span class="go">להזנה</span>
       </a>
-      <a class="card" href="https://forms.gle/gfJsam8rqtfnQtKn9" target="_blank" rel="noopener" data-track="signup_form">
-        <h3>עדכונים במייל</h3>
-        <p>הודעה כשחוקי המס משתנים או כשנוסף כלי. פעם או פעמיים בשנה.</p>
-        <span class="go">להרשמה</span>
+      <a class="step-card" data-shape="today" href="/calculator/" data-track="home_step_today">
+        <span class="step-n">שלב 2</span>
+        <b>היום</b>
+        <span class="step-d">כמה מניות למכור השנה, מאיזו הענקה, וכמה מס ישולם.</span>
+        <span class="go">לחישוב</span>
       </a>
-      <a class="card" href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">
-        <h3>טופס משוב</h3>
-        <p>כמה שאלות קצרות על השימוש בכלים.</p>
-        <span class="go">לטופס</span>
+      <a class="step-card" data-shape="future" href="/guide/" data-track="home_step_future">
+        <span class="step-n">שלב 3</span>
+        <b>העתיד</b>
+        <span class="step-d">מה כל דרך להחזיק או למכור עשויה להשאיר בעוד 5 ו-10 שנים.</span>
+        <span class="go">להשוואה</span>
       </a>
     </div>
-    <p class="muted" style="margin-top:14px">הטפסים נפתחים ב-Google Forms. מה נאסף ולמה: <a href="/about/#forms">בדף הפרטיות</a>.</p>
+
+    <a class="meet-lara" href="/lara/" data-track="home_lara">
+      <svg role="img" aria-label="איור של לארה ברין, דמות בדויה" width="56" height="56" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#fbfaf7"/><path d="M28 200a72 72 0 0 1 144 0z" fill="#4f74b3"/><path d="M52 98a48 48 0 0 1 96 0v46a10 10 0 0 1-10 10H62a10 10 0 0 1-10-10z" fill="#3b3f4a"/><rect x="88" y="122" width="24" height="22" fill="#d9b08c"/><circle cx="100" cy="94" r="42" fill="#e3bf9a"/><path d="M58 92a42 42 0 0 1 84 0c-20-2-44-14-56-26-6 12-16 22-28 26z" fill="#3b3f4a"/><circle cx="86" cy="100" r="4" fill="#1d2330"/><circle cx="114" cy="100" r="4" fill="#1d2330"/><path d="M88 116q12 9 24 0" fill="none" stroke="#1d2330" stroke-width="3.5" stroke-linecap="round"/></svg>
+      <span><b>עדיין אין לכם נתונים? הכירו את לארה ברין.</b><br>דמות בדויה. כל הכלים נפתחים עם הנתונים שלה, להמחשה בלבד.</span>
+    </a>
+
+    <p class="trust"><span>החישוב רץ בדפדפן, הנתונים לא נשלחים</span><span>חינם וללא הרשמה</span><span>חוקי המס של 2026</span><span>רק מניות GOOG בסעיף 102</span></p>
   </div>
 </section>
-
 </main>
 
-<!-- 11. שורת אחריות -->
-<footer class="rsu-foot">
-  <p>מידע וחישובים כלליים, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet. <a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="/about/#privacy">פרטיות</a></p>
-  <p><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a><span class="sep">|</span><a href="https://amirnissim.com">amirnissim.com</a></p>
+<footer class="rsu-foot no-print">
+  <p>מידע וחישובים בלבד, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet.</p>
+  <p><b>גרסה 0.3</b> · 3 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
 </footer>
-
 </body>
 </html>

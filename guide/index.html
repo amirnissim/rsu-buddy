@@ -28,27 +28,23 @@
 <link rel="stylesheet" href="/assets/site.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QW1LPEEZMQ"></script>
 <script src="/assets/analytics.js"></script>
+<script src="/assets/data.js"></script>
 <script src="/assets/consent.js" defer></script>
+<script src="/assets/site.js" defer></script>
 <script src="/assets/tour.js" defer></script>
 </head>
 <body data-tool="guide">
-<p class="rsu-alpha" role="note">גרסת אלפא לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
-<nav class="rsu-bar no-print" aria-label="ניווט ראשי">
-  <a class="rsu-brand" href="/">RSU Buddy</a>
-  <div class="rsu-links">
-    <a href="/calculator/">מחשבון מכירה</a>
-    <a href="/guide/" aria-current="page">מדריך החלטה</a>
-    <a href="/simulator/">סימולטור</a>
-    <a href="/about/">אודות ופרטיות</a>
-  </div>
-</nav>
+<p class="rsu-alpha" role="note">גרסת אלפא 0.3 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/">הנתונים שלי</a><a class="m-today" href="/calculator/">היום</a><a class="m-future" href="/guide/" aria-current="page">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header>
+<div id="rsu-data" class="rsu-data no-print" role="note"></div>
+<div class="rsu-tabs-row no-print"><nav class="rsu-tabs" aria-label="שני כלים לעתיד"><a class="t-guide" href="/guide/" aria-current="page">השוואת דרכים</a><a class="t-sim" href="/simulator/">בדיקת כלל מכירה</a></nav></div>
 <p class="rsu-mobile-note no-print">הכלי הזה עובד הכי טוב במסך של מחשב.</p>
 
 
 <!-- ===================== הפאנל (לא מודפס) ===================== -->
 <aside id="panel" class="no-print">
   <div class="panel-head">
-    <h1>מדריך החלטה: הגדרות</h1>
+    <h1>השוואת דרכים: הגדרות</h1>
     <div class="panel-actions">
       <button id="btn-print" class="primary">הדפסה / PDF</button>
       <button id="btn-save">שמירת הגדרות</button>
@@ -88,10 +84,10 @@
         <p><b id="n-paths"></b> לכל אפשרות, בהנחה שהמחיר של היום הוגן. הפירוט בעמוד 2.</p>
       </div>
       <div class="legend">
-        <div><svg width="44" height="12" viewBox="0 0 44 12"><path d="M5,2 H3 V10 H5" fill="none" stroke="#8b95a1" stroke-width="1.3"/><line x1="3" x2="41" y1="6" y2="6" stroke="#8b95a1" stroke-width="1.6"/><path d="M39,2 H41 V10 H39" fill="none" stroke="#8b95a1" stroke-width="1.3"/><circle cx="20" cy="6" r="3.2" fill="#8b95a1" stroke="#fff"/></svg><span><b>אפור:</b> בעוד 5 שנים (<span id="lg-y5"></span>)</span></div>
-        <div><svg width="44" height="12" viewBox="0 0 44 12"><path d="M5,2 H3 V10 H5" fill="none" stroke="#2b3a67" stroke-width="1.3"/><line x1="3" x2="41" y1="6" y2="6" stroke="#2b3a67" stroke-width="2.6"/><path d="M39,2 H41 V10 H39" fill="none" stroke="#2b3a67" stroke-width="1.3"/><circle cx="20" cy="6" r="3.2" fill="#2b3a67" stroke="#fff"/></svg><span><b>כחול:</b> בעוד 10 שנים (<span id="lg-y10"></span>)</span></div>
+        <div><svg width="44" height="12" viewBox="0 0 44 12"><path d="M5,2 H3 V10 H5" fill="none" style="stroke:var(--c-5y)" stroke-width="1.3"/><line x1="3" x2="41" y1="6" y2="6" style="stroke:var(--c-5y)" stroke-width="1.6"/><path d="M39,2 H41 V10 H39" fill="none" style="stroke:var(--c-5y)" stroke-width="1.3"/><circle cx="20" cy="6" r="3.2" style="fill:var(--c-5y)" stroke="#fff"/></svg><span><b>אפור:</b> בעוד 5 שנים (<span id="lg-y5"></span>)</span></div>
+        <div><svg width="44" height="12" viewBox="0 0 44 12"><path d="M5,2 H3 V10 H5" fill="none" style="stroke:var(--c-10y)" stroke-width="1.3"/><line x1="3" x2="41" y1="6" y2="6" style="stroke:var(--c-10y)" stroke-width="2.6"/><path d="M39,2 H41 V10 H39" fill="none" style="stroke:var(--c-10y)" stroke-width="1.3"/><circle cx="20" cy="6" r="3.2" style="fill:var(--c-10y)" stroke="#fff"/></svg><span><b>כחול:</b> בעוד 10 שנים (<span id="lg-y10"></span>)</span></div>
         <div><span class="legend-icon">[ &nbsp;●&nbsp; ]</span><span>סוגר שמאלי = רע (1 מתוך 10), נקודה = חציון, סוגר ימני = טוב (1 מתוך 10)</span></div>
-        <div><svg width="44" height="12" viewBox="0 0 44 12"><rect x="0" y="0" width="22" height="12" fill="#fbecea"/><line x1="22" x2="22" y1="0" y2="12" stroke="#b3362d" stroke-width="1.3"/></svg><span><b class="red">אדום:</b> השווי נטו היום. משמאלו: פחות מהיום</span></div>
+        <div><svg width="44" height="12" viewBox="0 0 44 12"><rect x="0" y="0" width="22" height="12" style="fill:var(--c-today-bg)"/><line x1="22" x2="22" y1="0" y2="12" style="stroke:var(--c-today)" stroke-width="1.3"/></svg><span><b class="red">אדום:</b> השווי נטו היום. משמאלו: פחות מהיום</span></div>
       </div>
     </div>
 
@@ -163,7 +159,7 @@
       <ul class="assume" id="assumptions"></ul>
     </div>
 
-    <div class="foot">אין זה ייעוץ השקעות או מס. הסימולציה מראה טווח של עתידים אפשריים לפי הנחות, לא תחזית.</div>
+    <div class="foot">אין זה ייעוץ השקעות או מס. הסימולציה מראה טווח של עתידים אפשריים לפי הנחות, לא תחזית. RSU Buddy, גרסה 0.3.</div>
   </section>
 </main>
 
@@ -175,8 +171,8 @@
 <script src="js/report.js"></script>
 <script src="js/app.js"></script>
 <footer class="rsu-foot no-print">
-  <p>מידע וחישובים כלליים, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet. <a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="/about/#privacy">פרטיות</a></p>
-  <p>שאלות, באגים ומשוב: <a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
+  <p>מידע וחישובים בלבד, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet.</p>
+  <p><b>גרסה 0.3</b> · 3 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
 </footer>
 </body>
 </html>

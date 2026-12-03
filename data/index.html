@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>הנתונים שלי · RSU Buddy</title>
+<meta name="description" content="טבלת ההענקות שלכם, פעם אחת לכל הכלים. נשמרת בדפדפן בלבד.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QW1LPEEZMQ"></script>
+<script src="/assets/analytics.js"></script>
+<script src="/assets/data.js"></script>
+<script src="/assets/xlsx.js"></script>
+<script src="/assets/consent.js" defer></script>
+<script src="/assets/site.js" defer></script>
+</head>
+<body class="site" data-tool="data">
+<p class="rsu-alpha" role="note">גרסת אלפא 0.3 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/" aria-current="page">הנתונים שלי</a><a class="m-today" href="/calculator/">היום</a><a class="m-future" href="/guide/">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header><main>
+<section class="page-top">
+  <div class="wrap">
+    <h1 class="page-h" data-shape="data">הנתונים שלי</h1>
+    <p class="lead">מזינים פעם אחת. "היום" ו"העתיד" משתמשים באותם נתונים. הכל נשמר רק בדפדפן שלכם.</p>
+  </div>
+</section>
+
+<section class="plain">
+  <div class="wrap">
+    <p class="note-ex" id="note-ex" hidden><span>כרגע בטבלה הנתונים של <b>לארה ברין</b>, דמות בדויה להמחשה. מחליפים בנתונים שלכם מהפורטל או מהנאמן.</span><a href="/lara/">מי זו לארה?</a></p>
+    <div class="data-cols">
+      <div class="data-main box">
+        <h2>טבלת ההענקות</h2>
+        <div class="scroll">
+          <table class="edit">
+            <thead><tr><th>הענקה</th><th>תאריך הענקה</th><th>מניות שנשארו</th><th>מניות שהוענקו</th><th>רכיב פירותי (₪)</th><th>מסלול הוני מ-</th><th><span class="sr">מחיקה</span></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="msg" style="margin-top:8px">רכיב פירותי: הסכום שמופיע בפורטל של הנאמן לכל הענקה, על כל המניות שהוענקו בה. מסלול הוני: 24 חודשים אחרי ההענקה.</p>
+        <div class="row-btns">
+          <button type="button" class="sbtn" id="add" data-track="data_add">הוספת הענקה</button>
+          <label class="sbtn" data-track="data_import">ייבוא מאקסל<input id="file" type="file" accept=".xlsx,.csv" hidden></label>
+          <button type="button" class="sbtn" id="export" data-track="data_export">שמירה כקובץ אקסל</button>
+          <button type="button" class="sbtn" id="reset" data-track="data_reset">חזרה לדוגמה</button>
+        </div>
+        <p class="msg" id="msg" role="status"></p>
+      </div>
+      <aside class="data-side">
+        <div class="box">
+          <h2>השוק</h2>
+          <label class="fld">מחיר מניה לחישוב ($)<input id="price" type="number" step="any" inputmode="decimal"><small>אפשר מספר עגול. ברירת המחדל: 290$ (מחיר השוק ב-30/11/2026: 289.88$).</small></label>
+          <label class="fld">שער דולר (₪)<input id="fx" type="number" step="any" inputmode="decimal"><small>השער היציג ב-30/11/2026: 3.315 ₪.</small></label>
+        </div>
+        <div class="box soft">
+          <h2>בקצרה</h2>
+          <div class="kv"><span>מניות</span><b id="s-shares"></b></div>
+          <div class="kv"><span>שווי לפני מס</span><b id="s-value"></b></div>
+          <div class="kv"><span>עברו 24 חודשים</span><b id="s-eligible"></b></div>
+          <a class="btn primary" href="/calculator/" style="margin-top:14px; width:100%; justify-content:center">להמשך: היום ←</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="rsu-foot no-print">
+  <p>מידע וחישובים בלבד, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet.</p>
+  <p><b>גרסה 0.3</b> · 3 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
+</footer>
+<script>
+(function () {
+  const D = window.RSUData, X = window.RSUXlsx, $ = id => document.getElementById(id);
+  let d = D.load();
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const now = new Date(), nowYM = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+  function render() {
+    $('rows').innerHTML = d.grants.map((g, i) => {
+      const cap = D.addMonths(g.date, 24), ok = cap <= nowYM;
+      return `<tr>
+        <td><input aria-label="שם ההענקה" data-i="${i}" data-k="label" value="${esc(g.label)}"></td>
+        <td><input aria-label="תאריך הענקה" type="month" data-i="${i}" data-k="date" value="${g.date}"></td>
+        <td><input aria-label="מניות שנשארו" type="number" step="any" data-i="${i}" data-k="shares" value="${g.shares}"></td>
+        <td><input aria-label="מניות שהוענקו" type="number" step="any" data-i="${i}" data-k="granted" value="${g.granted}"></td>
+        <td><input aria-label="רכיב פירותי בשקלים" type="number" step="any" data-i="${i}" data-k="fruitTotal" value="${g.fruitTotal}"></td>
+        <td class="${ok ? '' : 'cap-no'}">${cap.replace(/^(\d{4})-(\d{2})$/, '$2/$1')}${ok ? '' : ' · עוד לא'}</td>
+        <td><button type="button" class="del" data-del="${i}" aria-label="מחיקת ההענקה ${esc(g.label)}">×</button></td>
+      </tr>`;
+    }).join('');
+    $('price').value = d.price; $('fx').value = d.fx;
+    summary();
+  }
+  function summary() {
+    const total = D.totalShares(d), P = d.price * d.fx;
+    const elig = d.grants.filter(g => D.addMonths(g.date, 24) <= nowYM).reduce((a, g) => a + g.shares, 0);
+    $('s-shares').textContent = fmt(total);
+    $('s-value').textContent = fmt(total * P) + ' ₪';
+    $('s-eligible').textContent = fmt(elig) + ' מניות';
+    $('note-ex').hidden = !D.isExample(d);
+  }
+  function store() { d = D.save(Object.assign({}, d, { source: 'user' })); summary(); }
+
+  $('rows').addEventListener('input', e => {
+    const el = e.target, i = el.dataset.i, k = el.dataset.k; if (i == null) return;
+    d.grants[i][k] = (k === 'label' || k === 'date') ? el.value : Number(el.value);
+    store();
+    if (k === 'date') render();
+  });
+  $('rows').addEventListener('click', e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    d.grants.splice(Number(b.dataset.del), 1); store(); render();
+    $('msg').textContent = 'ההענקה נמחקה.';
+  });
+  $('price').addEventListener('input', () => { d.price = Number($('price').value) || d.price; store(); });
+  $('fx').addEventListener('input', () => { d.fx = Number($('fx').value) || d.fx; store(); });
+  $('add').onclick = () => {
+    const y = now.getFullYear();
+    d.grants.push({ label: String(y), date: y + '-03', shares: 0, granted: 0, fruitTotal: 0 });
+    store(); render(); $('msg').textContent = 'נוספה שורה. ממלאים אותה לפי הפורטל.';
+  };
+  $('reset').onclick = () => {
+    if (!D.isExample(d) && !window.confirmReset) {
+      window.confirmReset = true; $('reset').textContent = 'לחיצה נוספת מוחקת את הנתונים שלכם'; return;
+    }
+    window.confirmReset = false; $('reset').textContent = 'חזרה לדוגמה';
+    d = D.reset(); render(); $('msg').textContent = 'הטבלה חזרה לנתונים של לארה ברין.';
+  };
+  $('export').onclick = () => {
+    X.download([['הענקה', 'מניות שנשארו', 'רכיב פירותי (₪)', 'מניות שהוענקו', 'תאריך הענקה (YYYY-MM)'],
+      ...d.grants.map(g => [g.label, g.shares, g.fruitTotal, g.granted, g.date])], `grants-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    $('msg').textContent = `נשמרו ${d.grants.length} הענקות לקובץ אקסל.`;
+  };
+  $('file').onchange = async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    try {
+      const rows = (await X.readRows(file)).filter(r => r && r.some(v => String(v ?? '').trim()));
+      const hasHeader = rows.length && !Number.isFinite(Number(rows[0][1]));
+      const body = hasHeader ? rows.slice(1) : rows, grants = [], bad = [];
+      body.forEach((r, i) => {
+        const g = { label: String(r[0] ?? '').trim(), shares: Number(r[1]), fruitTotal: Number(r[2]), granted: Number(r[3]), date: X.toYM(r[4]) };
+        if (![g.shares, g.fruitTotal, g.granted].every(Number.isFinite) || !g.date) bad.push(i + (hasHeader ? 2 : 1)); else grants.push(g);
+      });
+      if (!grants.length) throw new Error('לא נמצאו שורות תקינות');
+      d.grants = grants; store(); render();
+      $('msg').textContent = `יובאו ${grants.length} הענקות.` + (bad.length ? ` שורות שלא נקראו: ${bad.join(', ')}.` : '');
+    } catch (err) { $('msg').textContent = 'הייבוא נכשל: ' + err.message + '. סדר העמודות: הענקה, מניות שנשארו, רכיב פירותי, מניות שהוענקו, תאריך.'; }
+  };
+  render();
+})();
+</script>
+</body>
+</html>

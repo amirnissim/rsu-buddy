@@ -126,32 +126,27 @@
 <link rel="stylesheet" href="/assets/site.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QW1LPEEZMQ"></script>
 <script src="/assets/analytics.js"></script>
+<script src="/assets/data.js"></script>
 <script src="/assets/consent.js" defer></script>
+<script src="/assets/site.js" defer></script>
 <script src="/assets/tour.js" defer></script>
 </head>
 <body data-tool="calculator">
-<p class="rsu-alpha" role="note">גרסת אלפא לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
-<nav class="rsu-bar no-print" aria-label="ניווט ראשי">
-  <a class="rsu-brand" href="/">RSU Buddy</a>
-  <div class="rsu-links">
-    <a href="/calculator/" aria-current="page">מחשבון מכירה</a>
-    <a href="/guide/">מדריך החלטה</a>
-    <a href="/simulator/">סימולטור</a>
-    <a href="/about/">אודות ופרטיות</a>
-  </div>
-</nav>
+<p class="rsu-alpha" role="note">גרסת אלפא 0.3 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/">הנתונים שלי</a><a class="m-today" href="/calculator/" aria-current="page">היום</a><a class="m-future" href="/guide/">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header>
+<div id="rsu-data" class="rsu-data no-print" role="note"></div>
 <p class="rsu-mobile-note no-print">הכלי הזה עובד הכי טוב במסך של מחשב.</p>
 
 <header>
-  <h1>מחשבון מכירה שנתית: מניות גוגל בסעיף 102</h1>
-  <p>כמה מניות למכור, מאילו מענקים, וכמה מס תשלם, במטרה להקטין את המס הכולל לאורך שנות המכירה. החישוב רץ בדפדפן שלך, והמספרים שאתה מזין לא יוצאים מהמחשב.</p>
+  <h1 class="tool-h" data-shape="today">היום: כמה למכור השנה</h1>
+  <p>כמה מניות למכור מכל הענקה כדי לקבל סכום נטו, וכמה מס ישולם. החישוב רץ בדפדפן שלכם. <a href="/help/#today">איך זה מחושב</a> · <a href="/help/#faq">שאלות נפוצות</a></p>
   <p class="version" id="app-version"></p>
 </header>
 
 <main>
   <!-- ======== קלט ======== -->
   <section>
-    <div class="card">
+    <div class="card" hidden>
       <h2>1. המענקים שלך</h2>
       <p class="demo" id="demo-note">המספרים בטבלה שייכים ל<b>עובד בדוי</b>, להמחשה בלבד, ואינם הנתונים שלי: עבד בגוגל מ-2015 עד 2026 וקיבל 100 מניות בכל שנה. החליפו אותם בנתונים שלכם מהפורטל או מהנאמן: כמה מניות נשארו, הרכיב הפירותי שמופיע לכל הענקה, כמה מניות הוענקו במקור, ותאריך ההענקה.</p>
       <table class="grants">
@@ -165,7 +160,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" hidden>
       <h2>2. השוק</h2>
       <div class="grid2">
         <label class="f">מחיר מניה ($)<input id="price" type="number" step="any"></label>
@@ -174,7 +169,7 @@
     </div>
 
     <div class="card">
-      <h2>3. השנה</h2>
+      <h2>השנה</h2>
       <div class="field">
         <label for="net">כמה כסף אתה צריך השנה (₪ נטו)</label>
         <div class="seg" role="group">
@@ -209,7 +204,7 @@
             <small id="ceiling-ils"></small></div>
           <div class="field"><label for="points">נקודות זיכוי</label><input id="points" type="number" step="any"><small>לתושב 2.25. ילדים, תואר וכו' מוסיפים</small></div>
         </div>
-        <p class="hint">עד איזו מדרגת מס מותר לרכיב הפירותי להגיע השנה. מעליה המחשבון עובר למענקים עם רכיב פירותי נמוך. ברירת המחדל היא 20%: מעליה הרכיב הפירותי ממוסה ב-31% ומעלה, יותר מה-25% של רווח הון.</p>
+        <p class="hint">עד איזו מדרגת מס מותר לרכיב הפירותי להגיע השנה. מעליה המחשבון עובר להענקות עם רכיב פירותי נמוך. ברירת המחדל היא 20%: מעליה הרכיב הפירותי ממוסה ב-31% ומעלה, יותר מה-25% של רווח הון.</p>
 
         <h3>המכירה הבאה</h3>
         <div class="grid2">
@@ -240,7 +235,7 @@
 
 
     <div class="card">
-      <h2>אילו מענקים ולמה</h2>
+      <h2>אילו הענקות ולמה</h2>
       <div id="chart-grants"></div>
       <div class="explain" id="grants-note"></div>
     </div>
@@ -284,99 +279,14 @@
     <div class="row"><span class="note">מכירה נוספת באותה שנה מחושבת יחד עם המכירות הקודמות של אותה שנה, כך שהמדרגות וסף מס היסף נשארים נכונים.</span><button id="undo">ביטול המכירה האחרונה</button></div>
   </section>
 
-  <!-- ======== שאלות והסברים ======== -->
-  <section class="card faq wide">
-    <h2>שאלות נפוצות</h2>
-    <details open>
-      <summary>למה לא פשוט למכור קודם את המענקים החדשים?</summary>
-      <p>במענקים החדשים רוב השווי הוא רכיב פירותי, שממוסה כמו משכורת. אם מוכרים אותם ראשונים, הרבה רכיב פירותי נכנס לשנה אחת ועולה למדרגות של 31% ו-35%. בשנים הבאות יישאר רכיב פירותי קטן, והמדרגות הזולות שלהן יישארו לא מנוצלות. המס של השנה הראשונה אולי ייראה נמוך, אבל המס הכולל לאורך השנים יהיה גבוה יותר.</p>
-    </details>
-    <details>
-      <summary>אם אמכור מענק לפני שעברו 24 חודשים, כל התמורה תמוסה כמו משכורת במדרגות נמוכות. זה לא עדיף?</summary>
-      <p>זה נכון למס של אותה שנה, אבל כמעט אף פעם לא למס הכולל. שתי סיבות:</p>
-      <p><b>1. הרווח קטן.</b> במענק חדש רוב השווי הוא ממילא רכיב פירותי, ואותו משלמים כמו משכורת בכל מקרה, לפני 24 חודשים או אחרי. מכירה מוקדמת משנה רק את החלק הקטן של רווח ההון: במקום 25% הוא ממוסה במדרגה שלכם, נניח 20%. החיסכון הוא 5% מרווח ההון של המענק, בדרך כלל כמה אלפי שקלים.</p>
-      <p><b>2. יש מחיר.</b> כל הרכיב הפירותי של המענק נדחס לשנה אחת ותופס את המדרגות הזולות שלה. בשנים הבאות יישאר פחות רכיב פירותי לפזר, והפיזור הכולל יהיה פחות אחיד. בדרך כלל המחיר הזה גדול מהחיסכון.</p>
-      <p>המצב היחיד שבו זה עשוי להשתלם: המחיר עלה מאוד מאז ההענקה, ולכן רווח ההון במענק החדש גדול. גם אז ההבדל הוא בדרך כלל אלפי שקלים בודדים. לכן המחשבון לא מוכר מענקים לפני 24 חודשים.</p>
-    </details>
-    <details>
-      <summary>למה דווקא תערובת עם הרכיב הפירותי הממוצע?</summary>
-      <p>את רווח ההון משלמים ב-25% לא משנה מתי מוכרים, אז הוא לא משנה את המס הכולל. מה שמשנה הוא איך הרכיב הפירותי מתחלק בין השנים. מדרגות המס עולות, ולכן הכי זול להעביר אותו בכל שנה במנה שווה וקטנה, ולא בכמה מנות גדולות. כשמוכרים כל שנה תערובת שבה חלק הרכיב הפירותי שווה לממוצע של כל מה שנשאר, הממוצע של מה שנשאר לא משתנה, והרכיב הפירותי מתפזר שווה מעצמו, גם בלי לדעת מראש כמה שנים תמכרו.</p>
-    </details>
-    <details>
-      <summary>למה כדאי לא לעבור את סף מס היסף?</summary>
-      <p>מעל הסף (721,560 ₪ בשנה ב-2026, כולל כל ההכנסות) כל שקל נוסף משלם עוד 3%, ושקל של רווח הון עוד 5%. אם צריך יותר כסף, בדרך כלל זול יותר לפצל את המכירה על פני שנתיים. המחשבון מראה כמה זה היה חוסך.</p>
-    </details>
-    <details>
-      <summary>מה קורה כשמוכרים סכום גדול בשנה אחת?</summary>
-      <p>הרכיב הפירותי מוגבל לתקרת המדרגה, כברירת מחדל סוף מדרגת ה-20%. כשהסכום גדול, המחשבון עובר למענקים הישנים, שבהם הרכיב הפירותי נמוך, כדי שרוב המכירה תהיה רווח הון ב-25% ולא משכורת ב-31% או 35%.</p>
-    </details>
-  </section>
-
-  <!-- ======== תיאור המודל ======== -->
-  <section class="card model wide">
-    <h2>המודל שמאחורי החישוב</h2>
-    <p>מניות במסלול ההוני של סעיף 102 ממוסות בשני חלקים. <b>הרכיב הפירותי</b>, כלומר שווי המניה ביום ההענקה, ממוסה כמו משכורת לפי מדרגות המס ובביטוח לאומי. <b>רווח ההון</b>, כל מה שמעליו, ממוסה ב-25%. מניה שנמכרת לפני שעברו 24 חודשים מההענקה ממוסה כולה כמו משכורת.</p>
-
-    <h3>סימונים</h3>
-    <ul>
-      <li><code>P</code>: מחיר המניה בשקלים (מחיר בדולר כפול השער).</li>
-      <li><code>f_k</code>: הרכיב הפירותי למניה במענק k (הסכום בפורטל חלקי המניות שהוענקו). <code>h_k</code>: המניות שנשארו במענק k.</li>
-      <li><code>r_k = min(f_k, P) / P</code>: איזה חלק משווי המניה הוא רכיב פירותי.</li>
-      <li><code>L</code>: הכנסת עבודה השנה. <code>K</code>: הכנסה הונית אחרת השנה. <code>B</code>: תקרת המדרגה. <code>Θ</code>: סף מס היסף.</li>
-      <li><code>S</code>: סכום המכירה ברוטו השנה. <code>F</code>: הרכיב הפירותי שבו. <code>G = S − F</code>: רווח ההון שבו.</li>
-    </ul>
-
-    <h3>פונקציית המטרה</h3>
-    <p>המחשבון מחפש את דרך המכירה שבה <b>המס הכולל על כל המכירות, לאורך כל השנים</b>, הוא הנמוך ביותר, ולא רק את המס של השנה. כמה למכור בכל שנה (<code>S_t</code>) נקבע מראש, לפי הצורך בכסף. המשתנה הוא מאילו מענקים מוכרים (<code>x_k,t</code>, כמה מניות ממענק k בשנה t):</p>
-    <span class="formula">min  Σ_t  Tax_t( F_t , G_t )
-
-s.t.  Σ_k x_k,t · P = S_t        (סכום המכירה בכל שנה)
-      Σ_t x_k,t ≤ h_k           (לא מוכרים יותר ממה שיש)
-      F_t = Σ_k x_k,t · r_k · P ,   G_t = S_t − F_t</span>
-    <p>ההוכחה בקצרה: סך רווח ההון לאורך השנים קבוע (כל השווי פחות כל הרכיב הפירותי), ותמיד ממוסה ב-25%. לכן הבעיה מצטמצמת למזעור Σ_t τ(L_t + F_t), כלומר איך לחלק את הרכיב הפירותי בין השנים. מכיוון ש-τ קמורה, החלוקה הזולה ביותר היא שווה, וזה מה שהכלל "תערובת עם הממוצע" עושה. המגבלות היחידות: תקרת המדרגה, וסף מס היסף שמומלץ לא לעבור.</p>
-
-    <h3>שלוש תובנות</h3>
-    <ol>
-      <li><b>רווח ההון לא משנה את המס הכולל.</b> כל רווח הון ממוסה ב-25%, היום או בעתיד. לכן הסך הכולל של מס רווח ההון קבוע, ומה שמשתנה הוא רק איך הרכיב הפירותי מתחלק בין השנים.</li>
-      <li><b>הכי זול לפזר את הרכיב הפירותי שווה.</b> מדרגות המס עולות, כלומר פונקציית המס קמורה. לפי אי-שוויון ינסן, סכום המס על הרכיב הפירותי הוא הנמוך ביותר כשהוא מחולק שווה בין השנים.</li>
-      <li><b>תערובת עם הממוצע שומרת על הממוצע.</b> אם מוכרים בכל שנה תערובת שבה חלק הרכיב הפירותי שווה ל-<code>r*</code>, הממוצע של מה שנשאר, הממוצע של מה שנשאר אחרי המכירה נשאר <code>r*</code>. כך הפיזור השווה קורה בלי לתכנן מראש כמה שנים תמכרו.</li>
-    </ol>
-
-    <h3>החישוב בכל שנה</h3>
-    <span class="formula">r*  = Σ h_k·min(f_k, P) / Σ h_k·P
-F   = min( r*·S , B − L )
-ρ   = F / S
-x_b = (S/P)·(ρ − r_a) / (r_b − r_a)
-x_a = S/P − x_b</span>
-    <ul>
-      <li><code>r*</code>: החלק הפירותי הממוצע בכל מה שנשאר.</li>
-      <li><code>F</code>: יעד הרכיב הפירותי במכירה, בגבול תקרת המדרגה.</li>
-      <li><code>ρ</code>: החלק הפירותי שהמכירה צריכה להשיג.</li>
-      <li><code>a</code>: המענק עם <code>r_k</code> הגדול ביותר שעדיין קטן או שווה ל-<code>ρ</code>. <code>b</code>: המענק עם <code>r_k</code> הקטן ביותר שגדול מ-<code>ρ</code>. <code>x_a</code> ו-<code>x_b</code>: כמה מניות מוכרים מכל אחד.</li>
-    </ul>
-    <p>אם באחד המענקים אין מספיק מניות, ממשיכים למענק הבא באותו כיוון. לבסוף מחשבים את המס, ובחיפוש בינארי מוצאים את סכום הברוטו S שנותן בדיוק את הנטו המבוקש.</p>
-
-    <h3>המס</h3>
-    <span class="formula">Tax = [ τ(L+F) − τ(L) ] + NI(F) + 0.25·G
-    + 0.03·[ (L+K+S−Θ)⁺ − (L+K−Θ)⁺ ]
-    + 0.02·[ (K+G−Θ)⁺ − (K−Θ)⁺ ]</span>
-    <p><code>τ</code> הוא מס ההכנסה לפי מדרגות 2026 (10%, 14%, 20%, 31%, 35%, 47%), פחות נקודות הזיכוי. <code>NI</code> הוא ביטוח לאומי על הרכיב הפירותי, כאילו שולם בחודש אחד, עד התקרה החודשית. <code>Θ</code> = ‏721,560 ₪, ו-<code>x⁺ = max(x, 0)</code>. המדרגות קפואות עד 2027, ומ-2028 המחשבון מצמיד אותן ב-2.5% בשנה.</p>
-
-    <h3>הנחות ומגבלות</h3>
-    <ul>
-      <li>ההוכחה שהפיזור השווה אופטימלי מניחה מחיר קבוע והכנסות דומות בכל שנה. כשהמחיר משתנה, חישוב מחדש בכל שנה הוא כלל אצבע טוב, אבל לא אופטימום מוכח.</li>
-      <li>המחשבון עונה על השאלה <b>מה</b> למכור. <b>כמה</b> למכור בכל שנה היא החלטה של צרכי כסף וסיכון.</li>
-      <li>לא נכללים: הפסדי הון לקיזוז, מכירות קודמות באותה שנה, הכנסות של בן או בת זוג, ושיטת ההמרה של הנאמן לשקלים.</li>
-      <li>זהו מודל חישובי ולא ייעוץ מס. לפני מכירה כדאי לאמת את המספרים עם רואה חשבון.</li>
-    </ul>
-  </section>
+  <p class="help-links wide"><a href="/help/#today">איך המחשבון מחשב ←</a><a href="/help/#faq">שאלות על המכירה ←</a></p>
 </main>
 
 <script>
 /* גרסת הכלי: מעלים בכל שינוי */
 const APP_VERSION = '2.1';
 const APP_DATE = '01/12/2026';
-document.getElementById('app-version').textContent = `גרסה ${APP_VERSION} · חוקי המס מעודכנים ל-${APP_DATE} · מחיר ברירת המחדל: 290$ ו-3.30 ₪ לדולר (30/11/2026)`;
+document.getElementById('app-version').textContent = `גרסה 0.3 · חוקי המס מעודכנים ל-${APP_DATE}`;
 
 /* =====================================================================
    נתוני דוגמה (בדויים)
@@ -416,6 +326,16 @@ function migrate(s) {
   return s;
 }
 let state = migrate(withDefaults(loadSaved())) || { ...JSON.parse(JSON.stringify(EXAMPLE)), defaultsVersion: DEFAULTS_VERSION };
+// טבלת ההענקות, המחיר והשער מגיעים מ"הנתונים שלי" (משותף לכל האתר). מכירה שנרשמת כאן מעדכנת אותם שם.
+let shared = window.RSUData ? RSUData.load() : null;
+function applyShared(s) {
+  if (!shared) return s;
+  const before = JSON.stringify(s.grants);
+  s.grants = RSUData.toCalc(shared); s.price = shared.price; s.fx = shared.fx;
+  if (JSON.stringify(s.grants) !== before && s.ledger) s.ledger.forEach(e => { e.before = null; });   // הטבלה הוחלפה: מכירות קודמות כבר לא ניתנות לביטול
+  return s;
+}
+state = applyShared(state);
 /** משלים שדות חסרים (למשל מגרסה קודמת של הכלי) מנתוני הדוגמה. */
 function withDefaults(s) { if (!s) return null; const d = JSON.parse(JSON.stringify(EXAMPLE)); for (const k of Object.keys(d)) if (s[k] === undefined) s[k] = d[k]; return s; }
 
@@ -558,21 +478,21 @@ function grantsChart(res) {
   const bracketName = ['10%', '14%', '20%', '31%', '35%'][state.maxBracket ?? 2];
   const capKey = !Number.isFinite(res.capRatio) || state.ceiling >= 1e11 ? 'תקרה: ללא הגבלה'
     : res.capRatio > 1 ? `תקרה (מדרגת ${bracketName}): לא מגבילה במכירה הזו` : `תקרה (מדרגת ${bracketName}): ${PCT(res.capRatio)}`;
-  const key = `<div class="legend linekey"><span><i class="ln" style="border-color:#d98a2b"></i><b>יעד: ${PCT(res.rho)}</b></span>` +
-    `<span><i class="ln" style="border-color:#8b95a1"></i>ממוצע האחזקה: ${PCT(res.rStar)}</span>` +
-    `<span><i class="ln" style="border-color:#b3362d"></i>${capKey}</span></div>`;
+  const key = `<div class="legend linekey"><span><i class="ln" style="border-color:#b8862b"></i><b>יעד: ${PCT(res.rho)}</b></span>` +
+    `<span><i class="ln" style="border-color:#8c8676"></i>ממוצע האחזקה: ${PCT(res.rStar)}</span>` +
+    `<span><i class="ln" style="border-color:#b4574b"></i>${capKey}</span></div>`;
   let s = key + `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">`;
-  s += `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f1f3f6"/><line x1="0" y1="0" x2="0" y2="6" stroke="#cfd5dc" stroke-width="3"/></pattern></defs>`;
+  s += `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f3f0e8"/><line x1="0" y1="0" x2="0" y2="6" stroke="#ddd6c8" stroke-width="3"/></pattern></defs>`;
   for (const v of [0, .25, .5, .75, 1]) {
-    s += `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f4"/><text x="${x0 - 6}" y="${y(v) + 4}" font-size="11" fill="#7a8591" text-anchor="end">${v * 100}%</text>`;
+    s += `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="#efebe2"/><text x="${x0 - 6}" y="${y(v) + 4}" font-size="11" fill="#6b6658" text-anchor="end">${v * 100}%</text>`;
   }
   items.forEach((g, i) => {
     const sold = res.take[g.k] || 0, cx = x0 + bw * i + bw / 2, w = Math.min(bw * 0.7, 46);
-    const fill = !g.eligible ? 'url(#hatch)' : sold > 0.5 ? '#2b3a67' : '#c3cad3';
+    const fill = !g.eligible ? 'url(#hatch)' : sold > 0.5 ? '#1d2330' : '#d3cbbb';
     s += `<rect x="${cx - w / 2}" y="${y(g.r)}" width="${w}" height="${y1 - y(g.r)}" fill="${fill}" rx="2"/>`;
     s += `<text x="${cx}" y="${y1 + 14}" font-size="11" fill="#4a5663" text-anchor="middle">${g.label}</text>`;
-    if (sold > 0.5) s += `<text x="${cx}" y="${y(g.r) - 6}" font-size="12" font-weight="700" fill="#2b3a67" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="middle">${Math.round(sold)}</text>`;
-    if (!g.eligible) s += `<text x="${cx}" y="${y1 + 27}" font-size="9.5" fill="#7a8591" text-anchor="middle" direction="rtl">לפני 24 ח'</text>`;
+    if (sold > 0.5) s += `<text x="${cx}" y="${y(g.r) - 6}" font-size="12" font-weight="700" fill="#1d2330" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="middle">${Math.round(sold)}</text>`;
+    if (!g.eligible) s += `<text x="${cx}" y="${y1 + 27}" font-size="9.5" fill="#6b6658" text-anchor="middle" direction="rtl">לפני 24 ח'</text>`;
   });
   // שלושה קווים: ממוצע האחזקה (אפור), התקרה (אדום), והיעד בפועל (כתום) = הנמוך מביניהם
   const near = (a, b) => Math.abs(a - b) < 0.005;
@@ -581,12 +501,12 @@ function grantsChart(res) {
   const line = (v, col, w, dash) => `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
   const label = (v, txt, col, right, dy = -6) => `<text x="${right ? x1 : x0 + 4}" y="${y(v) + dy}" font-size="12" font-weight="700" fill="${col}" stroke="#fff" stroke-width="3.5" paint-order="stroke" direction="rtl" text-anchor="${right ? 'start' : 'end'}">${txt}</text>`;
   // הקווים שאינם היעד מזוהים לפי הצבע, והערכים שלהם מופיעים במקרא שמעל הגרף (כדי שלא יתנגשו בעמודות)
-  if (!tgtIsAvg) s += line(res.rStar, '#8b95a1', 1.6, '4 4');
-  if (capOn && !tgtIsCap) s += line(res.capRatio, '#b3362d', 1.6, '4 4');
-  s += line(res.rho, '#d98a2b', 2.4, '7 4');
-  s += label(res.rho, tgtIsAvg ? `יעד: ${PCT(res.rho)} (ממוצע האחזקה)` : tgtIsCap ? `יעד: ${PCT(res.rho)} (התקרה)` : `יעד בפועל: ${PCT(res.rho)}`, '#d98a2b', true);
+  if (!tgtIsAvg) s += line(res.rStar, '#8c8676', 1.6, '4 4');
+  if (capOn && !tgtIsCap) s += line(res.capRatio, '#b4574b', 1.6, '4 4');
+  s += line(res.rho, '#b8862b', 2.4, '7 4');
+  s += label(res.rho, tgtIsAvg ? `יעד: ${PCT(res.rho)} (ממוצע האחזקה)` : tgtIsCap ? `יעד: ${PCT(res.rho)} (התקרה)` : `יעד בפועל: ${PCT(res.rho)}`, '#b8862b', true);
   return s + '</svg>' +
-    `<div class="legend"><span><i style="background:#2b3a67"></i>נמכר (המספר = כמות מניות)</span><span><i style="background:#c3cad3"></i>לא נמכר השנה</span><span><i style="background:repeating-linear-gradient(45deg,#cfd5dc 0 3px,#f1f3f6 3px 6px)"></i>עוד לא עברו 24 חודשים</span></div>`;
+    `<div class="legend"><span><i style="background:#1d2330"></i>נמכר (המספר = כמות מניות)</span><span><i style="background:#d3cbbb"></i>לא נמכר השנה</span><span><i style="background:repeating-linear-gradient(45deg,#ddd6c8 0 3px,#f3f0e8 3px 6px)"></i>עוד לא עברו 24 חודשים</span></div>`;
 }
 
 /** גרף 2: מדרגות המס (הכנסת עבודה + רכיב פירותי), וסך ההכנסות מול סף מס היסף. */
@@ -606,31 +526,31 @@ function bracketsChart(res, s) {
     if (x(hi) - x(lo) > 26) s2 += `<text x="${(x(lo) + x(hi)) / 2}" y="14" font-size="11" fill="#4a5663" text-anchor="middle">${Math.round(rate * 100)}%</text>`;
     lo = cap * f;
   });
-  s2 += `<rect x="${x(0)}" y="28" width="${x(s.labor) - x(0)}" height="24" fill="#8b95a1"/>`;
-  s2 += `<rect x="${x(s.labor)}" y="28" width="${x(s.labor + res.F) - x(s.labor)}" height="24" fill="#d98a2b"/>`;
+  s2 += `<rect x="${x(0)}" y="28" width="${x(s.labor) - x(0)}" height="24" fill="#8c8676"/>`;
+  s2 += `<rect x="${x(s.labor)}" y="28" width="${x(s.labor + res.F) - x(s.labor)}" height="24" fill="#b8862b"/>`;
   const hasCap = s.ceiling < 1e11;
   if (hasCap) {
-    s2 += `<line x1="${x(s.ceiling * f)}" x2="${x(s.ceiling * f)}" y1="18" y2="66" stroke="#b3362d" stroke-width="1.8" stroke-dasharray="4 3"/>`;
-    s2 += `<text x="${x(s.ceiling * f)}" y="78" font-size="11" fill="#b3362d" text-anchor="middle" direction="rtl">תקרה: סוף מדרגת ${['10%', '14%', '20%', '31%', '35%'][s.maxBracket ?? 2]}</text>`;
+    s2 += `<line x1="${x(s.ceiling * f)}" x2="${x(s.ceiling * f)}" y1="18" y2="66" stroke="#b4574b" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+    s2 += `<text x="${x(s.ceiling * f)}" y="78" font-size="11" fill="#b4574b" text-anchor="middle" direction="rtl">תקרה: סוף מדרגת ${['10%', '14%', '20%', '31%', '35%'][s.maxBracket ?? 2]}</text>`;
   }
   // הכיתוב של השורה בצד הרחוק מקו התקרה, כדי שלא יתנגשו
   const capRight = x(s.ceiling * f) < (x0 + x1) / 2;
   s2 += `<text x="${capRight ? x1 : x0}" y="78" font-size="11" fill="#4a5663" direction="rtl" text-anchor="${capRight ? 'start' : 'end'}">הכנסת עבודה ורכיב פירותי</text>`;
   // שורה 2: סך ההכנסות מול סף מס היסף
   let c = 0; const seg = (v, col) => { const r = `<rect x="${x(c)}" y="100" width="${x(c + v) - x(c)}" height="24" fill="${col}"/>`; c += v; return r; };
-  s2 += seg(s.labor, '#8b95a1') + seg(s.capital, '#b9c3cf') + seg(res.F, '#d98a2b') + seg(res.G, '#3d6fb6');
-  s2 += `<line x1="${x(T)}" x2="${x(T)}" y1="94" y2="130" stroke="#b3362d" stroke-width="2"/>`;
-  s2 += `<text x="${x(T)}" y="142" font-size="11" fill="#b3362d" text-anchor="middle" direction="rtl">סף מס יסף</text>`;
+  s2 += seg(s.labor, '#8c8676') + seg(s.capital, '#c9c0ae') + seg(res.F, '#b8862b') + seg(res.G, '#4f74b3');
+  s2 += `<line x1="${x(T)}" x2="${x(T)}" y1="94" y2="130" stroke="#b4574b" stroke-width="2"/>`;
+  s2 += `<text x="${x(T)}" y="142" font-size="11" fill="#b4574b" text-anchor="middle" direction="rtl">סף מס יסף</text>`;
   s2 += `<text x="${x1}" y="94" font-size="11" fill="#4a5663" direction="rtl" text-anchor="start">סך ההכנסות השנה</text>`;
-  for (const t of [0, 200e3, 400e3, 600e3, 800e3, 1e6, 1.5e6, 2e6, 3e6].filter(v => v <= max)) s2 += `<text x="${x(t)}" y="162" font-size="10" fill="#7a8591" text-anchor="middle">${K_(t)}</text>`;
+  for (const t of [0, 200e3, 400e3, 600e3, 800e3, 1e6, 1.5e6, 2e6, 3e6].filter(v => v <= max)) s2 += `<text x="${x(t)}" y="162" font-size="10" fill="#6b6658" text-anchor="middle">${K_(t)}</text>`;
   return s2 + '</svg>' +
-    `<div class="legend"><span><i style="background:#8b95a1"></i>הכנסת עבודה</span><span><i style="background:#b9c3cf"></i>הכנסה הונית אחרת</span><span><i style="background:#d98a2b"></i>רכיב פירותי</span><span><i style="background:#3d6fb6"></i>רווח הון</span></div>`;
+    `<div class="legend"><span><i style="background:#8c8676"></i>הכנסת עבודה</span><span><i style="background:#c9c0ae"></i>הכנסה הונית אחרת</span><span><i style="background:#b8862b"></i>רכיב פירותי</span><span><i style="background:#4f74b3"></i>רווח הון</span></div>`;
 }
 
 /** גרף 3: כל שקל ברוטו לאן הוא הולך. */
 function moneyChart(res) {
   const W = 640, H = 70, x0 = 10, x1 = 630, S = res.S || 1;
-  const parts = [['נטו', res.net, '#2e8a57'], ['מס על הרכיב הפירותי + ב"ל', res.tax.fruitTax + res.tax.ni, '#d98a2b'], ['מס רווח הון', res.tax.capTax, '#3d6fb6'], ['מס יסף', res.tax.surtax, '#b3362d']];
+  const parts = [['נטו', res.net, '#4b8463'], ['מס על הרכיב הפירותי + ב"ל', res.tax.fruitTax + res.tax.ni, '#b8862b'], ['מס רווח הון', res.tax.capTax, '#4f74b3'], ['מס יסף', res.tax.surtax, '#b4574b']];
   let c = 0, s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">`;
   for (const [, v, col] of parts) {
     const w = (x1 - x0) * Math.max(0, v) / S;
@@ -724,7 +644,7 @@ function update() {
   $('k-net').textContent = ILS(res.net);
   $('k-rate').textContent = res.S > 0 ? (res.tax.total / res.S * 100).toFixed(1) + '%' : '—';
 
-  const sold = res.info.filter(g => res.take[g.k] > 0.5).map(g => `<b>${Math.round(res.take[g.k]).toLocaleString('en-US')}</b> מניות ממענק <b>${g.label}</b>`);
+  const sold = res.info.filter(g => res.take[g.k] > 0.5).map(g => `<b>${Math.round(res.take[g.k]).toLocaleString('en-US')}</b> מניות מהענקת <b>${g.label}</b>`);
   $('sell-line').innerHTML = sold.length ? 'למכור: ' + sold.join(' ו-') + '.' : '';
 
   // אזהרות
@@ -736,8 +656,8 @@ function update() {
     const saving = res.tax.total - 2 * half.tax.total;
     w.push(`סך ההכנסות עובר את סף מס היסף, והמס על כל שקל נוסף עולה. פיצול המכירה לשתי שנים (באותן הכנסות) היה חוסך כ-${ILS(saving)}.`);
   }
-  if (res.notes.includes('ceiling')) w.push('תקרת המדרגה הגבילה את הרכיב הפירותי, ולכן נבחרו מענקים עם רכיב פירותי נמוך מהממוצע.');
-  if (res.notes.includes('ceiling-unreachable')) w.push('גם המענק עם הרכיב הפירותי הנמוך ביותר עובר את תקרת המדרגה בסכום הזה.');
+  if (res.notes.includes('ceiling')) w.push('תקרת המדרגה הגבילה את הרכיב הפירותי, ולכן נבחרו הענקות עם רכיב פירותי נמוך מהממוצע.');
+  if (res.notes.includes('ceiling-unreachable')) w.push('גם ההענקה עם הרכיב הפירותי הנמוך ביותר עוברת את תקרת המדרגה בסכום הזה.');
   $('warnings').innerHTML = w.map(t => `<div class="warn">${t}</div>`).join('');
 
   $('chart-grants').innerHTML = grantsChart(res);
@@ -752,11 +672,11 @@ function update() {
   $('grants-note').innerHTML =
     `<b>ממוצע האחזקה (${PCT(res.rStar)}):</b> סך הרכיב הפירותי של כל המניות שנשארו (${ILS(Fall)}) חלקי השווי שלהן במחיר של היום (${ILS(Vall)}). כלומר: איזה חלק מכל האחזקה ימוסה בסוף כמו משכורת.<br>` +
     capTxt + `<b>היעד (כתום)</b> הוא הנמוך מבין השניים: בדרך כלל הממוצע, ורק כשהתקרה נמוכה ממנו, התקרה.<br>` +
-    `<b>מה רואים:</b> כל עמודה היא מענק, והגובה שלה הוא איזה חלק מהשווי שלו הוא רכיב פירותי (ממוסה כמו משכורת). ` +
+    `<b>מה רואים:</b> כל עמודה היא הענקה, והגובה שלה הוא איזה חלק מהשווי שלה הוא רכיב פירותי (ממוסה כמו משכורת). ` +
     (ceilingHit
-      ? `השנה הסכום גדול, ולכן הרכיב הפירותי הוגבל לתקרת המדרגה, והיעד ירד ל-<b>${PCT(res.rho)}</b>. לכן נבחרו המענקים הישנים, שבהם הרכיב הפירותי נמוך.`
-      : `המחשבון מוכר תערובת של ${soldNames.length > 1 ? 'שני המענקים שמשני צדי הקו' : 'המענק שעל הקו'} (${soldNames.join(' ו-')}), כך שגם במכירה החלק הזה יוצא בדיוק ${PCT(res.rho)}.`) +
-    `<br><b>למה:</b> את הרכיב הפירותי משלמים לפי המדרגות בכל מקרה, אז הכי זול להעביר אותו בכל שנה במנה שווה וקטנה. מענקים עם פסים עוד לא עברו 24 חודשים, ולכן לא נמכרים (ראו "שאלות נפוצות").`;
+      ? `השנה הסכום גדול, ולכן הרכיב הפירותי הוגבל לתקרת המדרגה, והיעד ירד ל-<b>${PCT(res.rho)}</b>. לכן נבחרו ההענקות הישנות, שבהן הרכיב הפירותי נמוך.`
+      : `המחשבון מוכר תערובת של ${soldNames.length > 1 ? 'שתי ההענקות שמשני צדי הקו' : 'ההענקה שעל הקו'} (${soldNames.join(' ו-')}), כך שגם במכירה החלק הזה יוצא בדיוק ${PCT(res.rho)}.`) +
+    `<br><b>למה:</b> את הרכיב הפירותי משלמים לפי המדרגות בכל מקרה, אז הכי זול להעביר אותו בכל שנה במנה שווה וקטנה. הענקות עם פסים עוד לא עברו 24 חודשים, ולכן לא נמכרות (ראו "שאלות נפוצות" בעזרה).`;
   const fIdx = indexFactor(Number(state.saleMonth.slice(0, 4)));
   const work = eff.labor + res.F, totalInc = eff.labor + eff.capital + res.S;
   $('brackets-note').innerHTML =
@@ -780,8 +700,9 @@ function update() {
     <tr><td>מס יסף</td><td class="num">${ILS(res.tax.surtax)}</td></tr>
     <tr><td><b>נטו</b></td><td class="num"><b>${ILS(res.net)}</b></td></tr>`;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-  // הודעת "דוגמה" מוצגת רק כל עוד הטבלה היא נתוני הדוגמה
-  $('demo-note').style.display = JSON.stringify(state.grants) === JSON.stringify(EXAMPLE.grants) ? '' : 'none';
+  if (shared && (JSON.stringify(RSUData.toCalc(shared)) !== JSON.stringify(state.grants) || shared.price !== state.price || shared.fx !== state.fx)) {
+    shared = RSUData.save(Object.assign(RSUData.fromCalc(shared, state.grants), { price: state.price, fx: state.fx }));
+  }
   window.lastResult = res;
   renderLedger();
 }
@@ -825,7 +746,7 @@ function executeSale() {
 /** מבטל את המכירה האחרונה ומחזיר את האחזקה ואת ההגדרות למצב שלפניה. */
 function undoSale() {
   const e = state.ledger.pop(); if (!e) return;
-  if (!e.before) { state.ledger.push(e); $('exec-note').textContent = 'אי אפשר לבטל מכירה שנרשמה לפני ייבוא טבלת מענקים.'; return; }
+  if (!e.before) { state.ledger.push(e); $('exec-note').textContent = 'אי אפשר לבטל מכירה שנרשמה לפני שטבלת ההענקות הוחלפה.'; return; }
   state.grants.forEach((g, k) => { if (e.before.shares[k] !== undefined) g.shares = e.before.shares[k]; });
   state.price = e.before.price; state.net = e.before.net; state.saleMonth = e.before.saleMonth; if (e.before.netMode) state.netMode = e.before.netMode;
   buildGrantRows(); bindFields(); update();
@@ -869,14 +790,14 @@ function ledgerChart(L) {
   const last = all.length - 1, lastMult = last - (last % every);
   const showLabel = i => i === last || (i % every === 0 && !(i === lastMult && lastMult !== last));   // התווית האחרונה תמיד, בלי התנגשות
   let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">`;
-  for (let k = 0; k <= 4; k++) { const v = step * k; s += `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f4"/><text x="${x0 - 6}" y="${y(v) + 4}" font-size="10" fill="#7a8591" text-anchor="end">${v === 0 ? '0' : K_(v)}</text>`; }
+  for (let k = 0; k <= 4; k++) { const v = step * k; s += `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="#efebe2"/><text x="${x0 - 6}" y="${y(v) + 4}" font-size="10" fill="#6b6658" text-anchor="end">${v === 0 ? '0' : K_(v)}</text>`; }
   all.forEach((p, i) => {
     const cx = x0 + gw * i + gw / 2;
-    s += `<rect x="${cx - bw - 0.5}" y="${y(p.hold)}" width="${bw}" height="${y1 - y(p.hold)}" fill="#2b3a67"/>`;
-    s += `<rect x="${cx + 0.5}" y="${y(p.cum)}" width="${bw}" height="${y1 - y(p.cum)}" fill="#2e8a57"/>`;
+    s += `<rect x="${cx - bw - 0.5}" y="${y(p.hold)}" width="${bw}" height="${y1 - y(p.hold)}" fill="#1d2330"/>`;
+    s += `<rect x="${cx + 0.5}" y="${y(p.cum)}" width="${bw}" height="${y1 - y(p.cum)}" fill="#4b8463"/>`;
     if (showLabel(i)) s += `<text x="${cx}" y="${y1 + 14}" font-size="10.5" fill="#4a5663" text-anchor="middle" direction="rtl">${p.label}</text>`;
   });
-  return s + '</svg><div class="legend"><span><i style="background:#2b3a67"></i>שווי האחזקה שנותרה (ברוטו, במחיר המכירה)</span><span><i style="background:#2e8a57"></i>נטו מצטבר שהתקבל</span></div>';
+  return s + '</svg><div class="legend"><span><i style="background:#1d2330"></i>שווי האחזקה שנותרה (ברוטו, במחיר המכירה)</span><span><i style="background:#4b8463"></i>נטו מצטבר שהתקבל</span></div>';
 }
 
 /* =====================================================================
@@ -1049,13 +970,13 @@ $('reset-all').onclick = () => {
   clearTimeout(resetArmed); resetArmed = null;
   btn.textContent = 'איפוס נתונים'; btn.style.background = ''; btn.style.color = ''; btn.style.borderColor = '';
   try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-  loadState(EXAMPLE);
+  loadState(applyShared(JSON.parse(JSON.stringify(EXAMPLE))));
 };
 loadState(state);
 </script>
 <footer class="rsu-foot no-print">
-  <p>מידע וחישובים כלליים, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet. <a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="/about/#privacy">פרטיות</a></p>
-  <p>שאלות, באגים ומשוב: <a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
+  <p>מידע וחישובים בלבד, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet.</p>
+  <p><b>גרסה 0.3</b> · 3 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
 </footer>
 </body>
 </html>

@@ -8,22 +8,26 @@
    ========================================================================== */
 
 /* ---------- 1. גופנים ---------- */
-@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-hebrew-400-normal.woff2"); font-weight: 400; unicode-range: U+0590-05FF, U+FB1D-FB4F; }
-@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-latin-400-normal.woff2"); font-weight: 400; unicode-range: U+0000-024F, U+2000-206F, U+20AA; }
-@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-hebrew-500-normal.woff2"); font-weight: 500; unicode-range: U+0590-05FF, U+FB1D-FB4F; }
-@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-latin-500-normal.woff2"); font-weight: 500; unicode-range: U+0000-024F, U+2000-206F, U+20AA; }
-@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-hebrew-600-normal.woff2"); font-weight: 600; unicode-range: U+0590-05FF, U+FB1D-FB4F; }
-@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-latin-600-normal.woff2"); font-weight: 600; unicode-range: U+0000-024F, U+2000-206F, U+20AA; }
-@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-hebrew-700-normal.woff2"); font-weight: 700; unicode-range: U+0590-05FF, U+FB1D-FB4F; }
-@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-latin-700-normal.woff2"); font-weight: 700; unicode-range: U+0000-024F, U+2000-206F, U+20AA; }
-@font-face { font-family: "Frank"; src: url("../fonts/frank-ruhl-libre-hebrew-700-normal.woff2"); font-weight: 700; unicode-range: U+0590-05FF, U+FB1D-FB4F; }
-@font-face { font-family: "Frank"; src: url("../fonts/frank-ruhl-libre-latin-700-normal.woff2"); font-weight: 700; unicode-range: U+0000-024F, U+2000-206F, U+20AA; }
+@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-hebrew-400-normal.woff2"); font-weight: 400; unicode-range: U+0590-05FF, U+FB1D-FB4F, U+20AA; }
+@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-latin-400-normal.woff2"); font-weight: 400; unicode-range: U+0000-024F, U+2000-206F; }
+@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-hebrew-500-normal.woff2"); font-weight: 500; unicode-range: U+0590-05FF, U+FB1D-FB4F, U+20AA; }
+@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-latin-500-normal.woff2"); font-weight: 500; unicode-range: U+0000-024F, U+2000-206F; }
+@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-hebrew-600-normal.woff2"); font-weight: 600; unicode-range: U+0590-05FF, U+FB1D-FB4F, U+20AA; }
+@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-latin-600-normal.woff2"); font-weight: 600; unicode-range: U+0000-024F, U+2000-206F; }
+@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-hebrew-700-normal.woff2"); font-weight: 700; unicode-range: U+0590-05FF, U+FB1D-FB4F, U+20AA; }
+@font-face { font-family: "Plex"; src: url("../fonts/ibm-plex-sans-hebrew-latin-700-normal.woff2"); font-weight: 700; unicode-range: U+0000-024F, U+2000-206F; }
 
 /* ---------- 2. הדוח ---------- */
 @page { size: A4; margin: 0; }
 :root {
-  --ink: #16202b; --ink-2: #4a5663; --ink-3: #7a8591; --line: #dde2e8; --line-2: #eef1f4;
-  --accent: #2b3a67; --soft: #eef1f8; --good: #1d7a46; --bad: #b3362d; --bad-bg: #fbecea; --warm: #f6efe3;
+  /* גרסה 0.3: פלטת האתר (דיו כהה, אפורים חמים, ארבעת הצבעים העמומים). רקע הדף נשאר לבן להדפסה. */
+  --ink: #1d2330; --ink-2: #4a5663; --ink-3: #6b6658; --line: #e2dccd; --line-2: #efebe2;
+  --accent: #1d2330; --soft: #f3f0e8; --good: #3f7353; --bad: #a8483c; --bad-bg: #f8e6e2; --warm: #f6efe3;
+  /* צבעי הגרפים בדוח (charts.js קורא אותם מכאן) */
+  --c-5y: #8c8676; --c-10y: #1d2330; --c-today: #b4574b; --c-today-bg: #f8e6e2;
+  --c-grid: #ebe6db; --c-grid-2: #efebe2; --c-band: #f5f2ea; --c-axis: #a39d8e; --c-muted: #6b6658;
+  --c-text: #4a5663; --c-ink: #1d2330; --c-warm: #f6efe3; --c-warm-text: #8a6420; --c-paper: #fff;
+  --c-s1: #2f6b4a; --c-s2: #6fa585; --c-s3: #7f97c4; --c-s4: #c99a45; --c-s5: #b4574b;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: #fff; color: var(--ink); font-family: "Plex", "DejaVu Sans", sans-serif; font-size: 8.2pt; line-height: 1.35; }
@@ -32,10 +36,11 @@ html, body { margin: 0; background: #fff; color: var(--ink); font-family: "Plex"
 .page > * { flex-shrink: 0; }
 .num { font-variant-numeric: tabular-nums; }
 header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.4pt solid var(--accent); padding-bottom: 2mm; }
-h1 { font-family: "Frank", serif; font-size: 19pt; margin: 0; line-height: 1.1; color: var(--accent); }
+h1 { font-family: "Plex", "DejaVu Sans", sans-serif; font-weight: 700; letter-spacing: -0.01em; font-size: 19pt; margin: 0; line-height: 1.1; color: var(--accent); }
+#report .page:first-child header h1::before { content: ""; display: inline-block; width: .5em; height: .5em; border-radius: .13em; background: #d1a64a; margin-inline-end: .35em; vertical-align: .06em; }
 .sub { color: var(--ink-2); font-size: 8.6pt; margin-top: 1mm; }
 .meta { text-align: left; color: var(--ink-3); font-size: 7.6pt; line-height: 1.5; }
-h2 { font-family: "Frank", serif; font-size: 12pt; margin: 0; color: var(--ink); }
+h2 { font-family: "Plex", "DejaVu Sans", sans-serif; font-weight: 700; font-size: 12pt; margin: 0; color: var(--ink); }
 h3 { font-size: 9pt; margin: 0; font-weight: 700; }
 .lead { color: var(--ink-2); font-size: 7.9pt; margin: 0.6mm 0 0; }
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); border: 0.6pt solid var(--line); border-radius: 2mm; overflow: hidden; }
@@ -98,8 +103,8 @@ td.num, th.num { text-align: center; }
 .box > .small { margin: 0; }
 
 /* ---------- 3. הפאנל ---------- */
-body { background: #e9ecf0; display: flex; flex-wrap: wrap; align-items: flex-start; }
-body > .rsu-alpha, body > .rsu-bar, body > .rsu-foot, body > .rsu-mobile-note { flex: 0 0 100%; }
+body { background: #efebe2; display: flex; flex-wrap: wrap; align-items: flex-start; }
+body > .rsu-alpha, body > .rsu-bar, body > .rsu-foot, body > .rsu-mobile-note, body > .rsu-data, body > .rsu-tabs-row { flex: 0 0 100%; }
 .rsu-foot { margin-top: 0; }
 #panel {
   position: sticky; top: 0; height: 100vh; overflow-y: auto; flex: none;
@@ -111,9 +116,9 @@ body > .rsu-alpha, body > .rsu-bar, body > .rsu-foot, body > .rsu-mobile-note { 
 .panel-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 button, .button {
   font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 6px; cursor: pointer;
-  border: 1px solid var(--line); background: #f6f7f9; color: var(--ink);
+  border: 1px solid var(--line); background: #fbfaf7; color: var(--ink);
 }
-button:hover, .button:hover { background: #eceff3; }
+button:hover, .button:hover { background: var(--soft); }
 button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 .status { margin-top: 8px; font-size: 12px; color: var(--ink-3); min-height: 1.4em; }
 .status.warn { color: var(--bad); font-weight: 600; }
@@ -128,8 +133,8 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .field input { margin-top: auto; }
 .field.check { flex-direction: row; align-items: center; gap: 6px; }
 .field.check input { width: auto; margin: 0; }
-input { font: inherit; padding: 4px 6px; border: 1px solid #cfd5dc; border-radius: 5px; width: 100%; background: #fff; }
-input:focus { outline: 2px solid #b8c3e0; border-color: var(--accent); }
+input { font: inherit; padding: 4px 6px; border: 1px solid #ddd6c8; border-radius: 5px; width: 100%; background: #fff; }
+input:focus { outline: 2px solid #c9c0ae; border-color: var(--accent); }
 table.edit { font-size: 11.5px; }
 table.edit th { font-size: 10.5px; padding: 3px 2px; }
 table.edit td { padding: 2px; border: 0; }
