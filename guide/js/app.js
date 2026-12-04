@@ -10,7 +10,7 @@
 const STORAGE_KEY = 'rsu-buddy-guide-v1';
 let settings = applyShared(loadFromBrowser() || clone(DEFAULTS));
 
-/* טבלת ההענקות, המחיר והשער מגיעים מ"הנתונים שלי" (משותף לכל האתר), ונערכים שם. */
+/* טבלת ההענקות, המחיר והשער מגיעים מעמוד "נתונים" (משותף לכל האתר), ונערכים שם. */
 function applyShared(s) {
   if (!window.RSUData) return s;
   const d = RSUData.load();
@@ -163,11 +163,11 @@ function makeCell(row, key, type) {
 }
 
 /** טבלת ההענקות: אפשר לערוך, להוסיף ולמחוק שורות. */
-/** במקום טבלת ההענקות: סיכום קצר וקישור ל"הנתונים שלי", שם עורכים אותה. */
+/** במקום טבלת ההענקות: סיכום קצר וקישור לעמוד "נתונים", שם עורכים אותה. */
 function buildGrantsNote() {
   const box = document.createElement('section');
   const n = settings.grants.reduce((a, g) => a + g.shares, 0);
-  box.innerHTML = `<h2>ההענקות</h2><p class="hint" style="font-size:13px">מ"הנתונים שלי": ${settings.grants.length} הענקות, ${Math.round(n).toLocaleString('en-US')} מניות, מחיר ${settings.market.price}$, שער ${settings.market.fx} ₪. <a href="/data/">עריכה</a></p>`;
+  box.innerHTML = `<h2>ההענקות</h2><p class="hint" style="font-size:13px">מעמוד "נתונים": ${settings.grants.length} הענקות, ${Math.round(n).toLocaleString('en-US')} מניות, מחיר ${settings.market.price}$, שער ${settings.market.fx} ₪. <a href="/data/">עריכה</a></p>`;
   return box;
 }
 

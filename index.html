@@ -17,8 +17,8 @@
 <script src="/assets/consent.js" defer></script>
 </head>
 <body class="site" data-tool="landing">
-<p class="rsu-alpha" role="note">גרסת אלפא 0.3 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
-<header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/">הנתונים שלי</a><a class="m-today" href="/calculator/">היום</a><a class="m-future" href="/guide/">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header><main>
+<p class="rsu-alpha" role="note">גרסת אלפא 0.3.1 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/">נתונים</a><a class="m-today" href="/calculator/">היום</a><a class="m-future" href="/guide/">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header><main>
 <!-- 1. פתיחה -->
 <section class="hero">
   <div class="wrap">
@@ -31,12 +31,16 @@
 <section class="steps3" aria-label="שלושה שלבים">
   <div class="wrap">
     <div class="step-cards">
-      <a class="step-card lara-card" data-shape="lara" href="/lara/" data-track="home_step_lara">
+      <div class="step-card" data-shape="data">
         <span class="step-n">שלב 1</span>
-        <b>מתחילים עם לארה</b>
-        <span class="step-d">כל הכלים נפתחים עם הנתונים של לארה ברין, דמות בדויה. רואים איך הכל עובד בלי להזין שום נתון אישי.</span>
-        <span class="go">להכיר את לארה</span>
-      </a>
+        <b>נתונים</b>
+        <span class="step-d">מזינים פעם אחת את טבלת ההענקות מהפורטל או מהנאמן.</span>
+        <a class="lara-inset" href="/lara/" data-track="home_lara">
+          <span class="lara-face" aria-hidden="true"></span>
+          <span>לא רוצים להזין פרטים אישיים? אפשר להתחיל עם הנתונים של <b>לארה ברין</b>, דמות בדויה. כל הכלים נפתחים איתם.</span>
+        </a>
+        <a class="go" href="/data/" data-track="home_step_data">צפייה</a>
+      </div>
       <a class="step-card" data-shape="today" href="/calculator/" data-track="home_step_today">
         <span class="step-n">שלב 2</span>
         <b>היום</b>
@@ -50,12 +54,6 @@
         <span class="go">להשוואה</span>
       </a>
     </div>
-
-    <a class="own-data" href="/data/" data-track="home_own_data">
-      <span><b>כשתרצו לחשב על המניות שלכם:</b> מזינים פעם אחת את טבלת ההענקות ב"הנתונים שלי". הנתונים נשמרים רק בדפדפן שלכם, וכל הכלים משתמשים בהם.</span>
-      <span class="go">להזנת הנתונים</span>
-    </a>
-
     <p class="trust"><span>החישוב רץ בדפדפן, הנתונים לא נשלחים</span><span>חינם וללא הרשמה</span><span>חוקי המס של 2026</span><span>רק מניות GOOG בסעיף 102</span></p>
   </div>
 </section>
@@ -63,7 +61,7 @@
 
 <footer class="rsu-foot no-print">
   <p>מידע וחישובים בלבד, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet.</p>
-  <p><b>גרסה 0.3</b> · 3 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
+  <p><b>גרסה 0.3.1</b> · 4 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
 </footer>
 </body>
 </html>

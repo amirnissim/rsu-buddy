@@ -132,8 +132,8 @@
 <script src="/assets/tour.js" defer></script>
 </head>
 <body data-tool="calculator">
-<p class="rsu-alpha" role="note">גרסת אלפא 0.3 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
-<header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/">הנתונים שלי</a><a class="m-today" href="/calculator/" aria-current="page">היום</a><a class="m-future" href="/guide/">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header>
+<p class="rsu-alpha" role="note">גרסת אלפא 0.3.1 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/">נתונים</a><a class="m-today" href="/calculator/" aria-current="page">היום</a><a class="m-future" href="/guide/">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header>
 <div id="rsu-data" class="rsu-data no-print" role="note"></div>
 <p class="rsu-mobile-note no-print">הכלי הזה עובד הכי טוב במסך של מחשב.</p>
 
@@ -286,7 +286,7 @@
 /* גרסת הכלי: מעלים בכל שינוי */
 const APP_VERSION = '2.1';
 const APP_DATE = '01/12/2026';
-document.getElementById('app-version').textContent = `גרסה 0.3 · חוקי המס מעודכנים ל-${APP_DATE}`;
+document.getElementById('app-version').textContent = `גרסה 0.3.1 · חוקי המס מעודכנים ל-${APP_DATE}`;
 
 /* =====================================================================
    נתוני דוגמה (בדויים)
@@ -326,7 +326,7 @@ function migrate(s) {
   return s;
 }
 let state = migrate(withDefaults(loadSaved())) || { ...JSON.parse(JSON.stringify(EXAMPLE)), defaultsVersion: DEFAULTS_VERSION };
-// טבלת ההענקות, המחיר והשער מגיעים מ"הנתונים שלי" (משותף לכל האתר). מכירה שנרשמת כאן מעדכנת אותם שם.
+// טבלת ההענקות, המחיר והשער מגיעים מעמוד "נתונים" (משותף לכל האתר). מכירה שנרשמת כאן מעדכנת אותם שם.
 let shared = window.RSUData ? RSUData.load() : null;
 function applyShared(s) {
   if (!shared) return s;
@@ -976,7 +976,7 @@ loadState(state);
 </script>
 <footer class="rsu-foot no-print">
   <p>מידע וחישובים בלבד, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet.</p>
-  <p><b>גרסה 0.3</b> · 3 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
+  <p><b>גרסה 0.3.1</b> · 4 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
 </footer>
 </body>
 </html>

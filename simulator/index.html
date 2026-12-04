@@ -112,8 +112,8 @@
 <script src="/assets/tour.js" defer></script>
 </head>
 <body data-tool="simulator">
-<p class="rsu-alpha" role="note">גרסת אלפא 0.3 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
-<header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/">הנתונים שלי</a><a class="m-today" href="/calculator/">היום</a><a class="m-future" href="/guide/" aria-current="page">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header>
+<p class="rsu-alpha" role="note">גרסת אלפא 0.3.1 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/">נתונים</a><a class="m-today" href="/calculator/">היום</a><a class="m-future" href="/guide/" aria-current="page">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header>
 <div id="rsu-data" class="rsu-data no-print" role="note"></div>
 <div class="rsu-tabs-row no-print"><nav class="rsu-tabs" aria-label="שני כלים לעתיד"><a class="t-guide" href="/guide/">השוואת דרכים</a><a class="t-sim" href="/simulator/" aria-current="page">בדיקת כלל מכירה</a></nav></div>
 <p class="rsu-mobile-note no-print">הכלי הזה עובד הכי טוב במסך של מחשב.</p>
@@ -663,7 +663,7 @@ const DEFAULTS = {
   fPrice: Math.round(DATA.price[LAST]), fFx: Math.round(DATA.fx[LAST] * 100) / 100, fGrowth: 10, fPE: 0, fundRate: 7, fPaths: 300, fYears: 10, seed: 1,
 };
 let state = loadSaved() || { params: { ...DEFAULTS }, grants: EXAMPLE_GRANTS.map(g => ({ ...g })), tab: 'back' };
-// טבלת ההענקות מגיעה מ"הנתונים שלי" (משותף לכל האתר), ונערכת שם.
+// טבלת ההענקות מגיעה מעמוד "נתונים" (משותף לכל האתר), ונערכת שם.
 if (window.RSUData) state.grants = RSUData.toCalc(RSUData.load());
 // מי ששמר את הדוגמה הקודמת של האתר בלי לשנות אותה, מקבל את הדוגמה החדשה. נתונים אישיים לא נוגעים.
 if (Array.isArray(state.grants) && state.grants.map(g => g.shares).join(',') === '473,295,172,141,48') { state.grants = EXAMPLE_GRANTS.map(g => ({ ...g })); if (state.params.holdValue === 1100000) state.params.holdValue = 900000; }
@@ -1032,7 +1032,7 @@ function updateFut() {
 /* ---------- טבלת מענקים ---------- */
 function demoNote() {
   const n = state.grants.reduce((a, g) => a + (+g.shares || 0), 0);
-  $('g-summary').innerHTML = `מ"הנתונים שלי": ${state.grants.length} הענקות, ${Math.round(n).toLocaleString('en-US')} מניות. <a href="/data/">עריכה</a>`;
+  $('g-summary').innerHTML = `מעמוד "נתונים": ${state.grants.length} הענקות, ${Math.round(n).toLocaleString('en-US')} מניות. <a href="/data/">עריכה</a>`;
 }
 function buildGrants() {
   demoNote();
@@ -1158,13 +1158,13 @@ $('reset').onclick = () => {
   clearTimeout(resetArmed); resetArmed = null; $('reset').textContent = 'איפוס כל הפרמטרים';
   state.params = { ...DEFAULTS }; buildFields(); update();
 };
-$('ver').textContent = `גרסה 0.3 · ${APP_DATE}`;
+$('ver').textContent = `גרסה 0.3.1 · ${APP_DATE}`;
 $('src-list').innerHTML = Object.values(DATA.source).map(s => `<li>${esc(s)}</li>`).join('') + `<li>הנתונים עד ${DATA.months[LAST]}.</li>`;
 buildFields(); buildGrants(); update();
 </script>
 <footer class="rsu-foot no-print">
   <p>מידע וחישובים בלבד, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet.</p>
-  <p><b>גרסה 0.3</b> · 3 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
+  <p><b>גרסה 0.3.1</b> · 4 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
 </footer>
 </body>
 </html>

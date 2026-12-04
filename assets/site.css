@@ -296,7 +296,7 @@ body[data-tool="simulator"] h1::before { background-image: url("data:image/svg+x
   .site .toolgroup .cards { height: auto; }
 }
 
-/* ---------- 5. עמודי האתר בגרסה 0.3: בית, הנתונים שלי, לארה, עזרה ---------- */
+/* ---------- 5. עמודי האתר בגרסה 0.3: בית, נתונים, לארה, עזרה ---------- */
 .site .wrap { max-width: 1120px; padding: 0 24px; }
 .site [data-shape]::before, .site .shape::before { content: ""; display: inline-block; flex: none; width: 14px; height: 14px; background: no-repeat center / contain; }
 .site [data-shape="data"]::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Ccircle%20cx%3D%2710%27%20cy%3D%2710%27%20r%3D%2710%27%20fill%3D%27%235a9470%27/%3E%3C/svg%3E"); }
@@ -330,7 +330,7 @@ body[data-tool="landing"] .hero { padding-bottom: 36px; }
 .site .page-top .lead { margin-top: 8px; font-size: 17px; }
 .site main > section.plain { padding: 24px 0; border: 0; }
 
-/* הנתונים שלי */
+/* נתונים */
 .site .data-cols { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
 .site .data-main { flex: 999 1 560px; min-width: 0; }
 .site .data-side { flex: 1 1 280px; display: flex; flex-direction: column; gap: 20px; }
@@ -358,18 +358,12 @@ body[data-tool="landing"] .hero { padding-bottom: 36px; }
 .site .kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-variant-numeric: tabular-nums; }
 .site .msg { min-height: 1.5em; margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
 
-/* שלב 1 בבית: מתחילים עם לארה (הדמות הבדויה), ורק אחר כך הנתונים שלכם */
-.site [data-shape="lara"]::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20200%20200%27%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%27100%27%20r%3D%27100%27%20fill%3D%27%23fbfaf7%27/%3E%3Cpath%20d%3D%27M28%20200a72%2072%200%200%201%20144%200z%27%20fill%3D%27%234f74b3%27/%3E%3Cpath%20d%3D%27M52%2098a48%2048%200%200%201%2096%200v46a10%2010%200%200%201-10%2010H62a10%2010%200%200%201-10-10z%27%20fill%3D%27%233b3f4a%27/%3E%3Crect%20x%3D%2788%27%20y%3D%27122%27%20width%3D%2724%27%20height%3D%2722%27%20fill%3D%27%23d9b08c%27/%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%2794%27%20r%3D%2742%27%20fill%3D%27%23e3bf9a%27/%3E%3Cpath%20d%3D%27M58%2092a42%2042%200%200%201%2084%200c-20-2-44-14-56-26-6%2012-16%2022-28%2026z%27%20fill%3D%27%233b3f4a%27/%3E%3Ccircle%20cx%3D%2786%27%20cy%3D%27100%27%20r%3D%274%27%20fill%3D%27%231d2330%27/%3E%3Ccircle%20cx%3D%27114%27%20cy%3D%27100%27%20r%3D%274%27%20fill%3D%27%231d2330%27/%3E%3Cpath%20d%3D%27M88%20116q12%209%2024%200%27%20fill%3D%27none%27%20stroke%3D%27%231d2330%27%20stroke-width%3D%273.5%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E"); }
-.site .step-card.lara-card { background: #f4e7c8; border-color: #ead9b0; padding-top: 64px; }
-.site .step-card.lara-card::before { top: 18px; width: 38px; height: 38px; }
-.site .step-card.lara-card .step-n { top: 28px; right: 72px; color: #6b4e12; }
-.site .step-card.lara-card .step-d { color: #4a4130; }
-.site .own-data { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; margin-top: 20px; padding: 16px 22px; border-radius: 16px; background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none; line-height: 1.55; }
-.site .own-data::before { content: ""; flex: none; width: 14px; height: 14px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Ccircle%20cx%3D%2710%27%20cy%3D%2710%27%20r%3D%2710%27%20fill%3D%27%235a9470%27/%3E%3C/svg%3E") no-repeat center / contain; }
-.site .own-data > span:first-child { flex: 1 1 420px; }
-.site .own-data:hover { border-color: #b9b2a2; }
-.site .own-data .go { font-weight: 600; color: #2e4f8f; white-space: nowrap; }
-.site .own-data .go::after { content: " ←"; }
+/* שלב 1 בבית: נתונים, ובתוכו הצעה להתחיל עם הנתונים של לארה (בלי פרטים אישיים) */
+.site .lara-inset { display: flex; align-items: center; gap: 12px; margin: 4px 0 6px; padding: 10px 12px; border-radius: 12px; background: #f4e7c8; color: var(--ink); text-decoration: none; font-size: 14.5px; line-height: 1.5; }
+.site .lara-inset:hover { background: #efdcb2; }
+.site .lara-face { flex: none; width: 38px; height: 38px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20200%20200%27%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%27100%27%20r%3D%27100%27%20fill%3D%27%23fbfaf7%27/%3E%3Cpath%20d%3D%27M28%20200a72%2072%200%200%201%20144%200z%27%20fill%3D%27%234f74b3%27/%3E%3Cpath%20d%3D%27M52%2098a48%2048%200%200%201%2096%200v46a10%2010%200%200%201-10%2010H62a10%2010%200%200%201-10-10z%27%20fill%3D%27%233b3f4a%27/%3E%3Crect%20x%3D%2788%27%20y%3D%27122%27%20width%3D%2724%27%20height%3D%2722%27%20fill%3D%27%23d9b08c%27/%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%2794%27%20r%3D%2742%27%20fill%3D%27%23e3bf9a%27/%3E%3Cpath%20d%3D%27M58%2092a42%2042%200%200%201%2084%200c-20-2-44-14-56-26-6%2012-16%2022-28%2026z%27%20fill%3D%27%233b3f4a%27/%3E%3Ccircle%20cx%3D%2786%27%20cy%3D%27100%27%20r%3D%274%27%20fill%3D%27%231d2330%27/%3E%3Ccircle%20cx%3D%27114%27%20cy%3D%27100%27%20r%3D%274%27%20fill%3D%27%231d2330%27/%3E%3Cpath%20d%3D%27M88%20116q12%209%2024%200%27%20fill%3D%27none%27%20stroke%3D%27%231d2330%27%20stroke-width%3D%273.5%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E") no-repeat center / contain; }
+.site div.step-card .go { text-decoration: none; }
+.site .step-card .lara-inset b { font-size: inherit; }
 
 /* לארה */
 .site .profile { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; padding: 28px; background: #fff; border: 1px solid var(--line); border-radius: 22px; }

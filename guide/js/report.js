@@ -156,7 +156,7 @@ function renderPage1(settings, R) {
       : `<li><b>לפי ההשקפה שלך:</b> חציון ${M(v[1].y10.p50)} למחזיקים הכל מול ${M(v[5].y10.p50)} לפיזור מלא (טבלה בעמוד 2).</li>`}
     <li><b>היעדים, לפי השוק:</b> הסיכוי הגבוה ביותר להגיע ל-${GOAL(goals.target)} מיליון הוא באפשרות ${bT} (${PCT(res[bT].y10.aboveTarget)}%). הסיכוי הגבוה ביותר לא לרדת מתחת ל-${GOAL(goals.floor)} מיליון הוא באפשרות ${bF} (${PCT(res[bF].y10.aboveFloor)}%).</li>`;
 
-  $('foot1').textContent = `אין זה ייעוץ השקעות או מס. מחיר ${market.price}$ ושער ${market.fx.toFixed(2)} ₪ לחישוב (מחיר השוק ב-${market.marketDate}: ${market.marketPrice}$). כמויות המניות הן הערכה. הנחות מלאות בעמוד 2. RSU Buddy, גרסה 0.3.`;
+  $('foot1').textContent = `אין זה ייעוץ השקעות או מס. מחיר ${market.price}$ ושער ${market.fx.toFixed(2)} ₪ לחישוב (מחיר השוק ב-${market.marketDate}: ${market.marketPrice}$). כמויות המניות הן הערכה. הנחות מלאות בעמוד 2. RSU Buddy, גרסה 0.3.1.`;
 }
 
 /* ---------- עמוד 2 ---------- */
