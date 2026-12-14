@@ -419,6 +419,13 @@ body[data-tool="landing"] .hero { padding-bottom: 36px; }
 .site .help-main section { padding: 0; border: 0; scroll-margin-top: 16px; }
 .site .help-main h2 { display: flex; align-items: center; gap: 12px; }
 .site .help-main h3 { font-size: 18px; margin: 18px 0 6px; }
+.site .help-main h2 { flex-wrap: wrap; }
+.site .permalink { font: inherit; font-size: 14px; font-weight: 600; color: #2e4f8f; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; letter-spacing: 0; }
+.site .permalink:hover { background: var(--soft); }
+.site .help-main section:target { animation: rsu-target 2.4s ease-out; }
+@keyframes rsu-target { 0%, 40% { background: #f6efd9; box-shadow: 0 0 0 12px #f6efd9; border-radius: 6px; } 100% { background: transparent; box-shadow: 0 0 0 12px transparent; } }
+.site .ni-example { margin-top: 10px; padding: 16px 18px; }
+.site .ni-example b { font-size: 16px; }
 .site .help-main p, .site .help-main li { color: var(--ink-2); line-height: 1.7; max-width: 72ch; }
 .site .tri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
 .site .tri div { padding: 18px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
@@ -502,3 +509,7 @@ body[data-tool="simulator"] .tabs button.on { background: #fff; color: var(--ink
 .rsu-tour-help:hover { background: #1f2b4f; }
 .rsu-tour-help:focus-visible { outline: 3px solid #3d6fb6; outline-offset: 2px; }
 @media print { .rsu-tour, .rsu-tour-help { display: none !important; } }
+
+/* "?" ליד ביטוח לאומי בתוצאות "היום": קישור להסבר */
+a.ni-q { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #c9c0ae; background: #fff; color: #4a5663; font-size: 12px; font-weight: 700; text-decoration: none; margin-inline-start: 6px; vertical-align: middle; }
+a.ni-q:hover, a.ni-q:focus-visible { background: #1d2330; border-color: #1d2330; color: #fff; }

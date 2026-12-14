@@ -222,8 +222,8 @@ function pickShares(want, held, grants, saleDate, strategy) {
  * השווי נטו אם מוכרים הכל באותו יום:
  * המניות שנשארו (עם מס מלא, בינואר של השנה הבאה) + הקרן (פחות 25% על הרווח).
  */
-function netIfSoldAll(settings, held, priceILS, year, fund, fundCost) {
-  const sale = taxOnSale(settings.grants, held, priceILS, `${year}-01`, laborFor(settings, year), settings.income.capitalIncome);
+function netIfSoldAll(settings, held, priceILS, year, fund, fundCost, niUsed = 0) {
+  const sale = taxOnSale(settings.grants, held, priceILS, `${year}-01`, laborFor(settings, year), settings.income.capitalIncome, niUsed);
   const fundTax = TAX.capitalRate * Math.max(0, fund - fundCost);
   return sale.value - sale.tax + fund - fundTax;
 }
@@ -243,6 +243,7 @@ function runStrategy(strategy, paths, settings, hedge) {
     let priceILS = priceILS0;
     let fund = 0;      // שווי הקרן העולמית
     let fundCost = 0;  // כמה כסף הוכנס לקרן (לחישוב רווח ההון בה)
+    let niUsed = 0;    // רכיב פירותי שכבר נספר מול תקרת ביטוח לאומי (תקרה אחת לכל המכירות)
 
     for (let i = 0; i < HORIZON; i++) {
       const year = settings.income.startYear + i;
@@ -252,7 +253,8 @@ function runStrategy(strategy, paths, settings, hedge) {
       const want = strategy.sharesToSell(i, { totalShares, priceILS });
       if (want > 0) {
         const take = pickShares(want, held, grants, saleDate, strategy);
-        const sale = taxOnSale(grants, take, priceILS, saleDate, laborFor(settings, year), settings.income.capitalIncome);
+        const sale = taxOnSale(grants, take, priceILS, saleDate, laborFor(settings, year), settings.income.capitalIncome, niUsed);
+        niUsed += sale.fruit;
         fund += sale.value - sale.tax;
         fundCost += sale.value - sale.tax;
         held = held.map((h, k) => h - take[k]);
@@ -269,7 +271,7 @@ function runStrategy(strategy, paths, settings, hedge) {
       // 3. מדידה בנקודות הבדיקה
       const yearsPassed = i + 1;
       if (CHECKPOINTS.includes(yearsPassed)) {
-        out[yearsPassed].push(netIfSoldAll(settings, held, priceILS, year + 1, fund, fundCost));
+        out[yearsPassed].push(netIfSoldAll(settings, held, priceILS, year + 1, fund, fundCost, niUsed));
       }
     }
   }

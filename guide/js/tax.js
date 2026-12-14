@@ -27,11 +27,11 @@ const TAX = {
   surtaxCapital: 0.02,     // מס יסף נוסף על הכנסה הונית בלבד
 
   // ביטוח לאומי ומס בריאות על הרכיב הפירותי.
-  // הרכיב משולם כמשכורת בחודש אחד, ולכן רק עד התקרה החודשית חייב.
-  niMonthlyCeiling: 51910,
-  niReducedUpTo: 7703,
-  niReducedRate: 0.0427,
+  // בפועל הרכיב נפרס על 12 החודשים האחרונים אצל המעסיק ומצטרף למשכורות, עד התקרה.
+  // הכלי לא יודע מה היו המשכורות, ולכן מחשב את התשלום המלא האפשרי:
+  // 12.17% עד תקרה שנתית אחת (12 × 51,910) שכל המכירות חולקות.
   niFullRate: 0.1217,
+  niYearCap: 12 * 51910,
 
   // המדרגות קפואות עד 2027, ומ-2028 מניחים הצמדה של 2.5% בשנה
   frozenThrough: 2027,
@@ -73,11 +73,9 @@ function yearTax(labor, fruit, gain, capital, f) {
     + TAX.surtaxCapital * Math.max(0, capitalIncome - threshold);
 }
 
-/** ביטוח לאומי ומס בריאות על רכיב פירותי שמשולם בחודש אחד. */
-function nationalInsurance(fruit, f) {
-  const x = Math.min(fruit, TAX.niMonthlyCeiling * f);
-  const low = TAX.niReducedUpTo * f;
-  return Math.min(x, low) * TAX.niReducedRate + Math.max(0, x - low) * TAX.niFullRate;
+/** ביטוח לאומי ומס בריאות: 12.17% על הרכיב הפירותי, עד מה שנשאר מהתקרה השנתית. used = מה שכבר נספר. */
+function nationalInsurance(fruit, used = 0) {
+  return TAX.niFullRate * Math.max(0, Math.min(fruit, TAX.niYearCap - used));
 }
 
 /**
@@ -87,9 +85,10 @@ function nationalInsurance(fruit, f) {
  * priceILS  = מחיר מניה בש"ח ביום המכירה
  * saleDate  = 'YYYY-MM'
  * labor, capital = ההכנסות האחרות של אותה שנה
+ * niUsed = רכיב פירותי ממכירות קודמות שכבר נספר מול תקרת ביטוח לאומי
  * מחזיר { value: תמורה ברוטו, fruit: החלק שממוסה כעבודה, tax: מס }
  */
-function taxOnSale(grants, take, priceILS, saleDate, labor, capital) {
+function taxOnSale(grants, take, priceILS, saleDate, labor, capital, niUsed = 0) {
   let value = 0, fruit = 0;
   take.forEach((n, k) => {
     if (!n) return;
@@ -109,7 +108,7 @@ function taxOnSale(grants, take, priceILS, saleDate, labor, capital) {
   const gain = value - fruit;
   const tax = yearTax(labor, fruit, gain, capital, f)
             - yearTax(labor, 0, 0, capital, f)
-            + nationalInsurance(fruit, f);
+            + nationalInsurance(fruit, niUsed);
   return { value, fruit, tax };
 }
 

@@ -113,7 +113,7 @@
 <script src="/assets/tour.js" defer></script>
 </head>
 <body data-tool="simulator">
-<p class="rsu-alpha" role="note">גרסת אלפא 0.4 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<p class="rsu-alpha" role="note">גרסת אלפא 0.5 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
 <header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/">נתונים</a><a class="m-today" href="/calculator/">היום</a><a class="m-future" href="/guide/" aria-current="page">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header>
 <div id="rsu-data" class="rsu-data no-print" role="note"></div>
 <div class="rsu-tabs-row no-print"><nav class="rsu-tabs" aria-label="שני כלים לעתיד"><a class="t-guide" href="/guide/">השוואת דרכים</a><a class="t-sim" href="/simulator/" aria-current="page">בדיקת כלל מכירה</a></nav></div>
@@ -262,7 +262,7 @@ const TAX = {
   brackets: [[84120, .10], [120720, .14], [228000, .20], [301200, .31], [560280, .35], [Infinity, .47]],
   pointValue: 2904, capitalRate: 0.25,
   surtaxThreshold: 721560, surtaxAll: 0.03, surtaxCapital: 0.02,
-  niCeiling: 51910, niLow: 7703, niLowRate: 0.0427, niRate: 0.1217,
+  niRate: 0.1217, niYearCap: 12 * 51910,   // ביטוח לאומי ומס בריאות: תקרה שנתית אחת לכל המכירות
 };
 /** מס הכנסה פרוגרסיבי אחרי זיכויים. f = מקדם הצמדה של המדרגות לשנה. */
 function incomeTax(y, f, credits) {
@@ -275,10 +275,9 @@ function incomeTax(y, f, credits) {
   }
   return Math.max(0, t - credits);
 }
-/** ביטוח לאומי על רכיב פירותי שמשולם בחודש אחד (תקרה חודשית). */
-function nationalInsurance(F, f) {
-  const x = Math.min(F, TAX.niCeiling * f), low = TAX.niLow * f;
-  return Math.min(x, low) * TAX.niLowRate + Math.max(0, x - low) * TAX.niRate;
+/** ביטוח לאומי ומס בריאות: 12.17% על הרכיב הפירותי, עד מה שנשאר מהתקרה השנתית האחת. used = מה שכבר נספר. */
+function nationalInsurance(F, used = 0) {
+  return TAX.niRate * Math.max(0, Math.min(F, TAX.niYearCap - used));
 }
 /** המס השנתי (בלי ביטוח לאומי) על רכיב פירותי F ורווח הון G, כשיש גם הכנסת עבודה L והכנסה הונית K. */
 function yearTax(F, G, L, K, f, points) {
@@ -397,7 +396,7 @@ function runStrategy(M, cfg, env, strat, a, b, lots0, stats) {
   const P0 = M.price[a] * M.fx[a];
   const V0 = lots.reduce((s, g) => s + g.shares, 0) * P0;
   let spend = cfg.spendPct / 100 * V0;                  // הוצאה שנתית, מתעדכנת במדד בכל ינואר
-  let cash = cfg.cushionStart * spend, fund = 0, fundIn = 0;
+  let cash = cfg.cushionStart * spend, fund = 0, fundIn = 0, niUsed = 0;   // niUsed: רכיב פירותי שכבר נספר מול תקרת ביטוח לאומי
   const tl = [], years = [];
   let Y = null;
   const totals = { shares: 0, ruleShares: 0, forcedShares: 0, gross: 0, grossUsd: 0, F: 0, tax: 0, surtax: 0, ni: 0, forcedCount: 0, skipMonths: 0, minCushion: Infinity };
@@ -420,10 +419,11 @@ function runStrategy(M, cfg, env, strat, a, b, lots0, stats) {
     if (al.q <= 0) return 0;
     const before = yearTax(Y.F, Y.G, cfg.labor, cfg.capital, Y.f, cfg.points);
     const after = yearTax(Y.F + al.F, Y.G + al.G, cfg.labor, cfg.capital, Y.f, cfg.points);
-    const niD = nationalInsurance(Y.monthF + al.F, Y.f) - nationalInsurance(Y.monthF, Y.f);
+    const niD = nationalInsurance(al.F, niUsed);
     const tax = after.total - before.total + niD;
     al.take.forEach((x, j) => { lots[j].shares -= x; });
-    Y.F += al.F; Y.G += al.G; Y.monthF += al.F; Y.sold += al.q; Y.tax += tax; Y.surtax += after.surtax - before.surtax; Y.ni += niD;
+    niUsed += al.F;
+    Y.F += al.F; Y.G += al.G; Y.sold += al.q; Y.tax += tax; Y.surtax += after.surtax - before.surtax; Y.ni += niD;
     Y.gross += al.q * P; Y.grossUsd += al.q * M.price[k];
     if (forced) { Y.forced += al.q; totals.forcedCount++; } else Y.rule += al.q;
     const net = al.q * P - tax;
@@ -436,7 +436,7 @@ function runStrategy(M, cfg, env, strat, a, b, lots0, stats) {
     const al = allocate(lots, P, q, Y.room - Y.F, iAbs(k));
     const before = yearTax(Y.F, Y.G, cfg.labor, cfg.capital, Y.f, cfg.points);
     const after = yearTax(Y.F + al.F, Y.G + al.G, cfg.labor, cfg.capital, Y.f, cfg.points);
-    const niD = nationalInsurance(Y.monthF + al.F, Y.f) - nationalInsurance(Y.monthF, Y.f);
+    const niD = nationalInsurance(al.F, niUsed);
     return al.q * P - (after.total - before.total + niD);
   };
   const eligibleShares = k => lots.reduce((s, g) => s + (g.i + 24 <= iAbs(k) ? g.shares : 0), 0);
@@ -450,7 +450,6 @@ function runStrategy(M, cfg, env, strat, a, b, lots0, stats) {
       Object.assign(Y, stats[yearOf(i)]);
       startYear();
     }
-    Y.monthF = 0;
     // 2. ריבית על הכרית, תשואת הקרן, הוצאה חודשית
     if (k > a) { cash *= Math.pow(1 + env.cashRate, 1 / 12); fund *= env.fundF ? env.fundF(k) : M.fundF[k]; }
     cash -= spend / 12;
@@ -1159,13 +1158,13 @@ $('reset').onclick = () => {
   clearTimeout(resetArmed); resetArmed = null; $('reset').textContent = 'איפוס כל הפרמטרים';
   state.params = { ...DEFAULTS }; buildFields(); update();
 };
-$('ver').textContent = `גרסה 0.4 · ${APP_DATE}`;
+$('ver').textContent = `גרסה 0.5 · ${APP_DATE}`;
 $('src-list').innerHTML = Object.values(DATA.source).map(s => `<li>${esc(s)}</li>`).join('') + `<li>הנתונים עד ${DATA.months[LAST]}.</li>`;
 buildFields(); buildGrants(); update();
 </script>
 <footer class="rsu-foot no-print">
   <p>מידע וחישובים בלבד, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet.</p>
-  <p><b>גרסה 0.4</b> · 14 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
+  <p><b>גרסה 0.5</b> · 14 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
 </footer>
 </body>
 </html>

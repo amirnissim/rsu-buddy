@@ -133,7 +133,7 @@
 <script src="/assets/tour.js" defer></script>
 </head>
 <body data-tool="calculator">
-<p class="rsu-alpha" role="note">גרסת אלפא 0.4 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<p class="rsu-alpha" role="note">גרסת אלפא 0.5 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
 <header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/">נתונים</a><a class="m-today" href="/calculator/" aria-current="page">היום</a><a class="m-future" href="/guide/">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header>
 <div id="rsu-data" class="rsu-data no-print" role="note"></div>
 <p class="rsu-mobile-note no-print">הכלי הזה עובד הכי טוב במסך של מחשב.</p>
@@ -287,7 +287,7 @@
 /* גרסת הכלי: מעלים בכל שינוי */
 const APP_VERSION = '2.1';
 const APP_DATE = '01/12/2026';
-document.getElementById('app-version').textContent = `גרסה 0.4 · חוקי המס מעודכנים ל-${APP_DATE}`;
+document.getElementById('app-version').textContent = `גרסה 0.5 · חוקי המס מעודכנים ל-${APP_DATE}`;
 
 /* =====================================================================
    נתוני דוגמה (בדויים)
@@ -348,7 +348,7 @@ const TAX = {
   pointValue: 2904,                 // שווי נקודת זיכוי לשנה
   capitalRate: 0.25,
   surtaxThreshold: 721560, surtaxAll: 0.03, surtaxCapital: 0.02,
-  niCeiling: 51910, niLow: 7703, niLowRate: 0.0427, niRate: 0.1217,   // ביטוח לאומי, חודשי
+  niRate: 0.1217, niYearCap: 12 * 51910,   // ביטוח לאומי ומס בריאות: שיעור מלא, תקרה שנתית אחת (ראו עזרה)
 };
 const indexFactor = year => year <= 2027 ? 1 : Math.pow(1.025, year - 2027);
 
@@ -363,17 +363,21 @@ function incomeTax(y, f, credits) {
   }
   return Math.max(0, t - credits);
 }
-/** ביטוח לאומי על רכיב פירותי שמשולם בחודש אחד (עד התקרה החודשית). */
-function nationalInsurance(F, f) {
-  const x = Math.min(F, TAX.niCeiling * f), low = TAX.niLow * f;
-  return Math.min(x, low) * TAX.niLowRate + Math.max(0, x - low) * TAX.niRate;
+/**
+ * ביטוח לאומי ומס בריאות על הרכיב הפירותי: התשלום המלא האפשרי.
+ * בפועל הרכיב נפרס על 12 החודשים האחרונים אצל המעסיק ומצטרף למשכורות, עד התקרה.
+ * הכלי לא יודע מה היו המשכורות, ולכן מחשב 12.17% עד תקרה שנתית אחת שכל המכירות חולקות.
+ * used = רכיב פירותי שכבר נספר מול התקרה.
+ */
+function nationalInsurance(F, used = 0) {
+  return TAX.niRate * Math.max(0, Math.min(F, TAX.niYearCap - used));
 }
 /** המס על המכירה, מפורק לרכיבים. L ו-K = ההכנסות האחרות באותה שנה. */
 function saleTax(F, G, L, K, year, points) {
   const f = indexFactor(year), credits = points * TAX.pointValue * f, T = TAX.surtaxThreshold * f;
   const pos = x => Math.max(0, x);
   const fruitTax = incomeTax(L + F, f, credits) - incomeTax(L, f, credits);
-  const ni = nationalInsurance(F, f);
+  const ni = nationalInsurance(F);
   const capTax = TAX.capitalRate * G;
   const surtax = TAX.surtaxAll * (pos(L + K + F + G - T) - pos(L + K - T))
                + TAX.surtaxCapital * (pos(K + G - T) - pos(K - T));
@@ -551,7 +555,7 @@ function bracketsChart(res, s) {
 /** גרף 3: כל שקל ברוטו לאן הוא הולך. */
 function moneyChart(res) {
   const W = 640, H = 70, x0 = 10, x1 = 630, S = res.S || 1;
-  const parts = [['נטו', res.net, '#4b8463'], ['מס על הרכיב הפירותי + ב"ל', res.tax.fruitTax + res.tax.ni, '#b8862b'], ['מס רווח הון', res.tax.capTax, '#4f74b3'], ['מס יסף', res.tax.surtax, '#b4574b']];
+  const parts = [['נטו', res.net, '#4b8463'], ['מס על הרכיב הפירותי + ביטוח לאומי', res.tax.fruitTax + res.tax.ni, '#b8862b'], ['מס רווח הון', res.tax.capTax, '#4f74b3'], ['מס יסף', res.tax.surtax, '#b4574b']];
   let c = 0, s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">`;
   for (const [, v, col] of parts) {
     const w = (x1 - x0) * Math.max(0, v) / S;
@@ -696,7 +700,7 @@ function update() {
     <tr><td>מתוכה רכיב פירותי (ממוסה כעבודה)</td><td class="num">${ILS(res.F)}</td></tr>
     <tr><td>מתוכה רווח הון (25%)</td><td class="num">${ILS(res.G)}</td></tr>
     <tr><td>מס הכנסה על הרכיב הפירותי</td><td class="num">${ILS(res.tax.fruitTax)}</td></tr>
-    <tr><td>ביטוח לאומי</td><td class="num">${ILS(res.tax.ni)}</td></tr>
+    <tr><td>ביטוח לאומי ומס בריאות <a class="ni-q" href="/help/#national-insurance" title="איך זה מחושב" aria-label="איך מחושב ביטוח לאומי ומס בריאות">?</a></td><td class="num">${ILS(res.tax.ni)}</td></tr>
     <tr><td>מס רווח הון</td><td class="num">${ILS(res.tax.capTax)}</td></tr>
     <tr><td>מס יסף</td><td class="num">${ILS(res.tax.surtax)}</td></tr>
     <tr><td><b>נטו</b></td><td class="num"><b>${ILS(res.net)}</b></td></tr>`;
@@ -977,7 +981,7 @@ loadState(state);
 </script>
 <footer class="rsu-foot no-print">
   <p>מידע וחישובים בלבד, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet.</p>
-  <p><b>גרסה 0.4</b> · 14 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
+  <p><b>גרסה 0.5</b> · 14 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
 </footer>
 </body>
 </html>
