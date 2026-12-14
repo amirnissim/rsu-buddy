@@ -10,13 +10,14 @@
 <link rel="stylesheet" href="/assets/site.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QW1LPEEZMQ"></script>
 <script src="/assets/analytics.js"></script>
+<script src="/assets/market.js"></script>
 <script src="/assets/data.js"></script>
 <script src="/assets/xlsx.js"></script>
 <script src="/assets/consent.js" defer></script>
 <script src="/assets/site.js" defer></script>
 </head>
 <body class="site" data-tool="data">
-<p class="rsu-alpha" role="note">גרסת אלפא 0.3.1 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<p class="rsu-alpha" role="note">גרסת אלפא 0.4 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
 <header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/" aria-current="page">נתונים</a><a class="m-today" href="/calculator/">היום</a><a class="m-future" href="/guide/">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header><main>
 <section class="page-top">
   <div class="wrap">
@@ -33,11 +34,15 @@
         <h2>טבלת ההענקות</h2>
         <div class="scroll">
           <table class="edit">
-            <thead><tr><th>הענקה</th><th>תאריך הענקה</th><th>מניות שנשארו</th><th>מניות שהוענקו</th><th>רכיב פירותי (₪)</th><th>מסלול הוני מ-</th><th><span class="sr">מחיקה</span></th></tr></thead>
+            <thead><tr><th>תאריך הענקה</th><th>מחיר הענקה ($)</th><th>מניות זמינות למימוש</th><th>רכיב פירותי למניה (₪)</th><th>מסלול הוני מ-</th><th><span class="sr">מחיקה</span></th></tr></thead>
             <tbody id="rows"></tbody>
           </table>
         </div>
-        <p class="msg" style="margin-top:8px">רכיב פירותי: הסכום שמופיע בפורטל של הנאמן לכל הענקה, על כל המניות שהוענקו בה. מסלול הוני: 24 חודשים אחרי ההענקה.</p>
+        <ul class="data-hints">
+          <li><b>מניות זמינות למימוש:</b> מניות שהבשילו ועדיין לא נמכרו. מניות שלא הבשילו לא נכנסות לחישוב.</li>
+          <li><b>רכיב פירותי:</b> מחושב לבד, כהערכה. לחיצה על <span class="q-inline">?</span> ליד ערך מראה איך הוא חושב. אפשר להקליד במקומו את המספר המדויק מהנאמן.</li>
+          <li><b>מסלול הוני:</b> 24 חודשים אחרי ההענקה. מניה שנמכרת לפני כן ממוסה כולה כהכנסת עבודה.</li>
+        </ul>
         <div class="row-btns">
           <button type="button" class="sbtn" id="add" data-track="data_add">הוספת הענקה</button>
           <label class="sbtn" data-track="data_import">ייבוא מאקסל<input id="file" type="file" accept=".xlsx,.csv" hidden></label>
@@ -67,28 +72,44 @@
 
 <footer class="rsu-foot no-print">
   <p>מידע וחישובים בלבד, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet.</p>
-  <p><b>גרסה 0.3.1</b> · 4 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
+  <p><b>גרסה 0.4</b> · 14 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
 </footer>
 <script>
 (function () {
-  const D = window.RSUData, X = window.RSUXlsx, $ = id => document.getElementById(id);
+  const D = window.RSUData, X = window.RSUXlsx, M = window.RSUMarket, $ = id => document.getElementById(id);
   let d = D.load();
   const fmt = n => Math.round(n).toLocaleString('en-US');
   const now = new Date(), nowYM = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const mmYYYY = ym => ym.replace(/^(\d{4})-(\d{2})$/, '$2/$1');
+  const splitRatio = g => { const p = M && M.priceAt(g.date); return p && g.price ? g.price / p : 0; };
+
+  /** סימן שאלה קטן ליד ערך מחושב. לחיצה פותחת הסבר: איך חושב, ולמה כדאי להחליף במספר של הנאמן. */
+  function qtip(g) {
+    const fx = D.fxFor(g);
+    const how = fx && g.price ? `<p class="qcalc" dir="ltr">${g.price}$ × ${(+fx).toFixed(4)} ₪ = ${g.fps} ₪</p>` : '';
+    const fxText = g.fx ? 'שער הדולר הממוצע באותו חודש' : `שער הדולר בסוף ${mmYYYY(g.date)}`;
+    return `<details class="qtip"><summary aria-label="איך חושב הרכיב הפירותי">?</summary><div class="qpop" role="note">
+      <b>חישוב משוער</b>
+      <p>מחיר ההענקה כפול ${fxText}:</p>${how}
+      <p>הנאמן מחשב לפי ממוצע המחיר שלפני ההענקה, ולכן המספר שלו מדויק יותר. אפשר להקליד אותו בשדה במקום הערך הזה.</p>
+      <p>אם בפורטל מופיע סכום להענקה כולה, מחלקים אותו במספר המניות שהוענקו.</p></div></details>`;
+  }
 
   function render() {
     $('rows').innerHTML = d.grants.map((g, i) => {
-      const cap = D.addMonths(g.date, 24), ok = cap <= nowYM;
+      const cap = D.addMonths(g.date, 24), ok = cap <= nowYM, ratio = splitRatio(g);
+      const fpsCell = g.manual
+        ? `<div class="fps"><input aria-label="רכיב פירותי למניה, הוזן ידנית" type="number" step="any" data-i="${i}" data-k="fps" value="${g.fps}"><span class="src manual">ידני</span><button type="button" class="recalc" data-recalc="${i}">לחישוב</button></div>`
+        : `<div class="fps"><input class="computed" aria-label="רכיב פירותי למניה, מחושב" type="number" step="any" data-i="${i}" data-k="fps" value="${g.fps}">${qtip(g)}</div>`;
+      const warn = ratio > 4 ? `<tr class="warn-row"><td colspan="6">מחיר ההענקה גבוה פי ${Math.round(ratio)} מהמחיר של המניה ב-${mmYYYY(g.date)}. ייתכן שזה מחיר מלפני הפיצול של 2022. <button type="button" class="sbtn mini" data-split="${i}">לחלק ב-20</button></td></tr>` : '';
       return `<tr>
-        <td><input aria-label="שם ההענקה" data-i="${i}" data-k="label" value="${esc(g.label)}"></td>
         <td><input aria-label="תאריך הענקה" type="month" data-i="${i}" data-k="date" value="${g.date}"></td>
-        <td><input aria-label="מניות שנשארו" type="number" step="any" data-i="${i}" data-k="shares" value="${g.shares}"></td>
-        <td><input aria-label="מניות שהוענקו" type="number" step="any" data-i="${i}" data-k="granted" value="${g.granted}"></td>
-        <td><input aria-label="רכיב פירותי בשקלים" type="number" step="any" data-i="${i}" data-k="fruitTotal" value="${g.fruitTotal}"></td>
-        <td class="${ok ? '' : 'cap-no'}">${cap.replace(/^(\d{4})-(\d{2})$/, '$2/$1')}${ok ? '' : ' · עוד לא'}</td>
-        <td><button type="button" class="del" data-del="${i}" aria-label="מחיקת ההענקה ${esc(g.label)}">×</button></td>
-      </tr>`;
+        <td><input aria-label="מחיר הענקה בדולרים" type="number" step="any" data-i="${i}" data-k="price" value="${g.price || ''}"></td>
+        <td><input aria-label="מניות זמינות למימוש" type="number" step="any" data-i="${i}" data-k="shares" value="${g.shares}"></td>
+        <td>${fpsCell}</td>
+        <td class="${ok ? '' : 'cap-no'}">${mmYYYY(cap)}${ok ? '' : ' · עוד לא'}</td>
+        <td><button type="button" class="del" data-del="${i}" aria-label="מחיקת ההענקה מ-${mmYYYY(g.date)}">×</button></td>
+      </tr>${warn}`;
     }).join('');
     $('price').value = d.price; $('fx').value = d.fx;
     summary();
@@ -105,21 +126,32 @@
 
   $('rows').addEventListener('input', e => {
     const el = e.target, i = el.dataset.i, k = el.dataset.k; if (i == null) return;
-    d.grants[i][k] = (k === 'label' || k === 'date') ? el.value : Number(el.value);
+    const g = d.grants[i];
+    if (k === 'date') { g.date = el.value; delete g.fx; }
+    else if (k === 'price') { g.price = Number(el.value); delete g.fx; }
+    else if (k === 'shares') g.shares = Number(el.value);
+    else if (k === 'fps') {
+      g.fps = Number(el.value);
+      if (!g.manual) {                       // הקלדה מעל ערך מחושב: מעכשיו הוא ידני (בלי לבנות מחדש את השורה, כדי לא לאבד את הסמן)
+        g.manual = true; el.classList.remove('computed'); el.setAttribute('aria-label', 'רכיב פירותי למניה, הוזן ידנית');
+        const tip = el.parentNode.querySelector('.qtip'); if (tip) tip.remove();
+        el.parentNode.insertAdjacentHTML('beforeend', `<span class="src manual">ידני</span><button type="button" class="recalc" data-recalc="${i}">לחישוב</button>`);
+      }
+    }
     store();
-    if (k === 'date') render();
+    if (k === 'date' || k === 'price') render();
   });
   $('rows').addEventListener('click', e => {
-    const b = e.target.closest('[data-del]'); if (!b) return;
-    d.grants.splice(Number(b.dataset.del), 1); store(); render();
-    $('msg').textContent = 'ההענקה נמחקה.';
+    const del = e.target.closest('[data-del]'), re = e.target.closest('[data-recalc]'), sp = e.target.closest('[data-split]');
+    if (del) { d.grants.splice(Number(del.dataset.del), 1); store(); render(); $('msg').textContent = 'ההענקה נמחקה.'; }
+    if (re) { const g = d.grants[re.dataset.recalc]; g.manual = false; store(); render(); $('msg').textContent = 'הרכיב הפירותי חושב מחדש ממחיר ההענקה.'; }
+    if (sp) { const g = d.grants[sp.dataset.split]; g.price = D.round2(g.price / 20); delete g.fx; store(); render(); $('msg').textContent = 'המחיר חולק ב-20.'; }
   });
   $('price').addEventListener('input', () => { d.price = Number($('price').value) || d.price; store(); });
   $('fx').addEventListener('input', () => { d.fx = Number($('fx').value) || d.fx; store(); });
   $('add').onclick = () => {
-    const y = now.getFullYear();
-    d.grants.push({ label: String(y), date: y + '-03', shares: 0, granted: 0, fruitTotal: 0 });
-    store(); render(); $('msg').textContent = 'נוספה שורה. ממלאים אותה לפי הפורטל.';
+    d.grants.push({ date: nowYM, price: 0, shares: 0, manual: false, fps: 0 });
+    store(); render(); $('msg').textContent = 'נוספה שורה. ממלאים תאריך, מחיר הענקה ומספר מניות.';
   };
   $('reset').onclick = () => {
     if (!D.isExample(d) && !window.confirmReset) {
@@ -129,25 +161,46 @@
     d = D.reset(); render(); $('msg').textContent = 'הטבלה חזרה לנתונים של לארה ברין.';
   };
   $('export').onclick = () => {
-    X.download([['הענקה', 'מניות שנשארו', 'רכיב פירותי (₪)', 'מניות שהוענקו', 'תאריך הענקה (YYYY-MM)'],
-      ...d.grants.map(g => [g.label, g.shares, g.fruitTotal, g.granted, g.date])], `grants-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    X.download([['תאריך הענקה (YYYY-MM)', 'מחיר הענקה ($)', 'מניות זמינות למימוש', 'רכיב פירותי למניה (₪)', 'מקור'],
+      ...d.grants.map(g => [g.date, g.price, g.shares, g.fps, g.manual ? 'ידני' : 'מחושב'])], `grants-${new Date().toISOString().slice(0, 10)}.xlsx`);
     $('msg').textContent = `נשמרו ${d.grants.length} הענקות לקובץ אקסל.`;
   };
   $('file').onchange = async e => {
     const file = e.target.files[0]; e.target.value = ''; if (!file) return;
     try {
       const rows = (await X.readRows(file)).filter(r => r && r.some(v => String(v ?? '').trim()));
-      const hasHeader = rows.length && !Number.isFinite(Number(rows[0][1]));
+      const isNum = v => v !== '' && v != null && Number.isFinite(Number(v));
+      const hasHeader = rows.length && !isNum(rows[0][1]);
       const body = hasHeader ? rows.slice(1) : rows, grants = [], bad = [];
       body.forEach((r, i) => {
-        const g = { label: String(r[0] ?? '').trim(), shares: Number(r[1]), fruitTotal: Number(r[2]), granted: Number(r[3]), date: X.toYM(r[4]) };
-        if (![g.shares, g.fruitTotal, g.granted].every(Number.isFinite) || !g.date) bad.push(i + (hasHeader ? 2 : 1)); else grants.push(g);
+        let g = null;
+        const d0 = X.toYM(r[0]), d4 = X.toYM(r[4]);
+        if (d0 && isNum(r[1]) && isNum(r[2])) {                       // תאריך, מחיר, מניות, [רכיב פירותי], [מקור]
+          const manual = isNum(r[3]) && String(r[4] ?? '').trim() !== 'מחושב';
+          g = { date: d0, price: Number(r[1]), shares: Number(r[2]), manual, fps: manual ? Number(r[3]) : 0 };
+        } else if (d4 && isNum(r[1]) && isNum(r[2]) && isNum(r[3])) {  // קובץ ישן: הענקה, מניות שנשארו, רכיב פירותי כולל, מניות שהוענקו, תאריך
+          g = { date: d4, shares: Number(r[1]), fruitTotal: Number(r[2]), granted: Number(r[3]) };
+        }
+        if (g) grants.push(g); else bad.push(i + (hasHeader ? 2 : 1));
       });
       if (!grants.length) throw new Error('לא נמצאו שורות תקינות');
       d.grants = grants; store(); render();
       $('msg').textContent = `יובאו ${grants.length} הענקות.` + (bad.length ? ` שורות שלא נקראו: ${bad.join(', ')}.` : '');
-    } catch (err) { $('msg').textContent = 'הייבוא נכשל: ' + err.message + '. סדר העמודות: הענקה, מניות שנשארו, רכיב פירותי, מניות שהוענקו, תאריך.'; }
+    } catch (err) { $('msg').textContent = 'הייבוא נכשל: ' + err.message + '. סדר העמודות: תאריך הענקה, מחיר הענקה, מניות זמינות למימוש, ורשות: רכיב פירותי למניה.'; }
   };
+  // ההסבר נפתח מעל הטבלה (position: fixed), כדי שהגלילה של הטבלה לא תחתוך אותו
+  $('rows').addEventListener('toggle', e => {
+    const t = e.target; if (!t.classList || !t.classList.contains('qtip') || !t.open) return;
+    document.querySelectorAll('.qtip[open]').forEach(o => { if (o !== t) o.open = false; });
+    const r = t.querySelector('summary').getBoundingClientRect(), pop = t.querySelector('.qpop'), w = Math.min(300, innerWidth - 16);
+    pop.style.width = w + 'px';
+    pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+    pop.style.top = (r.bottom + 6) + 'px';
+  }, true);
+  addEventListener('scroll', () => document.querySelectorAll('.qtip[open]').forEach(o => { o.open = false; }), true);
+  // סוגרים הסבר פתוח בלחיצה מחוץ לו או ב-Escape
+  document.addEventListener('click', e => document.querySelectorAll('.qtip[open]').forEach(t => { if (!t.contains(e.target)) t.open = false; }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.qtip[open]').forEach(t => { t.open = false; }); });
   render();
 })();
 </script>
