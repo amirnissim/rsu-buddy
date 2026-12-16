@@ -133,7 +133,7 @@
 <script src="/assets/tour.js" defer></script>
 </head>
 <body data-tool="calculator">
-<p class="rsu-alpha" role="note">גרסת אלפא 0.5 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<p class="rsu-alpha" role="note">גרסת אלפא 0.5.1 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
 <header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/">נתונים</a><a class="m-today" href="/calculator/" aria-current="page">היום</a><a class="m-future" href="/guide/">העתיד</a><a class="m-help" href="/help/">עזרה</a></nav></header>
 <div id="rsu-data" class="rsu-data no-print" role="note"></div>
 <p class="rsu-mobile-note no-print">הכלי הזה עובד הכי טוב במסך של מחשב.</p>
@@ -205,7 +205,7 @@
             <small id="ceiling-ils"></small></div>
           <div class="field"><label for="points">נקודות זיכוי</label><input id="points" type="number" step="any"><small>לתושב 2.25. ילדים, תואר וכו' מוסיפים</small></div>
         </div>
-        <p class="hint">עד איזו מדרגת מס מותר לרכיב הפירותי להגיע השנה. מעליה המחשבון עובר להענקות עם רכיב פירותי נמוך. ברירת המחדל היא 20%: מעליה הרכיב הפירותי ממוסה ב-31% ומעלה, יותר מה-25% של רווח הון.</p>
+        <p class="hint">עד איזו מדרגת מס מותר לרכיב הפירותי להגיע השנה. מעליה המחשבון עובר להענקות עם רכיב פירותי נמוך. ברירת המחדל היא 20%: מעליה הרכיב הפירותי ממוסה ב-31% ומעלה, יותר מה-25% של רווח הון. <a href="/help/#why-spread">למה המחשבון מפזר את הרכיב הפירותי</a></p>
 
         <h3>המכירה הבאה</h3>
         <div class="grid2">
@@ -287,7 +287,7 @@
 /* גרסת הכלי: מעלים בכל שינוי */
 const APP_VERSION = '2.1';
 const APP_DATE = '01/12/2026';
-document.getElementById('app-version').textContent = `גרסה 0.5 · חוקי המס מעודכנים ל-${APP_DATE}`;
+document.getElementById('app-version').textContent = `גרסה 0.5.1 · חוקי המס מעודכנים ל-${APP_DATE}`;
 
 /* =====================================================================
    נתוני דוגמה (בדויים)
@@ -981,7 +981,7 @@ loadState(state);
 </script>
 <footer class="rsu-foot no-print">
   <p>מידע וחישובים בלבד, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet.</p>
-  <p><b>גרסה 0.5</b> · 14 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
+  <p><b>גרסה 0.5.1</b> · 16 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
 </footer>
 </body>
 </html>

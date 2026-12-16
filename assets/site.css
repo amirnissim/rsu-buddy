@@ -513,3 +513,34 @@ body[data-tool="simulator"] .tabs button.on { background: #fff; color: var(--ink
 /* "?" ליד ביטוח לאומי בתוצאות "היום": קישור להסבר */
 a.ni-q { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #c9c0ae; background: #fff; color: #4a5663; font-size: 12px; font-weight: 700; text-decoration: none; margin-inline-start: 6px; vertical-align: middle; }
 a.ni-q:hover, a.ni-q:focus-visible { background: #1d2330; border-color: #1d2330; color: #fff; }
+
+/* "למה המחשבון מפזר את הרכיב הפירותי": שלושה גרפים קטנים */
+.site .why-list, .site .why-steps { padding-inline-start: 22px; margin: 6px 0 10px; }
+.site .why-list li, .site .why-steps li { margin-bottom: 6px; }
+.site .pick-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin: 12px 0 8px; }
+.site .pick-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.site .pick-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.site .pick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.site .pick-card { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 12px; display: flex; flex-direction: column; }
+.site .pick-card figcaption b { display: block; font-size: 16px; color: var(--ink); }
+.site .pick-card figcaption span { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.site .pick-card svg { width: 100%; height: auto; margin: 8px 0 4px; font-family: inherit; overflow: visible; }
+.site .pick-card .col:hover rect, .site .pick-card .col:hover path { filter: brightness(1.08); }
+.site .pick-tax { border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto; display: flex; flex-direction: column; gap: 2px; }
+.site .pick-tax span { font-size: 13px; color: var(--ink-2); }
+.site .pick-tax b { font-size: 24px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.site .pick-table td:not(:first-child), .site .pick-table th:not(:first-child) { text-align: left; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.site .pick-table tr.sub td { font-weight: 600; border-top: 1px solid var(--line); }
+.site .pick-table tr.tot td { font-weight: 700; background: var(--soft); }
+.site .help-main .note { font-size: 13.5px; color: var(--ink-2); }
+@media (max-width: 760px) { .site .pick-grid { grid-template-columns: 1fr; } }
+.site .pick-table td:not(:first-child) { direction: ltr; unicode-bidi: isolate; }
+.site .years-pick { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 2px 0 12px; direction: ltr; }
+.site .years-pick button { font: inherit; font-size: 14px; font-weight: 600; min-height: 32px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); border-radius: 8px; cursor: pointer; padding: 0; }
+.site .years-pick button:hover { background: var(--soft); }
+.site .years-pick button[aria-checked="true"] { background: #1d2330; border-color: #1d2330; color: #fff; }
+.site .years-pick button:focus-visible { outline: 2px solid #4f74b3; outline-offset: 2px; }
+.site .pick-b .b-svg[hidden] { display: none; }
+.site .pick-legend { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; align-items: center; font-size: 14px; color: var(--ink); }
+.site .pick-legend b { flex: 0 0 100%; font-size: 14px; font-weight: 600; }
+.site .pick-legend i { width: 14px; height: 14px; }
