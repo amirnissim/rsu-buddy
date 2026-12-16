@@ -13,7 +13,7 @@
 <script src="/assets/consent.js" defer></script>
 </head>
 <body class="site" data-tool="help">
-<p class="rsu-alpha" role="note">גרסת אלפא 0.5.1 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
+<p class="rsu-alpha" role="note">גרסת אלפא 0.5.2 · לחברים בלבד <span>· הכלים עדיין בבדיקה, וייתכנו טעויות</span></p>
 <header class="rsu-bar no-print"><a class="rsu-brand" href="/">RSU Buddy</a><nav class="rsu-links" aria-label="ניווט ראשי"><a class="m-data" href="/data/">נתונים</a><a class="m-today" href="/calculator/">היום</a><a class="m-future" href="/guide/">העתיד</a><a class="m-help" href="/help/" aria-current="page">עזרה</a></nav></header><main>
 <section class="page-top">
   <div class="wrap">
@@ -27,6 +27,7 @@
     <nav class="toc-side" aria-label="בעמוד הזה">
       <b>בעמוד הזה</b>
       <a href="#tax">מס 102 בקצרה</a>
+      <a href="#money-flow">לאן הולך הכסף כשמוכרים</a>
       <a href="#today">איך מחושב "היום"</a>
       <a href="#why-spread">למה לפזר את הרכיב הפירותי</a>
       <a href="#future">איך מחושב "העתיד"</a>
@@ -44,6 +45,51 @@
           <div><b>רווח הון</b><p>כל העלייה שמעל הרכיב הפירותי. ממוסה ב-25%.</p></div>
           <div><b>24 חודשים</b><p>מניה שנמכרת לפני תום 24 חודשים מההענקה ממוסה כולה כמו משכורת.</p></div>
         </div>
+      </section>
+
+      <section id="money-flow">
+        <h2>לאן הולך הכסף כשמוכרים <button type="button" class="permalink no-print" data-anchor="money-flow" aria-label="העתקת קישור ישיר להסבר הזה">העתקת קישור</button></h2>
+        <p>כל מכירה של מניות 102 מתפצלת לשני חלקים שממוסים אחרת. הרכיב הפירותי נכנס למדרגות המס כמו משכורת, ורווח ההון ממוסה ב-25%. הזיזו את הסכום ואת שאר ההגדרות, וראו לאן הולך כל שקל.</p>
+
+        <div class="mf-controls no-print">
+          <label class="mf-row"><span class="mf-name">סכום המכירה (ברוטו)</span><input type="range" id="mf-sale" min="10000" max="1500000" step="1000" value="128000"><output id="mf-sale-out"></output></label>
+          <label class="mf-row"><span class="mf-name">חלק הרכיב הפירותי במכירה <small id="mf-share-src"></small></span><input type="range" id="mf-share" min="0" max="100" step="1" value="27"><output id="mf-share-out"></output></label>
+          <label class="mf-row"><span class="mf-name">משכורת באותה שנה</span><input type="range" id="mf-salary" min="0" max="1000000" step="10000" value="0"><output id="mf-salary-out"></output></label>
+        </div>
+
+        <div class="mf-stats" aria-live="polite">
+          <div><span>נטו</span><b id="mf-net"></b></div>
+          <div><span>סך המס</span><b id="mf-tax"></b></div>
+          <div><span>שיעור המס</span><b id="mf-rate"></b></div>
+        </div>
+        <p class="mf-note" id="mf-note" hidden></p>
+
+        <div class="pick-legend mf-legend">
+          <b>מקרא</b>
+          <span><i style="background:#4f74b3"></i>רכיב פירותי, ובגווני כחול: המדרגה שבה כל חלק ממוסה (מבהיר ל-0% ועד כהה ל-47%)</span>
+          <span><i style="background:#d1a64a"></i>רווח הון</span>
+          <span><i style="background:#c0665a"></i>מסים</span>
+          <span><i style="background:#5a9470"></i>נטו</span>
+        </div>
+        <div class="mf-chart">
+          <svg id="mf-svg" role="img" aria-label="דיאגרמת זרימה: סכום המכירה מתפצל לרכיב פירותי ולרווח הון, הרכיב הפירותי מתחלק למדרגות המס, וכל חלק מתחלק למסים ולנטו. הפירוט המלא בטבלה שמתחת."></svg>
+          <div class="mf-tip" id="mf-tip" hidden></div>
+        </div>
+
+        <details class="more"><summary>הזרמים בטבלה</summary><div>
+          <div class="scroll"><table class="taxes pick-table" id="mf-table">
+            <thead><tr><th>זרם</th><th>סכום</th><th>מס הכנסה</th><th>ביטוח לאומי ומס בריאות</th><th>מס רווח הון</th><th>מס יסף</th><th>נטו</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </div></details>
+
+        <h3>מה רואים בגרף</h3>
+        <ul class="why-list">
+          <li><b>ככל שהרכיב הפירותי גדל, הוא עולה למדרגות יקרות יותר,</b> ובכל מדרגה נשאר ממנו פחות נטו. בהתחלה נקודות הזיכוי מכסות את המס עליו.</li>
+          <li><b>רווח ההון ממוסה ב-25% בכל סכום,</b> עד סף מס היסף (721,560 ₪ בשנה).</li>
+          <li><b>משכורת באותה שנה תופסת קודם את המדרגות הזולות,</b> ולכן אותה מכירה יקרה יותר בשנה שעובדים בה.</li>
+        </ul>
+        <p class="note">זה הסבר, לא המחשבון. כאן חלק הרכיב הפירותי קבוע, והמחשבון בוחר הענקות כך שהרכיב הפירותי יישאר במדרגות נמוכות (<a href="#why-spread">למה</a>). כללי 2026. ביטוח לאומי ומס בריאות מחושבים בתשלום המלא האפשרי (<a href="#national-insurance">הסבר</a>).</p>
       </section>
 
       <section id="today">
@@ -312,6 +358,8 @@ x_a = S/P − x_b</pre>
   </div>
 </section>
 </main>
+<script src="/assets/data.js"></script>
+<script src="/assets/flow.js"></script>
 <script>
 // העתקת קישור ישיר לסעיף
 document.querySelectorAll('.permalink').forEach(b => b.addEventListener('click', async () => {
@@ -324,7 +372,7 @@ document.querySelectorAll('.permalink').forEach(b => b.addEventListener('click',
 
 <footer class="rsu-foot no-print">
   <p>מידע וחישובים בלבד, לא ייעוץ השקעות או מס. חוקי המס מעודכנים ל-1 בדצמבר 2026. האתר אינו קשור לגוגל או ל-Alphabet.</p>
-  <p><b>גרסה 0.5.1</b> · 16 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
+  <p><b>גרסה 0.5.2</b> · 16 בדצמבר 2026<span class="sep">|</span><a href="/about/">אודות ופרטיות</a><span class="sep">|</span><a href="/about/#terms">תנאי שימוש</a><span class="sep">|</span><a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a><span class="sep">|</span><a href="https://forms.gle/JqzZWM2dFSYmV4dU6" target="_blank" rel="noopener" data-track="feedback_form">טופס משוב</a><span class="sep">|</span><a href="https://github.com/amirnissim/rsu-buddy">הקוד ב-GitHub</a></p>
 </footer>
 </body>
 </html>
