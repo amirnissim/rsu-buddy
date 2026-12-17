@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Privacy: no analytics and no network calls at all. Everything is computed here and stored only in this browser (localStorage). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>התוכנית שלי · RSU Buddy</title>
+<meta name="description" content="כל מניות ה-RSU שלכם על מסך אחד: מה הן שוות אחרי מס, ותוכנית מכירה לעשר שנים שמראה מיד כמה מס, כמה נטו וכמה נשאר במניה אחת.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="plan.css">
+</head>
+<body>
+<a class="skip" href="#timeline">דילוג לתוכנית</a>
+<header class="top no-print">
+  <div class="wrap top-in">
+    <a class="brand" href="/">RSU Buddy</a>
+    <span class="brand-sub">התוכנית שלי</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn ghost" id="open-data">הנתונים שלי</button>
+    <button type="button" class="btn ghost" id="print-top">הדפסה</button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- Intro + who's data this is -->
+  <section class="intro wrap">
+    <p class="sample no-print" id="sample" hidden></p>
+    <h1 id="h1">כל המניות שלכם על מסך אחד</h1>
+    <p class="lead">מה הן שוות אחרי מס, ותוכנית מכירה לעשר שנים. משנים כמה למכור בשנה, ורואים מיד כמה מס, כמה נטו וכמה נשאר במניה אחת.</p>
+  </section>
+
+  <!-- Band 1: what you own, after tax -->
+  <section class="band wrap" id="own" aria-labelledby="own-h">
+    <div class="band-head">
+      <h2 id="own-h">מה יש לכם, אחרי מס</h2>
+      <p class="band-note" id="price-note"></p>
+    </div>
+    <div class="own-grid">
+      <div class="kpis" id="kpis"></div>
+      <div class="lots">
+        <div class="lots-head"><span>הענקה</span><span class="lh-bar"><i class="sw fruit"></i>רכיב פירותי <button type="button" class="why" data-why="fruit" aria-label="מה זה רכיב פירותי?">?</button> <i class="sw cap"></i>רווח הון</span><span class="lh-n">מניות</span><span class="lh-plan">נמכרות בתוכנית <button type="button" class="why" data-why="blend" aria-label="איך נבחרות ההענקות?">?</button></span></div>
+        <ol id="lots" class="lot-list"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 2: the plan timeline -->
+  <section class="band wrap" id="timeline" aria-labelledby="tl-h">
+    <div class="band-head">
+      <h2 id="tl-h">התוכנית: כמה מוכרים בכל שנה</h2>
+      <p class="band-note">כל השנים במחיר של היום <button type="button" class="why" data-why="todayPrice" aria-label="למה במחיר של היום?">?</button> · מכירה ביולי של כל שנה</p>
+    </div>
+    <div class="presets" role="group" aria-label="תוכניות מוכנות">
+      <span class="presets-label">להתחיל מ:</span>
+      <span id="presets" class="chips"></span>
+      <label class="need-field">נטו נדרש בשנה <input id="need" type="text" inputmode="numeric" autocomplete="off"> ₪</label>
+    </div>
+    <div class="tl-legend" aria-hidden="true"><span><i class="sw net"></i>נטו ביד</span><span><i class="sw tax"></i>מס</span><span><i class="sw meter"></i>מדרגות המס <button type="button" class="why" data-why="brackets" aria-label="איך קוראים את מד המדרגות?" tabindex="-1">?</button></span><span class="hint-drag">אפשר לגרור כל עמודה, או להשתמש ב-+ / −</span></div>
+    <ol class="years" id="years"></ol>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </section>
+
+  <!-- Band 3: outcomes -->
+  <section class="band wrap" id="outcomes" aria-labelledby="out-h">
+    <div class="band-head"><h2 id="out-h">מה התוכנית עושה</h2></div>
+    <div class="out-grid">
+      <article class="card" id="card-tax"></article>
+      <article class="card" id="card-conc"></article>
+      <article class="card wide" id="card-range"></article>
+    </div>
+  </section>
+
+  <!-- Closing: print, talk, share -->
+  <section class="band wrap close no-print" aria-labelledby="close-h">
+    <div class="close-in">
+      <div>
+        <h2 id="close-h">התוכנית מוכנה. מה עכשיו?</h2>
+        <p>אפשר להדפיס אותה לעמוד אחד (או לשמור כ-PDF) ולהביא אותה לרואה חשבון. אם תרצו לעבור עליה יחד, אני כאן.</p>
+      </div>
+      <div class="close-btns">
+        <button type="button" class="btn primary" id="print">הדפסת התוכנית</button>
+        <a class="btn" id="talk" href="mailto:rsu@amirnissim.com?subject=%D7%A9%D7%90%D7%9C%D7%94%20%D7%A2%D7%9C%20%D7%94%D7%AA%D7%95%D7%9B%D7%A0%D7%99%D7%AA%20%D7%A9%D7%9C%D7%99">לדבר על זה עם אמיר</a>
+        <button type="button" class="btn" id="share">לשלוח לעמית</button>
+      </div>
+      <p class="fine" id="share-msg" aria-live="polite">שום נתון לא נשלח: המייל נפתח אצלכם ריק ממספרים, והקישור לעמית הוא לעמוד עצמו, בלי הנתונים שלכם.</p>
+    </div>
+  </section>
+</main>
+
+<!-- One-page printable plan (filled by app.js) -->
+<section id="printout" class="print-only" aria-hidden="true"></section>
+
+<footer class="foot no-print">
+  <div class="wrap">
+    <p><b>פרטיות:</b> כל החישוב רץ בדפדפן הזה. הנתונים נשמרים רק כאן (localStorage), ואין בעמוד הזה שום שליחה לרשת, גם לא אנליטיקס.</p>
+    <p>מידע וחישובים בלבד, לא ייעוץ השקעות או מס. חוקי המס של 2026 (קפואים עד 2027, ומ-2028 הנחה של הצמדה ב-2.5% בשנה). האתר אינו קשור לגוגל או ל-Alphabet. <a href="/help/">איך מחושב</a> · <a href="/lara/">מי זו לארה ברין</a></p>
+    <p class="fine">גרסת תצוגה A · "התוכנית שלי" · מבוסס על RSU Buddy 0.5.2</p>
+  </div>
+</footer>
+
+<!-- Data editor -->
+<dialog id="data" aria-labelledby="data-h">
+  <form method="dialog" class="dlg" id="data-form">
+    <div class="dlg-head">
+      <h2 id="data-h">הנתונים שלי</h2>
+      <button type="submit" class="x" aria-label="סגירה">×</button>
+    </div>
+    <p class="dlg-note">הכל נשמר רק בדפדפן הזה. אפשר לייבא את טבלת ההענקות מקובץ אקסל או CSV, או להקליד.</p>
+
+    <fieldset class="dlg-sec">
+      <legend>המניה</legend>
+      <div class="fields">
+        <label>מחיר מניה ($)<input id="f-price" type="text" inputmode="decimal"></label>
+        <label>שער הדולר (₪)<input id="f-fx" type="text" inputmode="decimal"></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="dlg-sec">
+      <legend>ההענקות: מניות שהבשילו ועוד לא נמכרו</legend>
+      <div class="grants-head" aria-hidden="true"><span>חודש הענקה</span><span>מחיר הענקה ($)</span><span>מניות</span><span>רכיב פירותי למניה (₪)</span><span></span></div>
+      <ol id="g-rows" class="g-rows"></ol>
+      <div class="row-btns">
+        <button type="button" class="btn small" id="g-add">+ הענקה</button>
+        <label class="btn small file">ייבוא מאקסל / CSV<input type="file" id="g-file" accept=".xlsx,.csv"></label>
+        <button type="button" class="btn small ghost" id="g-reset">חזרה ללארה ברין</button>
+      </div>
+      <p class="fine">הרכיב הפירותי מחושב לבד ממחיר ההענקה ושער הדולר באותו חודש. אם יש לכם את המספר מהנאמן, הקלידו אותו במקום. סדר העמודות בייבוא: חודש הענקה, מחיר הענקה, מניות, ורשות: רכיב פירותי למניה.</p>
+      <p class="msg" id="g-msg" aria-live="polite"></p>
+    </fieldset>
+
+    <fieldset class="dlg-sec">
+      <legend>אתם</legend>
+      <div class="fields">
+        <label>משכורת שנתית ברוטו (₪)<input id="f-salary" type="text" inputmode="numeric"><small>0 למי שכבר לא עובד</small></label>
+        <label>עובדים עד סוף שנת<input id="f-until" type="text" inputmode="numeric"><small>השנה האחרונה עם משכורת</small></label>
+        <label>נקודות זיכוי<input id="f-points" type="text" inputmode="decimal"><small>לתושב/ת 2.25, ילדים ותואר מוסיפים</small></label>
+        <label>חסכונות אחרים (₪)<input id="f-savings" type="text" inputmode="numeric"><small>לחישוב הריכוז במניה אחת</small></label>
+        <label>הכנסה הונית אחרת בשנה (₪)<input id="f-capital" type="text" inputmode="numeric"><small>שכר דירה, ריבית, דיבידנדים</small></label>
+      </div>
+    </fieldset>
+    <div class="dlg-foot"><button type="submit" class="btn primary">לתוכנית</button></div>
+  </form>
+</dialog>
+
+<div class="pop" id="pop" role="dialog" aria-modal="false" hidden><div class="pop-body" id="pop-body"></div></div>
+
+<script src="/assets/market.js"></script>
+<script src="/assets/data.js"></script>
+<script src="/assets/xlsx.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
