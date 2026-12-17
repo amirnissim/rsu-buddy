@@ -78,6 +78,7 @@ button, input { font: inherit; color: inherit; }
 .kpi.hero .k, .kpi.hero .s { color: #c9d1dc; }
 .kpi.hero .why { background: transparent; color: #fff; border-color: #6b7686; }
 .kpi .up { color: var(--cash); font-weight: 700; }
+.kpi-go { display: inline-block; margin-top: 8px; color: #fff; font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .kpi.hero .up { color: #8fd8b0; }
 .kpi .split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 8px; }
 .kpi .split i { display: block; height: 100%; }
@@ -117,7 +118,7 @@ button, input { font: inherit; color: inherit; }
 .need-field input { width: 96px; min-height: 36px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: center; }
 .tl-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-3); font-size: 13px; margin-bottom: 8px; align-items: center; }
 .tl-legend span { display: inline-flex; align-items: center; gap: 5px; }
-.hint-drag { margin-inline-start: auto; }
+.tl-legend .hint-drag { margin-inline-start: auto; }
 
 .years { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
 .yr { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 8px 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; cursor: default; }
@@ -140,10 +141,10 @@ button, input { font: inherit; color: inherit; }
 .meter-lbl { font-size: 11.5px; color: var(--ink-3); text-align: center; line-height: 1.25; min-height: 2.5em; }
 .meter-lbl b { color: var(--ink); font-weight: 600; }
 .meter-lbl.warn b { color: var(--tax); }
-.stepper { display: grid; grid-template-columns: 30px 1fr 30px; align-items: center; gap: 2px; }
+.stepper { display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px; align-items: center; gap: 2px; }
 .stepper button { height: 30px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-weight: 700; font-size: 16px; cursor: pointer; padding: 0; }
 .stepper button:hover { border-color: #c2bcae; }
-.stepper input { width: 100%; min-width: 0; height: 30px; text-align: center; border: 1px solid transparent; border-radius: 6px; background: transparent; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stepper input { width: 100%; min-width: 0; height: 30px; padding: 0 2px; font-size: 14.5px; text-align: center; border: 1px solid transparent; border-radius: 6px; background: transparent; font-weight: 600; font-variant-numeric: tabular-nums; }
 .stepper input:hover, .stepper input:focus { border-color: var(--line); background: #fff; }
 .y-unit { text-align: center; font-size: 11.5px; color: var(--ink-3); margin-top: -4px; }
 .y-left { font-size: 12px; color: var(--ink-2); text-align: center; border-top: 1px solid var(--soft); padding-top: 5px; }
@@ -165,8 +166,8 @@ button, input { font: inherit; color: inherit; }
 .bigmeter { margin: 8px 0 4px; }
 .bigmeter .bars { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: #f1eee7; }
 .bigmeter .bars i { display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; color: #3a3f47; border-inline-start: 1px solid #fff; white-space: nowrap; overflow: hidden; }
-.bigmeter .scale { display: flex; font-size: 11px; color: var(--ink-3); }
-.bigmeter .scale span { overflow: hidden; white-space: nowrap; text-align: end; }
+.bigmeter .scale { position: relative; height: 16px; font-size: 11px; color: var(--ink-3); }
+.bigmeter .scale span { position: absolute; transform: translateX(50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .d-close { display: none; }
 
 /* ---------- band 3: outcomes ---------- */
@@ -264,14 +265,17 @@ dialog::backdrop { background: rgba(27, 35, 48, .45); }
   .kpi.hero { grid-column: 1 / -1; }
   .kpi.hero b { font-size: 26px; }
   .lots { padding: 8px 10px 4px; }
-  .lots-head, .lot { grid-template-columns: 44px 1fr 40px; gap: 8px; }
+  .lots-head, .lot { grid-template-columns: 40px 1fr 34px; gap: 8px; }
+  .lot { padding: 4px 0; }
+  .lot-l small { display: none; }
+  .lot-bar { height: 14px; }
   .lots-head .lh-plan { display: none; }
-  .lot-plan { grid-column: 2 / 4; height: 8px; margin-top: -2px; }
-  .lot-plan i { height: 8px; }
+  .lot-plan { grid-column: 2 / 4; height: 6px; margin-top: -3px; }
+  .lot-plan i { height: 6px; }
   .presets { gap: 8px; }
   .presets-label { width: 100%; }
   .need-field { margin-inline-start: 0; }
-  .hint-drag { display: none; }
+  .tl-legend .hint-drag { display: none; }
   .years { grid-template-columns: 1fr; gap: 8px; }
   .yr { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "top net" "range range" "meter meter" "mlbl mlbl" "left left"; gap: 6px 10px; padding: 12px 14px; }
   .y-top { grid-area: top; justify-content: flex-start; gap: 10px; }

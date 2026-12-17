@@ -19,12 +19,15 @@
   const SHORT = v => Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + ' מיליון ₪' : Math.round(v / 1000) + ' אלף ₪';
   const parseNum = s => { const n = Number(String(s ?? '').replace(/[,₪$\s]/g, '')); return Number.isFinite(n) ? n : NaN; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const yearsTxt = (a, b) => b > a ? `<bdi dir="ltr">${a}–${b}</bdi>` : String(a);
+  const listHe = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' ו-' + a[a.length - 1];
   const mmYYYY = ym => { const [y, m] = String(ym).split('-'); return `${m}/${y}`; };
 
   /* ---------- state ---------- */
   let data = D.load();
   let st = loadState();
   let sel = 0;                 // selected year index
+  let detailOpen = true;       // the year detail (phone: can be closed)
   let rangeK = 10;             // 5 or 10 years in the range card
   let simTimer = null, saveTimer = null, simCache = null;
 
@@ -107,8 +110,9 @@
     $('kpis').innerHTML = `
       <div class="kpi hero"><span class="k">נטו ביד לפי התוכנית <button type="button" class="why" data-why="saving" aria-label="איך מחושב החיסכון?">?</button></span>
         <b>${ILS(plan.totalNet)}</b>
-        <span class="s">${sold ? `${NUM(sold)} מניות ב-${START}${lastYear > START ? '–' + lastYear : ''} · מס ${PCT(plan.rate, 1)}` : 'עוד לא נבחרו מכירות'}</span>
-        <span class="s">${savingTxt}</span></div>
+        <span class="s">${sold ? `${NUM(sold)} מניות ב-${yearsTxt(START, lastYear)} · מס ${PCT(plan.rate, 1)}` : 'עוד לא נבחרו מכירות'}</span>
+        <span class="s">${savingTxt}</span>
+        <a class="kpi-go" href="#timeline">${st.preset === 'custom' ? 'התוכנית ששיניתם' : 'תוכנית: ' + E.PRESETS[st.preset].name} · לשנות ↓</a></div>
       <div class="kpi"><span class="k">שווי היום, לפני מס <button type="button" class="why" data-why="gross" aria-label="איך מחושב השווי?">?</button></span><b>${ILS(gross)}</b>
         <span class="split" aria-hidden="true"><i style="width:${PCT(fruit / gross || 0)};background:var(--fruit)"></i><i style="flex:1;background:var(--cap)"></i></span>
         <span class="s"><span style="color:var(--fruit)">■</span> פירותי ${PCT(fruit / gross || 0)} · <span style="color:var(--cap)">■</span> רווח הון ${PCT(cap / gross || 0)}</span></div>
@@ -169,7 +173,7 @@
     return y.fill.bands.slice(0, 4).map((b, j) => `<i style="width:${((b.hi - b.lo) / top * 100).toFixed(2)}%;background:linear-gradient(90deg, ${cols[j]} 0 ${(b.filled / (b.hi - b.lo) * 100).toFixed(1)}%, transparent 0);box-shadow:inset -1px 0 #fff"></i>`).join('');
   }
   function meterLabel(y) {
-    if (!y.F && !y.labor) return { cls: '', html: y.G ? 'רק רווח הון' : 'אין מכירה' };
+    if (!y.F && !y.labor) return { cls: '', html: y.G ? 'רק רווח הון' : '' };
     const over = y.fill.overSurtax;
     const top = Math.round(y.fill.topRate * 100);
     return { cls: over || top > 20 ? 'warn' : '', html: `מדרגה עליונה <b>${top}%</b>${over ? '<br><b>מעל סף מס יסף</b>' : ''}` };
@@ -193,7 +197,7 @@
       bar.setAttribute('aria-valuetext', `${NUM(y.shares)} מניות, ${ILS(y.net)} נטו`);
       li.querySelector('.y-net').innerHTML = y.shares ? `${ILS(y.net)}<small>נטו · ${NUM(y.shares)} מניות</small>` : `—<small>אין מכירה</small>`;
       const rng = li.querySelector('.y-range input[type=range]');
-      rng.max = Math.max(maxN, y.shares); rng.value = y.shares;
+      rng.max = total(); rng.value = y.shares;
       li.querySelectorAll('input[type=text]').forEach(inp => { if (document.activeElement !== inp) inp.value = NUM(y.shares); });
       li.querySelector('.meter').innerHTML = meterHTML(y);
       const ml = meterLabel(y), lbl = li.querySelector('.meter-lbl');
@@ -211,17 +215,18 @@
     // On a phone the detail sits right under the selected year card.
     if (matchMedia('(max-width: 700px)').matches) { if (items[sel] && items[sel].nextSibling !== el) items[sel].after(el); }
     else if ($('years').nextElementSibling !== el) $('years').after(el);
-    if (!y) { el.innerHTML = ''; return; }
+    if (!y || !detailOpen) { el.innerHTML = ''; return; }
     const usedLots = lots.filter(l => y.take[l.k]);
     const f = E.indexFactor(y.year);
     const bandsTop = 560280 * f;
     const cols = ['#a9d0b8', '#a9d0b8', '#ebcb86', '#df9a87', '#d47a6a'];
     const big = y.fill.bands.slice(0, 5).map((b, j) => `<i style="width:${((b.hi - b.lo) / bandsTop * 100).toFixed(2)}%;background:linear-gradient(90deg, ${cols[j]} 0 ${(b.filled / (b.hi - b.lo) * 100).toFixed(1)}%, #f1eee7 0)">${Math.round(b.rate * 100)}%</i>`).join('');
-    const scale = y.fill.bands.slice(0, 5).map(b => `<span style="width:${((b.hi - b.lo) / bandsTop * 100).toFixed(2)}%">${Math.round(b.hi / 1000)}K</span>`).join('');
+    let lastPos = -100;   // boundary labels, skipping any that would touch the previous one
+    const scale = y.fill.bands.slice(0, 4).map(b => { const x = b.hi / bandsTop * 100; if (x - lastPos < 10) return ''; lastPos = x; return `<span style="right:${x.toFixed(2)}%">${Math.round(b.hi / 1000)}K</span>`; }).join('') + `<span style="left:0;transform:none">${Math.round(bandsTop / 1000)}K</span>`;
     const room = y.fill.roomIn20, under = y.fill.threshold - y.fill.total;
     const t = y.tax;
     const head = y.shares
-      ? `<h3>${y.year}: מוכרים ${NUM(y.shares)} מניות</h3><p>מההענקות ${usedLots.map(l => `<b>${esc(l.label)}</b> (${NUM(y.take[l.k])})`).join(' ו-')}. <button type="button" class="why" data-why="blend" aria-label="למה ההענקות האלה?">?</button></p>
+      ? `<h3>${y.year}: מוכרים ${NUM(y.shares)} מניות</h3><p>${usedLots.length > 1 ? 'מההענקות' : 'מההענקה'} ${listHe(usedLots.map(l => `<b>${esc(l.label)}</b> (${NUM(y.take[l.k])})`))}. <button type="button" class="why" data-why="blend" aria-label="למה ההענקות האלה?">?</button></p>
          <p>הרכיב הפירותי הוא ${PCT(y.gross ? y.F / y.gross : 0)} מהמכירה${y.capped ? ', פחות מהממוצע של מה שנשאר, כדי לא לעבור את מדרגת ה-20%' : Math.abs(y.rho - y.rStar) < 0.005 ? ', כמו הממוצע של כל מה שנשאר' : ''}. ${y.sharesLeft ? `אחרי המכירה נשארות ${NUM(y.sharesLeft)} מניות.` : 'אחרי המכירה לא נשארות מניות.'}</p>`
       : `<h3>${y.year}: אין מכירה</h3><p>${y.sharesLeft ? `${NUM(y.sharesLeft)} מניות ממשיכות להיות במניה אחת.` : 'כל המניות כבר נמכרו.'}${y.labor ? ` משכורת: ${ILS(y.labor)}.` : ''}</p>`;
     el.innerHTML = `<div class="d-grid">
@@ -236,7 +241,7 @@
       </table></div>
       <div><h3>המדרגות ב-${y.year} <button type="button" class="why" data-why="brackets" aria-label="איך קוראים את המדרגות?">?</button></h3>
         <div class="bigmeter"><div class="bars">${big}</div><div class="scale">${scale}</div></div>
-        <p>${y.labor ? `משכורת ${ILS(y.labor)} ו` : ''}רכיב פירותי ${ILS(y.F)}${y.fill.work > 0 ? ` מגיעים עד מדרגת ${Math.round(y.fill.topRate * 100)}%.` : '.'} ${room > 0 ? `נשאר מקום של ${ILS(room)} עד סוף מדרגת ה-20%.` : 'מדרגת ה-20% מלאה.'}</p>
+        <p>${y.fill.work > 0 ? (y.labor && y.F ? `משכורת של ${ILS(y.labor)} ורכיב פירותי של ${ILS(y.F)} מגיעים יחד עד מדרגת ${Math.round(y.fill.topRate * 100)}%.` : y.labor ? `משכורת של ${ILS(y.labor)} מגיעה עד מדרגת ${Math.round(y.fill.topRate * 100)}%.` : `רכיב פירותי של ${ILS(y.F)} מגיע עד מדרגת ${Math.round(y.fill.topRate * 100)}%.`) : 'אין השנה הכנסת עבודה.'} ${room > 0 ? `נשאר מקום של ${ILS(room)} עד סוף מדרגת ה-20%.` : 'מדרגת ה-20% מלאה.'}</p>
         <p>${y.fill.overSurtax ? `סך ההכנסה השנה, ${ILS(y.fill.total)}, עובר את סף מס היסף (${ILS(y.fill.threshold)}).` : `סך ההכנסה השנה, ${ILS(y.fill.total)}, ${ILS(under)} מתחת לסף מס היסף.`}</p>
       </div></div>`;
   }
@@ -332,7 +337,7 @@
     const who = D.isExample(data) ? 'נתוני דוגמה: לארה ברין, דמות בדויה' : 'הנתונים שלכם';
     const rows = plan.years.filter(y => y.shares).map(y => `<tr><td>${y.year}</td><td>${NUM(y.shares)}</td><td>${lots.filter(l => y.take[l.k]).map(l => `${esc(l.label)} (${y.take[l.k]})`).join(', ')}</td><td>${ILS(y.gross)}</td><td>${ILS(y.tax.total)}</td><td>${PCT(y.rate, 1)}</td><td>${ILS(y.net)}</td><td>${Math.round(y.fill.topRate * 100)}%${y.fill.overSurtax ? ' + יסף' : ''}</td><td>${NUM(y.sharesLeft)}</td></tr>`).join('');
     const sim = simCache && simCache.res;
-    $('printout').innerHTML = `<h1>התוכנית שלי: מכירת מניות RSU, ${START}–${START + YEARS - 1}</h1>
+    $('printout').innerHTML = `<h1>התוכנית שלי: מכירת מניות RSU, ${yearsTxt(START, START + YEARS - 1)}</h1>
       <p class="p-sub">${who} · הודפס ב-${new Date().toLocaleDateString('he-IL')} · מחיר ${data.price}$ × ${data.fx} ₪ = ${NUM(P())} ₪ למניה, לכל השנים</p>
       <div class="p-kpis"><div>שווי היום, לפני מס<b>${ILS(gross)}</b></div><div>נטו לפי התוכנית<b>${ILS(plan.totalNet)}</b></div><div>מס כולל<b>${ILS(plan.totalTax)} (${PCT(plan.rate, 1)})</b></div><div>אותן מניות, הכל ב-${START}<b>מס ${ILS(baseSame.totalTax)}</b></div></div>
       <h2>מה מוכרים בכל שנה (ביולי)</h2>
@@ -360,33 +365,44 @@
     compute(); renderOwn(); updateYears(); renderDetail(); renderTaxCard(); renderConcCard(); renderPresets();
   }
 
+  /**
+   * Set year i to n shares. If the holding is already fully planned, the extra shares are moved
+   * from the latest later years first (selling sooner), then from the nearest earlier years.
+   * Lowering a year leaves those shares unsold (held).
+   */
   function setYear(i, n, light) {
-    const others = st.sells.reduce((a, b, j) => j === i ? a : a + b, 0);
-    n = Math.max(0, Math.min(Math.round(n), total() - others));
-    if (n === st.sells[i] && st.preset === 'custom') return;
-    st.sells[i] = n; st.preset = 'custom'; sel = i;
+    n = Math.max(0, Math.min(Math.round(n), total()));
+    if (n === st.sells[i]) return;
+    const sells = st.sells.slice();
+    let need = n - (total() - sells.reduce((a, b, j) => j === i ? a : a + b, 0));   // shares missing from the free pool
+    const donors = [];
+    for (let j = YEARS - 1; j > i; j--) donors.push(j);
+    for (let j = i - 1; j >= 0; j--) donors.push(j);
+    for (const j of donors) { if (need <= 0) break; const x = Math.min(need, sells[j]); sells[j] -= x; need -= x; }
+    sells[i] = n - Math.max(0, need);
+    st.sells = sells; st.preset = 'custom'; sel = i; detailOpen = true;
     if (light) renderLight(); else render();
   }
 
   /* ---------- events ---------- */
   $('presets').addEventListener('click', e => { const b = e.target.closest('[data-preset]'); if (!b) return; applyPreset(b.dataset.preset); sel = Math.max(0, st.sells.findIndex(n => n > 0)); render(); });
-  $('need').addEventListener('change', e => { const v = parseNum(e.target.value); if (v >= 0) { st.cashNeed = v; if (st.preset === 'need' || true) applyPreset('need'); render(); } });
+  $('need').addEventListener('change', e => { const v = parseNum(e.target.value); if (v >= 0) { st.cashNeed = v; applyPreset('need'); render(); } });   // typing a need means: plan for it
 
   const yearsEl = $('years');
   yearsEl.addEventListener('click', e => {
     const step = e.target.closest('[data-step]');
     if (step) { const i = +step.dataset.i; setYear(i, st.sells[i] + Number(step.dataset.step)); return; }
     const s = e.target.closest('[data-sel]');
-    if (s) { const i = +s.dataset.sel; sel = (sel === i && matchMedia('(max-width: 700px)').matches && $('detail').innerHTML) ? i : i; render(); return; }
+    if (s) { const i = +s.dataset.sel; detailOpen = !(sel === i && detailOpen); sel = i; renderLight(); return; }
     const li = e.target.closest('.yr');
-    if (li && !e.target.closest('input,button,.y-bar')) { sel = +li.dataset.i; renderLight(); }
+    if (li && !e.target.closest('input,button,.y-bar')) { sel = +li.dataset.i; detailOpen = true; renderLight(); }
   });
   yearsEl.addEventListener('change', e => {
     const t = e.target; if (!t.matches('input[type=text]')) return;
     const v = parseNum(t.value); if (Number.isFinite(v)) setYear(+t.dataset.i, v); else render();
   });
   yearsEl.addEventListener('input', e => { const t = e.target; if (t.matches('input[type=range]')) setYear(+t.dataset.i, +t.value, true); });
-  yearsEl.addEventListener('pointerup', e => { if (e.target.matches('input[type=range]')) render(); });
+  yearsEl.addEventListener('change', e => { if (e.target.matches('input[type=range]')) render(); });
   yearsEl.addEventListener('keydown', e => {
     const bar = e.target.closest('.y-bar'); if (!bar) return;
     const i = +bar.dataset.i, d = { ArrowUp: 10, ArrowRight: 10, ArrowDown: -10, ArrowLeft: -10, PageUp: 50, PageDown: -50 }[e.key];
@@ -406,6 +422,7 @@
   function moveDrag(e) {
     if (!drag) return;
     const frac = Math.max(0, Math.min(1, (drag.rect.bottom - e.clientY) / drag.rect.height));
+    if (frac > 0.97) dragScale = Math.min(dragScale * 1.04, total() * P() * 1.05);   // holding at the top keeps growing the scale
     setYear(drag.i, frac * dragScale / P(), true);
   }
   yearsEl.addEventListener('pointermove', moveDrag);
@@ -413,7 +430,7 @@
   yearsEl.addEventListener('pointerup', endDrag);
   yearsEl.addEventListener('pointercancel', endDrag);
 
-  $('detail').addEventListener('click', e => { if (e.target.closest('[data-close]')) { $('detail').innerHTML = ''; } });
+  $('detail').addEventListener('click', e => { if (e.target.closest('[data-close]')) { detailOpen = false; renderDetail(); const li = $('years').children[sel]; if (li) li.scrollIntoView({ block: 'nearest' }); } });
   $('card-range').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { rangeK = +b.dataset.k; renderRangeCard(simCache && simCache.res); } });
 
   /* why? popover */
