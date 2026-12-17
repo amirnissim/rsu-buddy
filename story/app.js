@@ -274,7 +274,7 @@
       box(a, b, rate, '#efe9dc');
       const seg = (p, q, fill, op) => box(Math.max(a, p), Math.min(b, q), rate, fill, op);
       seg(0, L, C.salary); seg(L, L + F, C.fruit); seg(0, cc, 'url(#h3)', 0.55);
-      s += T((x(a) + x(b)) / 2, y(rate) - 5, Math.round(rate * 100) + '%', { size: 11.5, fill: C.ink, weight: 700 });
+      if (Math.abs(x(a) - x(b)) > 26) s += T((x(a) + x(b)) / 2, y(rate) - 5, Math.round(rate * 100) + '%', { size: 11.5, fill: C.ink, weight: 700 });
       lo = hi;
     }
     const step = xMax > 600000 ? 200000 : xMax > 300000 ? 100000 : 50000;
@@ -365,8 +365,13 @@
     const diffs = Object.keys(STRAT).map(k => plans[k].total.tax), spread = Math.max(...diffs) - Math.min(...diffs);
     let t = `כשמוכרים ${ILS(c.need5)} נטו בכל שנה, ההפרש בין הסדר הזול ליקר הוא <b>${ILS(spread)}</b>. `;
     if (spread < 300) t += L > 0 ? 'כאן הסדר כמעט לא משנה: עם משכורת, כל הרכיב הפירותי נכנס לאותה מדרגה בכל שנה. אז מה שמשנה הוא באילו שנים מוכרים, למשל בשנה בלי משכורת (פרק 3).' : 'בסכום הזה כל שנה ממילא נשארת במדרגות הזולות, אז הסדר לא משנה. נסו סכום גדול יותר.';
-    else if (best === 'blend') t += 'התערובת לפי הממוצע היא הזולה כאן, כי היא שומרת את הרכיב הפירותי שווה בכל שנה ולא נותנת לו לטפס למדרגה הבאה.';
-    else t += `כאן דווקא "${STRAT[best]}" זולה מעט יותר, בגלל השנה האחרונה, הקטנה. התערובת לא תמיד הזולה ביותר, אבל היא קרובה תמיד, ולא דורשת לדעת מראש כמה שנים תמכרו.`;
+    const bf = plans.blend.rows.slice(0, -1).map(r => r.F).filter(f => f > 0);
+    const even = bf.length < 2 || Math.max(...bf) / Math.min(...bf) < 1.15;
+    if (spread < 300) { /* said above */ }
+    else if (L >= E.TAX.fruitCeiling) t += 'עם משכורת מעל סוף מדרגת 20%, הרכיב הפירותי נכנס ממילא למדרגה של 31% ומעלה. לכן הכלל של המחשבון לא מחלק אותו שווה כאן: הוא מוכר קודם את ההענקות שהרכיב הפירותי בהן קטן, ודוחה את השאר לשנים שאולי יהיו בלי משכורת. ההפרש בין הסדרים קטן; שנה בלי משכורת תשנה הרבה יותר (פרק 3).';
+    else if (best === 'blend' && even) t += 'התערובת לפי הממוצע היא הזולה כאן, כי היא שומרת את הרכיב הפירותי שווה בכל שנה ולא נותנת לו לטפס למדרגה הבאה.';
+    else if (best === 'blend') t += 'התערובת לפי הממוצע היא הזולה כאן.';
+    else t += `כאן דווקא "${STRAT[best]}" זולה מעט יותר, בגלל השנה האחרונה, הקטנה. התערובת לא תמיד הזולה ביותר, אבל היא תמיד קרובה, ולא דורשת לדעת מראש כמה שנים תמכרו.`;
     bind('ch5After', t);
   }
 
@@ -418,7 +423,7 @@
     s += `<path d="${area('p90', 'p10')}" fill="${C.band}" opacity=".55"/>`;
     s += `<path d="${area('p75', 'p25')}" fill="${C.band2}" opacity=".55"/>`;
     s += `<line x1="${x0}" x2="${x1}" y1="${y(base)}" y2="${y(base)}" stroke="${C.ink3}" stroke-dasharray="2 3"/>`;
-    s += T(x1, y(base) - 5, 'השווי היום', { anchor: 'end', size: 10.5, fill: C.ink3, dir: 'rtl', halo: true });
+    s += T(x0 + 4, y(base) + 14, 'השווי נטו היום', { anchor: 'start', size: 10.5, fill: C.ink3, dir: 'rtl', halo: true });
     if (k < 1) { s += `<path d="${line(qa, 'p90')}" fill="none" stroke="${C.tax}" stroke-width="1.6" stroke-dasharray="5 4"/><path d="${line(qa, 'p10')}" fill="none" stroke="${C.tax}" stroke-width="1.6" stroke-dasharray="5 4"/>`; }
     s += `<path d="${line(q, 'p50')}" fill="none" stroke="${C.ink}" stroke-width="2.5"/>`;
     const e = q[yrs];
@@ -462,7 +467,10 @@
     st.ch.opts = defs;
     drawOptions(defs);
     clearTimeout(simTimer);
-    if (withSim) simTimer = setTimeout(() => { defs.forEach(d => { d.sim = E.runPolicy(H, FUT, d.plan); }); drawOptions(defs); renderSummary(); }, 30);
+    // one option per task, so typing and scrolling stay responsive with many grants
+    const step = i => { if (st.ch.opts !== defs) return; defs[i].sim = E.runPolicy(H, FUT, defs[i].plan);
+      if (i + 1 < defs.length) simTimer = setTimeout(() => step(i + 1), 0); else { drawOptions(defs); renderSummary(); } };
+    if (withSim) simTimer = setTimeout(() => step(0), 30);
     renderQuestions();
     renderSummary();
   }

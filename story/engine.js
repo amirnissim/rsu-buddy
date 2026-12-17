@@ -243,14 +243,14 @@
         const Smax = eligibleValue(hp, left, m, 'blend');
         let S = sliceS;
         const stillNeed = pos(spend - fund);
-        if (stillNeed > 0) { const r0 = solveFast(hp, left, stillNeed, m); if (r0) S = Math.max(S, r0.S); }
+        if (stillNeed > 0) { const r0 = solveFast(hp, left, stillNeed * 1.002, m); if (r0) S = Math.max(S, r0.S); }
         S = Math.min(S, Smax);
         let cash = 0;
         if (S > 0) { const r = evaluate(hp, left, S, m, 'blend'); r.take.forEach((x, k) => { left[k] = Math.max(0, left[k] - x); }); cash = r.net; taxPaid += r.tax.total; }
         cash -= spend;
         if (cash >= 0) { fund += cash; basis += cash; }
         else if (fund + cash >= -1) { const frac = Math.min(1, -cash / fund); basis *= (1 - frac); fund = pos(fund + cash); }
-        else { fund = 0; basis = 0; short = true; }
+        else { if (fund + cash < -Math.max(50, 0.01 * spend)) short = true; fund = 0; basis = 0; }   // a few shekels short is rounding, not a shortfall
         if (t === 5) { const gv = left.reduce((a, x) => a + x, 0) * P; googAt5 = gv + fund > 0 ? gv / (gv + fund) : 0; }
       }
       const hp = Object.assign({}, h, { price: h.price * fut.g[p][years] });

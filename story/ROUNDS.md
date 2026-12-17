@@ -63,3 +63,27 @@ the drawer flow (paste five grants with a 480K salary, save, reload) keeps the r
 - Hash links re-scroll after the charts draw; larger scroll padding on phones.
 
 Checked after the round: no console errors at either size; drawer flow passes again.
+
+## Round 3 (focus: the switch to "my numbers")
+
+The essay's promise is that every figure becomes the reader's own. This round read the whole page as a
+current employee: five grants from 2018 to 2025-09, a 480,000 ₪ salary, entered through the drawer.
+
+**What I saw**
+
+| As | Finding | Severity |
+|---|---|---|
+| First-time user | Ch. 5 told the employee that the blend rule "keeps the fruit equal every year", right under a chart where it plainly didn't (11K, 11K, 20K, 28K, 14K of tax). With a salary above the 20% bracket, the calculator's rule (which this page reuses) caps the fruit and sells the low-fruit grants first. The text was written for Lara only | High: the text contradicted the reader's own chart |
+| First-time user | Ch. 7 said "in 1% of futures the money doesn't cover spending" for all three options, with only one 100,000 ₪ need in 2027. Cause: a 3-step approximation of "gross for this net" left a few shekels short, which was counted as a shortfall | High: a false warning at the decision point |
+| Designer | Ch. 6's "today's value" label collided with the median line's end label on the phone | Low |
+| Designer | Ch. 3 with a high salary: the 14% label crowded the 100K tick on a narrow band | Low |
+| Engineer | With 40 quarterly grants the three 2,000-path simulations take about 1.8 s (measured in Node) in one block, freezing typing in the "need" fields | Medium |
+
+**What changed**
+
+- Ch. 5's closing paragraph now checks the reader's own result: if the salary is above the 20% bracket it explains what the rule does instead (low-fruit grants first, the rest deferred to years that may have no salary); it only claims "equal every year" when the bars are within 15% of each other.
+- Shortfall counted only when the year is short by more than 1% of the spending (or 50 ₪), and the net target gets a 0.2% margin. Re-run: 0% shortfall in all three options for that employee.
+- Ch. 6 label moved to the left edge as "today's net value"; ch. 3 skips rate labels on bands narrower than 26 px.
+- The three option simulations run as three separate tasks, so the page stays responsive between them.
+
+Checked after the round: no console errors in Lara or "my numbers" mode, at both sizes.
