@@ -21,6 +21,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const yearsTxt = (a, b) => b > a ? `<bdi dir="ltr">${a}–${b}</bdi>` : String(a);
   const listHe = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' ו-' + a[a.length - 1];
+  const whenTxt = r => r.name === 'הכל בהקדם האפשרי' ? 'בהקדם האפשרי' : `ב-${START}`;
   const mmYYYY = ym => { const [y, m] = String(ym).split('-'); return `${m}/${y}`; };
 
   /* ---------- state ---------- */
@@ -69,7 +70,7 @@
     brackets: () => `<p>המד מראה איך המשכורת והרכיב הפירותי של אותה שנה ממלאים את מדרגות מס הכנסה: <b>10%</b> עד 84,120 ₪, <b>14%</b> עד 120,720, <b>20%</b> עד 228,000, <b>31%</b> עד 301,200, 35% עד 560,280 ו-47% מעל.</p><p>המדרגות קפואות עד 2027. מ-2028 הנחנו הצמדה של 2.5% בשנה.</p><p>רווח ההון לא נכנס למדרגות: הוא ממוסה ב-25% תמיד. הוא כן נספר לסף מס היסף.</p>`,
     ni: () => `<p>ביטוח לאומי ומס בריאות חלים על הרכיב הפירותי. בפועל הסכום תלוי במשכורות של 12 החודשים האחרונים אצל המעסיק, שאינן ידועות כאן.</p><p>לכן החישוב לוקח את התשלום המלא האפשרי: 12.17% עד התקרה השנתית (12 × 51,910 ₪). זו הערכה מלמעלה. כדאי לבדוק עם רואה חשבון.</p>`,
     surtax: () => `<p>מס יסף: 3% על הכנסה שנתית מעל 721,560 ₪, ועוד 2% על הכנסה הונית מעל הסף. מכירה גדולה בשנה אחת עלולה לעבור אותו.</p><p>זה אחד הדברים היחידים שהתזמון באמת משנה.</p>`,
-    saving: () => `<p>ההשוואה היא לאותו מספר מניות, כולן נמכרות ב-${START}, באותו מחיר. כך ההפרש בא רק מהתזמון ומבחירת ההענקות.</p><p>רוב המס הוא 25% על רווח ההון, וזה כמעט אותו סכום בכל תוכנית. התזמון משנה בעיקר את מס ההכנסה על הרכיב הפירותי ואת מס היסף.</p>`,
+    saving: () => `<p>ההשוואה היא לאותו מספר מניות, כולן נמכרות בהקדם האפשרי (ב-${START}, או ברגע שעוברים 24 חודשים), באותו מחיר. כך ההפרש בא רק מהתזמון ומבחירת ההענקות.</p><p>רוב המס הוא 25% על רווח ההון, וזה כמעט אותו סכום בכל תוכנית. התזמון משנה בעיקר את מס ההכנסה על הרכיב הפירותי ואת מס היסף.</p>`,
     conc: () => `<p>איזה חלק מהכסף שלכם נמצא במניה אחת: המניות שנשארו, חלקי (המניות שנשארו + הנטו מהמכירות + החסכונות האחרים שהזנתם).</p><p>במחיר של היום, והכסף מהמכירות לא גדל בגרף הזה. מניה אחת יכולה לרדת בחדות. קרן מפוזרת יורדת פחות.</p>`,
     range: () => `<p><b>זו סימולציה, לא תחזית.</b> מוגרלים 2,000 עתידים לעשר השנים הבאות, וכל אחת משלוש הדרכים רצה על אותם עתידים.</p><p>המניה: תשואה צפויה של 9.75% בשנה (התשואה ש"השוק דורש" באתר הנוכחי) ותנודתיות של ${PCT(histVol)} בשנה, מחושבת מהמחירים החודשיים 2004–2026. הנטו מהמכירות עובר לקרן מחקה עולמית: תשואה חציונית 7%, תנודתיות 16%, מתאם 0.6 עם המניה.</p><p>"רע" = העתיד ה-10 הגרוע מתוך 100. "טוב" = ה-10 הטוב. השווי נטו, אחרי מס על המניות שנשארו ו-25% על הרווח בקרן. בלי אינפלציה ובלי דמי ניהול.</p>`,
     rule: () => `<p>הכלל של האתר: בכל מכירה, חלק הרכיב הפירותי שווה לממוצע של מה שנשאר. כך הוא נפרס שווה על כל השנים.</p>`,
@@ -80,8 +81,11 @@
   function compute() {
     plan = E.runPlan(lots, st.person, { start: START, sells: st.sells }, P());
     const sold = st.sells.reduce((a, b) => a + b, 0);
-    baseAll = E.runPlan(lots, st.person, { start: START, sells: [total()] }, P());
-    baseSame = E.runPlan(lots, st.person, { start: START, sells: [sold] }, P());
+    baseAll = E.runPlan(lots, st.person, { start: START, sells: E.asap(lots, st.person, P(), START, YEARS, total()) }, P());
+    baseSame = E.runPlan(lots, st.person, { start: START, sells: E.asap(lots, st.person, P(), START, YEARS, sold) }, P());
+    // How to name the baseline: "in 2027" when it all fits in the first year, otherwise "as early as possible".
+    const asapName = r => r.years.slice(1).some(y => y.shares) ? 'הכל בהקדם האפשרי' : `הכל ב-${START}`;
+    baseAll.name = asapName(baseAll); baseSame.name = asapName(baseSame);
   }
 
   /* ---------- band 0: sample note ---------- */
@@ -89,7 +93,9 @@
     const s = $('sample');
     if (D.isExample(data)) {
       s.hidden = false;
-      s.innerHTML = `<span>אלה נתוני דוגמה של <b>לארה ברין</b>, דמות בדויה: ${NUM(total())} מניות מ-${lots.length} הענקות, עזבה את גוגל במרץ 2026.</span><button type="button" id="sample-go">להזין את הנתונים שלי</button>`;
+      const own = JSON.stringify(st.person) !== JSON.stringify(DEFAULT_PERSON);
+      s.innerHTML = own ? `<span>ההענקות הן נתוני הדוגמה של <b>לארה ברין</b>, דמות בדויה. המשכורת והחסכונות הם מה שהזנתם.</span><button type="button" id="sample-go">להזין את ההענקות שלי</button>`
+        : `<span>אלה נתוני דוגמה של <b>לארה ברין</b>, דמות בדויה: ${NUM(total())} מניות מ-${lots.length} הענקות, עזבה את גוגל במרץ 2026.</span><button type="button" id="sample-go">להזין את הנתונים שלי</button>`;
       $('sample-go').onclick = openData;
       $('h1').textContent = 'כל המניות של לארה על מסך אחד';
     } else {
@@ -106,7 +112,7 @@
     const saving = baseSame.totalTax - plan.totalTax;
     const y5 = plan.years[4];
     $('price-note').innerHTML = `${data.price}$ × ${data.fx} ₪ = ${NUM(P())} ₪ למניה`;
-    const savingTxt = !sold ? 'התוכנית לא מוכרת כלום' : Math.abs(saving) < 500 ? `בערך כמו למכור אותן ב-${START}` : saving > 0 ? `<span class="up">${ILS(saving)} פחות מס</span> מאשר למכור אותן ב-${START}` : `${ILS(-saving)} יותר מס מאשר למכור אותן ב-${START}`;
+    const savingTxt = !sold ? 'התוכנית לא מוכרת כלום' : Math.abs(saving) < 500 ? `בערך כמו למכור אותן ${whenTxt(baseSame)}` : saving > 0 ? `<span class="up">${ILS(saving)} פחות מס</span> מאשר למכור אותן ${whenTxt(baseSame)}` : `${ILS(-saving)} יותר מס מאשר למכור אותן ${whenTxt(baseSame)}`;
     $('kpis').innerHTML = `
       <div class="kpi hero"><span class="k">נטו ביד לפי התוכנית <button type="button" class="why" data-why="saving" aria-label="איך מחושב החיסכון?">?</button></span>
         <b>${ILS(plan.totalNet)}</b>
@@ -116,8 +122,8 @@
       <div class="kpi"><span class="k">שווי היום, לפני מס <button type="button" class="why" data-why="gross" aria-label="איך מחושב השווי?">?</button></span><b>${ILS(gross)}</b>
         <span class="split" aria-hidden="true"><i style="width:${PCT(fruit / gross || 0)};background:var(--fruit)"></i><i style="flex:1;background:var(--cap)"></i></span>
         <span class="s"><span style="color:var(--fruit)">■</span> פירותי ${PCT(fruit / gross || 0)} · <span style="color:var(--cap)">■</span> רווח הון ${PCT(cap / gross || 0)}</span></div>
-      <div class="kpi"><span class="k">אם מוכרים הכל ב-${START}</span><b>${ILS(baseAll.totalNet)}</b><span class="s">נטו, מס ${PCT(baseAll.rate, 1)}</span></div>
-      <div class="kpi"><span class="k">במניה אחת בסוף ${START + 4} <button type="button" class="why" data-why="conc" aria-label="מה זה ריכוז?">?</button></span><b>${PCT(y5.concentration)}</b><span class="s">${y5.sharesLeft ? `${NUM(y5.sharesLeft)} מניות נשארות` : 'כל המניות נמכרו'}</span></div>`;
+      <div class="kpi"><span class="k">אם מוכרים הכל ${whenTxt(baseAll)}</span><b>${ILS(baseAll.totalNet)}</b><span class="s">נטו, מס ${PCT(baseAll.rate, 1)}</span></div>
+      <div class="kpi"><span class="k">במניה אחת ב-${START + 4} <button type="button" class="why" data-why="conc" aria-label="מה זה ריכוז?">?</button></span><b>${PCT(y5.concentration)}</b><span class="s">${y5.sharesLeft ? `${NUM(y5.sharesLeft)} מניות נשארות` : 'כל המניות נמכרו'}</span></div>`;
 
     const maxG = Math.max(...lots.map(l => l.gross), 1);
     $('lots').innerHTML = lots.map(l => {
@@ -145,9 +151,10 @@
   }
 
   let built = false;
+  const yearItems = () => $('years').querySelectorAll(':scope > .yr');
   function buildYears() {
     $('years').innerHTML = plan.years.map((y, i) => `
-      <li class="yr" data-i="${i}">
+      <div class="yr" role="listitem" data-i="${i}">
         <div class="y-top"><button type="button" class="y-year" data-sel="${i}" aria-label="פירוט ${y.year}">${y.year}</button><span class="y-rate"></span></div>
         <div class="y-bar" data-i="${i}" role="slider" tabindex="0" aria-label="כמה מוכרים ב-${y.year}, במניות" aria-valuemin="0"><div class="stack"><div class="t"></div><div class="n"></div></div><div class="handle"></div></div>
         <div class="y-net"></div>
@@ -158,7 +165,7 @@
         <div class="y-unit">מניות</div>
         <div class="y-warn" hidden></div>
         <div class="y-left"></div>
-      </li>`).join('');
+      </div>`).join('');
     built = true;
   }
 
@@ -180,7 +187,7 @@
   }
   function updateYears() {
     if (!built) buildYears();
-    const scale = barScale(), items = $('years').children;
+    const scale = barScale(), items = yearItems();
     plan.years.forEach((y, i) => {
       const li = items[i];
       li.classList.toggle('sel', i === sel);
@@ -208,10 +215,25 @@
     });
   }
 
+  /* the one or two things worth knowing about this plan */
+  function renderTips() {
+    const tips = [], ys = plan.years.filter(y => y.shares);
+    const salaried = ys.filter(y => y.labor && y.fill.topRate >= 0.35);
+    const freeYears = plan.years.filter(y => !y.labor).map(y => y.year);
+    if (salaried.length && freeYears.length) tips.push(`ב-${listHe(salaried.map(y => y.year))} יש גם משכורת, ולכן הרכיב הפירותי ממוסה שם עד ${Math.round(Math.max(...salaried.map(y => y.fill.topRate)) * 100)}%. אותה מכירה אחרי ${freeYears[0] - 1}, כשהמשכורת נעצרת, עולה הרבה פחות.`);
+    else if (salaried.length) tips.push(`כל עוד יש משכורת גבוהה, הרכיב הפירותי ממוסה במדרגה של ${Math.round(Math.max(...salaried.map(y => y.fill.topRate)) * 100)}% בכל שנה, ולכן התזמון כמעט לא משנה את המס. הוא כן משנה כמה נשאר במניה אחת.`);
+    const over = ys.filter(y => y.fill.overSurtax);
+    if (over.length && !(salaried.length && over.every(y => y.labor > y.fill.threshold))) tips.push(`ב-${listHe(over.map(y => y.year))} סך ההכנסה עובר את סף מס היסף (${ILS(over[0].fill.threshold)}). העברת חלק מהמניות לשנה אחרת חוסכת 3%–5% על מה שמעל הסף.`);
+    const y5 = plan.years[4];
+    if (y5 && y5.concentration > 0.5) tips.push(`בעוד 5 שנים יותר מחצי מהכסף (${PCT(y5.concentration)}) עדיין במניה אחת. כרטיס "טווח התוצאות" למטה מראה מה זה אומר בעתיד רע.`);
+    if (!tips.length && ys.length > 1) tips.push(`הפריסה שומרת את הרכיב הפירותי במדרגות הנמוכות בכל שנה, וכל המניות נמכרות בלי לעבור את סף מס היסף.`);
+    $('tips').innerHTML = tips.slice(0, 2).map(t => `<p>${t}</p>`).join('');
+  }
+
   /* year detail */
   function renderDetail() {
     const y = plan.years[sel], el = $('detail');
-    const items = $('years').children;
+    const items = yearItems();
     // On a phone the detail sits right under the selected year card.
     if (matchMedia('(max-width: 700px)').matches) { if (items[sel] && items[sel].nextSibling !== el) items[sel].after(el); }
     else if ($('years').nextElementSibling !== el) $('years').after(el);
@@ -259,10 +281,10 @@
     const bar = s => parts.map(([k, c]) => `<i style="width:${(s[k] / max * 100).toFixed(2)}%;background:${c}" title="${ILS(s[k])}"></i>`).join('');
     const saving = baseSame.totalTax - plan.totalTax;
     $('card-tax').innerHTML = `<h3>כמה מס <button type="button" class="why" data-why="saving" aria-label="איך מחושב החיסכון?">?</button></h3>
-      ${sold ? `<p class="sub">${saving > 500 ? `התוכנית חוסכת <b class="big" style="color:var(--cash)">${ILS(saving)}</b><br>לעומת מכירה של אותן ${NUM(sold)} מניות ב-${START}.` : saving < -500 ? `התוכנית עולה <b class="big" style="color:var(--tax)">${ILS(-saving)}</b> יותר במס<br>מאשר למכור את אותן ${NUM(sold)} מניות ב-${START}.` : `בערך אותו מס כמו למכור את אותן ${NUM(sold)} מניות ב-${START}.`}</p>
+      ${sold ? `<p class="sub">${saving > 500 ? `התוכנית חוסכת <b class="big" style="color:var(--cash)">${ILS(saving)}</b><br>לעומת מכירה של אותן ${NUM(sold)} מניות ${whenTxt(baseSame)}.` : saving < -500 ? `התוכנית עולה <b class="big" style="color:var(--tax)">${ILS(-saving)}</b> יותר במס<br>מאשר למכור את אותן ${NUM(sold)} מניות ${whenTxt(baseSame)}.` : `בערך אותו מס כמו למכור את אותן ${NUM(sold)} מניות ${whenTxt(baseSame)}.`}</p>
       <div class="cmp">
         <span class="who">התוכנית שלכם</span><span class="bar">${bar(a)}</span><span class="n">${ILS(plan.totalTax)}</span>
-        <span class="who">הכל ב-${START}</span><span class="bar">${bar(b)}</span><span class="n">${ILS(baseSame.totalTax)}</span>
+        <span class="who">${baseSame.name}</span><span class="bar">${bar(b)}</span><span class="n">${ILS(baseSame.totalTax)}</span>
       </div>
       <div class="cmp-legend">${parts.map(([, c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>
       <p class="fine">רוב המס הוא 25% על רווח ההון, וזה כמעט אותו סכום בכל תוכנית. התזמון משנה בעיקר את המס על הרכיב הפירותי ואת מס היסף.</p>`
@@ -270,7 +292,7 @@
   }
 
   function renderConcCard() {
-    const W = 520, H = 200, x0 = 40, x1 = 505, y0 = 14, y1 = 168;
+    const W = Math.round(Math.max(300, Math.min(560, ($('card-conc').clientWidth || 520) - 36))), H = W < 420 ? 190 : 200, x0 = 36, x1 = W - 14, y0 = 14, y1 = H - 30;   // drawn at the card's real width, so the text stays readable on a phone
     const now = total() * P(), sav = st.person.savings || 0;
     const pts = [now / (now + sav || 1)].concat(plan.years.map(y => y.concentration));
     const hold = Array(YEARS + 1).fill(now / (now + sav || 1));
@@ -290,7 +312,7 @@
         <path d="${path(pts)}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
         ${pts.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="var(--ink)"/>`).join('')}
       </svg>
-      <div class="cmp-legend"><span><i style="background:var(--ink)"></i>התוכנית שלכם</span><span><i style="background:#9aa3ad"></i>להחזיק הכל</span><span><i style="background:#c9c3b6"></i>הכל ב-${START}</span></div>
+      <div class="cmp-legend"><span><i style="background:var(--ink)"></i>התוכנית שלכם</span><span><i style="background:#9aa3ad"></i>להחזיק הכל</span><span><i style="background:#c9c3b6"></i>${baseAll.name}</span></div>
       ${sav ? '' : `<p class="fine">לא הוזנו חסכונות אחרים, ולכן היום הכל במניה. אפשר להוסיף אותם ב"הנתונים שלי".</p>`}`;
   }
 
@@ -299,19 +321,20 @@
     const head = `<div class="range-head"><h3 style="margin:0">טווח התוצאות <span class="tag">סימולציה · לא תחזית</span> <button type="button" class="why" data-why="range" aria-label="איך מחושב הטווח?">?</button></h3><span class="spacer"></span>
       <span class="seg" role="group" aria-label="אופק"><button type="button" data-k="5" aria-pressed="${rangeK === 5}">בעוד 5 שנים</button><button type="button" data-k="10" aria-pressed="${rangeK === 10}">בעוד 10 שנים</button></span></div>`;
     if (!res) { el.innerHTML = head + `<p class="sub">מחשב 2,000 עתידים…</p>`; return; }
-    const rows = [['plan', 'התוכנית שלכם', 'var(--ink)'], ['all', `הכל ב-${START}`, '#8ea6cf'], ['hold', 'להחזיק הכל', '#c9a25a']];
+    const rows = [['plan', 'התוכנית שלכם', 'var(--ink)'], ['all', baseAll.name, '#8ea6cf'], ['hold', 'להחזיק הכל', '#c9a25a']];
     const k = rangeK, max = Math.max(...rows.map(([id]) => res[id][k].p90)) * 1.04;
     const L = v => (v / max * 100).toFixed(2) + '%';
+    const edge = v => v / max > 0.8 ? 'transform:translateX(-100%)' : v / max < 0.12 ? 'transform:none' : '';   // keep labels inside the card
     const step = max > 4e6 ? 1e6 : max > 2e6 ? 5e5 : 2.5e5;
     let ticks = ''; for (let v = 0; v <= max; v += step) ticks += `<span style="left:${L(v)}">${v ? (v / 1e6).toLocaleString('en-US') + 'M' : '0'}</span>`;
     const r = res.plan[k], h = res.hold[k];
-    el.innerHTML = head + `<p class="sub">ב-8 מתוך 10 עתידים, התוכנית שלכם משאירה בעוד ${k} שנים בין <b>${SHORT(r.p10)}</b> ל-<b>${SHORT(r.p90)}</b> נטו. להחזיק הכל: בין ${SHORT(h.p10)} ל-${SHORT(h.p90)}.</p>
+    el.innerHTML = head + `<p class="sub">בעוד ${k} שנים, בעתיד רע (1 מתוך 10) התוכנית שלכם משאירה <b>${SHORT(r.p10)}</b> נטו, ולהחזיק הכל משאיר <b>${SHORT(h.p10)}</b>. בעתיד טוב: ${SHORT(r.p90)} מול ${SHORT(h.p90)}. ${h.p10 < r.p10 * 0.85 ? 'להחזיק במניה אחת מגדיל גם את הסיכוי לסכום גבוה וגם את הנזק בעתיד רע.' : ''}</p>
       <div class="range">${rows.map(([id, name, c]) => { const q = res[id][k]; return `
         <span class="who"><b>${name}</b><small>חציון ${SHORT(q.p50)}</small></span>
         <span class="range-track" dir="ltr" aria-label="${name}: רע ${SHORT(q.p10)}, חציון ${SHORT(q.p50)}, טוב ${SHORT(q.p90)}">
           <span class="line"></span><span class="band5" style="left:${L(q.p10)};width:calc(${L(q.p90)} - ${L(q.p10)});background:${c};opacity:.35"></span>
           <span class="med" style="left:${L(q.p50)};background:${c}"></span>
-          <span class="lbl lo" style="left:${L(q.p10)}">רע ${SHORT(q.p10)}</span><span class="lbl hi" style="left:${L(q.p90)}">טוב ${SHORT(q.p90)}</span>
+          <span class="lbl lo" dir="rtl" style="left:${L(q.p10)};${edge(q.p10)}">רע ${SHORT(q.p10)}</span><span class="lbl hi" dir="rtl" style="left:${L(q.p90)};${edge(q.p90)}">טוב ${SHORT(q.p90)}</span>
         </span>`; }).join('')}
         <span></span><span class="range-axis" dir="ltr">${ticks}</span>
       </div>
@@ -323,7 +346,7 @@
     renderRangeCard(null);
     clearTimeout(simTimer);
     simTimer = setTimeout(() => {
-      const strategies = { plan: st.sells, all: [total()].concat(Array(YEARS - 1).fill(0)), hold: Array(YEARS).fill(0) };
+      const strategies = { plan: st.sells, all: E.asap(lots, st.person, P(), START, YEARS, total()), hold: Array(YEARS).fill(0) };
       const res = E.simulate(lots, st.person, START, strategies, P(), Object.assign({}, E.SIM, { stockVol: histVol }));
       simCache = { key, res };
       renderRangeCard(res);
@@ -339,11 +362,11 @@
     const sim = simCache && simCache.res;
     $('printout').innerHTML = `<h1>התוכנית שלי: מכירת מניות RSU, ${yearsTxt(START, START + YEARS - 1)}</h1>
       <p class="p-sub">${who} · הודפס ב-${new Date().toLocaleDateString('he-IL')} · מחיר ${data.price}$ × ${data.fx} ₪ = ${NUM(P())} ₪ למניה, לכל השנים</p>
-      <div class="p-kpis"><div>שווי היום, לפני מס<b>${ILS(gross)}</b></div><div>נטו לפי התוכנית<b>${ILS(plan.totalNet)}</b></div><div>מס כולל<b>${ILS(plan.totalTax)} (${PCT(plan.rate, 1)})</b></div><div>אותן מניות, הכל ב-${START}<b>מס ${ILS(baseSame.totalTax)}</b></div></div>
+      <div class="p-kpis"><div>שווי היום, לפני מס<b>${ILS(gross)}</b></div><div>נטו לפי התוכנית<b>${ILS(plan.totalNet)}</b></div><div>מס כולל<b>${ILS(plan.totalTax)} (${PCT(plan.rate, 1)})</b></div><div>אותן מניות, ${whenTxt(baseSame)}<b>מס ${ILS(baseSame.totalTax)}</b></div></div>
       <h2>מה מוכרים בכל שנה (ביולי)</h2>
       <table><thead><tr><th>שנה</th><th>מניות</th><th>מאילו הענקות</th><th>ברוטו</th><th>מס</th><th>שיעור</th><th>נטו</th><th>מדרגה עליונה</th><th>נשאר</th></tr></thead><tbody>${rows || '<tr><td colspan="9">אין מכירות בתוכנית</td></tr>'}</tbody>
       <tfoot><tr><th>סה"כ</th><th>${NUM(st.sells.reduce((a, b) => a + b, 0))}</th><th></th><th>${ILS(plan.totalGross)}</th><th>${ILS(plan.totalTax)}</th><th>${PCT(plan.rate, 1)}</th><th>${ILS(plan.totalNet)}</th><th></th><th>${NUM(plan.sharesLeft)}</th></tr></tfoot></table>
-      ${sim ? `<h2>טווח תוצאות בעוד 10 שנים (סימולציה, לא תחזית)</h2><p>התוכנית: ${SHORT(sim.plan[10].p10)} עד ${SHORT(sim.plan[10].p90)} (חציון ${SHORT(sim.plan[10].p50)}) · הכל ב-${START}: ${SHORT(sim.all[10].p10)} עד ${SHORT(sim.all[10].p90)} · להחזיק הכל: ${SHORT(sim.hold[10].p10)} עד ${SHORT(sim.hold[10].p90)}</p>` : ''}
+      ${sim ? `<h2>טווח תוצאות בעוד 10 שנים (סימולציה, לא תחזית)</h2><p>התוכנית: ${SHORT(sim.plan[10].p10)} עד ${SHORT(sim.plan[10].p90)} (חציון ${SHORT(sim.plan[10].p50)}) · ${baseAll.name}: ${SHORT(sim.all[10].p10)} עד ${SHORT(sim.all[10].p90)} · להחזיק הכל: ${SHORT(sim.hold[10].p10)} עד ${SHORT(sim.hold[10].p90)}</p>` : ''}
       <h2>הנחות</h2><ul>
         <li>סעיף 102, מסלול רווח הון. רכיב פירותי לפי מחיר ההענקה × שער הדולר בחודש ההענקה${data.grants.some(g => g.manual) ? ' (או כפי שהוזן ידנית)' : ''}.</li>
         <li>מדרגות 2026, קפואות עד 2027, ומ-2028 הצמדה משוערת של 2.5% בשנה. ${st.person.points} נקודות זיכוי. משכורת: ${st.person.salary ? ILS(st.person.salary) + ' בשנה עד ' + st.person.salaryUntil : 'אין'}.</li>
@@ -357,12 +380,12 @@
   /* ---------- render all ---------- */
   function render() {
     compute();
-    renderSample(); renderOwn(); renderPresets(); updateYears(); renderDetail();
+    renderSample(); renderOwn(); renderPresets(); renderTips(); updateYears(); renderDetail();
     renderTaxCard(); renderConcCard(); scheduleSim(); renderPrint();
     persist();
   }
   function renderLight() {      // while dragging: skip the heavy parts
-    compute(); renderOwn(); updateYears(); renderDetail(); renderTaxCard(); renderConcCard(); renderPresets();
+    compute(); renderOwn(); updateYears(); renderDetail(); renderTaxCard(); renderConcCard(); renderPresets(); renderTips();
   }
 
   /**
@@ -430,7 +453,7 @@
   yearsEl.addEventListener('pointerup', endDrag);
   yearsEl.addEventListener('pointercancel', endDrag);
 
-  $('detail').addEventListener('click', e => { if (e.target.closest('[data-close]')) { detailOpen = false; renderDetail(); const li = $('years').children[sel]; if (li) li.scrollIntoView({ block: 'nearest' }); } });
+  $('detail').addEventListener('click', e => { if (e.target.closest('[data-close]')) { detailOpen = false; renderDetail(); const li = yearItems()[sel]; if (li) li.scrollIntoView({ block: 'nearest' }); } });
   $('card-range').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { rangeK = +b.dataset.k; renderRangeCard(simCache && simCache.res); } });
 
   /* why? popover */
@@ -489,6 +512,7 @@
     $('g-rows').innerHTML = data.grants.map(grantRow).join('');
   }
   function saveData(msg) {
+    data.source = 'user';           // D.save() flags it back as the example if it still matches Lara exactly
     data = D.save(data); rebuildLots(); simCache = null;
     if (st.preset === 'custom') ensureSells(); else applyPreset(st.preset);
     sel = Math.min(sel, YEARS - 1);

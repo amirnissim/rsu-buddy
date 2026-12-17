@@ -208,9 +208,21 @@
     return lo;
   }
 
+  /** Sell N shares as early as possible: each year, whatever is past its 24 months, until N are sold. */
+  function asap(lots, person, P, start, years, N) {
+    const sells = new Array(years).fill(0);
+    let left = N;
+    for (let i = 0; i < years && left > 0; i++) {
+      sells[i] = left;
+      const y = runPlan(lots, person, { start, sells }, P).years[i];
+      sells[i] = y.shares; left -= y.shares;
+    }
+    return sells;
+  }
+
   /* ---------- 5. Presets ---------- */
   const PRESETS = {
-    all: { name: 'הכל בשנה הראשונה' },
+    all: { name: 'הכל בהקדם' },
     noSurtax: { name: 'מהר, בלי מס יסף' },
     spread5: { name: 'פריסה ל-5 שנים' },
     need: { name: 'רק מה שצריך' },
@@ -222,7 +234,7 @@
     const sells = new Array(years).fill(0);
     const plan = { start, sells };
     const even = (n, k) => { for (let i = 0; i < k && i < years; i++) sells[i] = Math.floor(n / k) + (i < n % k ? 1 : 0); };
-    if (id === 'all') sells[0] = total;
+    if (id === 'all') asap(lots, person, P, start, years, total).forEach((n, i) => { sells[i] = n; });
     else if (id === 'spread5') even(total, 5);
     else if (id === 'half') even(Math.round(total / 2), 3);
     else if (id === 'noSurtax') {
@@ -343,6 +355,6 @@
     return res;
   }
 
-  const E = { TAX, SIM, indexFactor, incomeTax, saleTax, bracketFill, addMonths, lotsOf, allocate, runPlan, laborFor, sharesForNet, maxSharesWhere, PRESETS, preset, historicalVol, simulate, liquidationNet };
+  const E = { TAX, SIM, indexFactor, incomeTax, saleTax, bracketFill, addMonths, lotsOf, allocate, runPlan, laborFor, sharesForNet, maxSharesWhere, PRESETS, preset, asap, historicalVol, simulate, liquidationNet };
   if (typeof module !== 'undefined' && module.exports) module.exports = E; else root.PlanEngine = E;
 })(typeof window !== 'undefined' ? window : this);

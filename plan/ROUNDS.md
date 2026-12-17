@@ -28,3 +28,23 @@ first-time user, a senior designer and a senior engineer. Fix the biggest weakne
 - Range sliders only re-ran the simulation on pointer-up; keyboard changes never did. **Fixed:** listen to `change`.
 - The phone "close detail" button was undone by the next render. **Fixed** with an explicit open/closed state.
 - Drag was capped at a third of the holding. **Fixed:** holding the pointer at the top grows the scale.
+
+## Round 2
+Journey this round: a present employee on the phone. Opened "הנתונים שלי", set a 700,000 ₪ salary until 2036, 1.5 M ₪ other savings, added a 2026 grant of 120 shares, back to the plan; then the same page on desktop.
+
+**First-time user**
+- After entering my own salary and a new grant, the banner still said "these are Lara's sample data … left Google in March 2026". **Fixed:** edited grants are marked as the user's; if only the salary/savings changed, the banner says the grants are Lara's and the rest is mine.
+- With a salary, the hero claimed the plan costs **45,623 ₪ more** tax than "everything in 2027". That was wrong: the 2027 baseline silently dropped the 120 shares that aren't 24 months old yet, so it compared different share counts. **Fixed:** the baseline (and the "all" preset) now sells as early as each lot allows, and is labelled "הכל בהקדם האפשרי" when it can't all happen in 2027. The same case now shows a 6,948 ₪ saving.
+- Nothing explained *why* the numbers look the way they do for my situation. **Added** a "worth knowing" strip above the years, computed from the plan: salary years taxed at 47% vs. selling after the salary stops, years over the surtax line, more than half still in one stock after 5 years.
+- The "net needed per year" box sat far from the "רק מה שצריך" chip. **Moved** next to it with a label that names the preset.
+
+**Senior designer**
+- At 1440×900 the first screen showed only band 1; the plan, which is the point of this alternative, started below the fold. **Fixed:** one-line lot rows, a 2-column KPI block, tighter intro. The plan header and presets are now in the first view.
+- Range labels rendered as "₪ 615 אלף רע" (RTL text inside the LTR axis), and edge labels were cut off. **Fixed:** labels isolated as RTL and kept inside the card.
+- The concentration chart's text was ~7px on a phone (SVG scaled down). **Fixed:** it is drawn at the card's real width.
+- Range card copy now leads with the bad case, which is what holding one stock changes most.
+- Phone grant editor: the delete button took a whole row per grant. **Moved** to the card corner.
+
+**Senior engineer**
+- On the phone the year detail is moved inside the year list, which shifted `children[i]` and threw "Cannot set properties of null" on every render after an edit. **Fixed:** years are looked up by class, and the list is a `div role=list` (a `div` inside an `ol` was invalid HTML anyway).
+- The sample banner's button handler threw when the banner had no button. **Fixed.**

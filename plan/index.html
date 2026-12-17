@@ -54,10 +54,11 @@
     <div class="presets" role="group" aria-label="תוכניות מוכנות">
       <span class="presets-label">להתחיל מ:</span>
       <span id="presets" class="chips"></span>
-      <label class="need-field">נטו נדרש בשנה <input id="need" type="text" inputmode="numeric" autocomplete="off"> ₪</label>
+      <label class="need-field">"רק מה שצריך": כמה נטו בשנה? <input id="need" type="text" inputmode="numeric" autocomplete="off"> ₪</label>
     </div>
     <div class="tl-legend" aria-hidden="true"><span><i class="sw net"></i>נטו ביד</span><span><i class="sw tax"></i>מס</span><span><i class="sw meter"></i>מדרגות המס <button type="button" class="why" data-why="brackets" aria-label="איך קוראים את מד המדרגות?" tabindex="-1">?</button></span><span class="hint-drag">אפשר לגרור כל עמודה, או להשתמש ב-+ / −</span></div>
-    <ol class="years" id="years"></ol>
+    <div class="tips" id="tips" aria-live="polite"></div>
+    <div class="years" id="years" role="list" aria-label="השנים בתוכנית"></div>
     <div class="detail" id="detail" aria-live="polite"></div>
   </section>
 
