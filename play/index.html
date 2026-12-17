@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- פרטיות: אין שום חיבור החוצה. בלי Google Analytics, בלי גופנים חיצוניים. הכל רץ בדפדפן. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="theme-color" content="#0c1524">
+<title>עשר שנים בעשר דקות · RSU Buddy</title>
+<meta name="description" content="משחק קצר למי שמחזיקים מניות גוגל בסעיף 102: בכל תור עוברת שנה, מחליטים כמה למכור, רואים כמה מס, והשוק עונה. בסוף: האם זה היה כישרון או מזל, ומה הכלל שלפיו באמת שיחקתם.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="play.css">
+<script src="/assets/market.js" defer></script>
+<script src="/assets/data.js" defer></script>
+<script src="/guide/js/tax.js" defer></script>
+<script src="engine.js" defer></script>
+<script src="play.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header class="top">
+  <a class="brand" href="/play/" data-act="home">RSU Buddy <span>· משחק</span></a>
+  <nav class="top-links" aria-label="קישורים">
+    <button type="button" class="linklike" data-act="how">איך זה עובד</button>
+    <a href="/help/">חוקי המס</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ===================== פתיחה ===================== -->
+<section id="intro" class="screen" aria-labelledby="intro-h">
+  <div class="intro-wrap">
+    <p class="kicker">משחק של 10 תורות · בערך 5 דקות</p>
+    <h1 id="intro-h">עשר שנים<br>בעשר דקות</h1>
+    <p class="lead">יש לכם מניות GOOG בסעיף 102. כל תור הוא שנה: מחליטים כמה למכור, רואים בדיוק כמה מס, והשוק עונה. בסוף נשחק את אותן החלטות 1,000 פעמים, כדי לראות אם זה היה כישרון או מזל, ונכתוב את הכלל שלפיו באמת שיחקתם.</p>
+
+    <div class="pick" role="group" aria-labelledby="who-h">
+      <h2 id="who-h" class="pick-h">עם המניות של מי משחקים?</h2>
+      <div class="seg" id="who">
+        <button type="button" class="seg-b" data-who="lara" aria-pressed="true">
+          <b>לארה ברין</b><span>דמות בדויה, בלי להזין כלום</span>
+        </button>
+        <button type="button" class="seg-b" data-who="mine" aria-pressed="false">
+          <b>המניות שלי</b><span id="mine-sub">מהעמוד "נתונים", נשאר בדפדפן</span>
+        </button>
+      </div>
+      <div class="holding" id="holding" aria-live="polite"></div>
+      <label class="salary" id="salary-row">
+        <span>משכורת שנתית ברוטו, אם עדיין עובדים</span>
+        <span class="money-in"><input id="salary" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="salary-help"><i>₪</i></span>
+        <small id="salary-help">משפיעה על המדרגה שבה הרכיב הפירותי ימוסה. ללארה אין משכורת: היא עזבה את גוגל ב-2026.</small>
+      </label>
+    </div>
+
+    <div class="pick" role="group" aria-labelledby="mode-h">
+      <h2 id="mode-h" class="pick-h">איזה עשור?</h2>
+      <div class="seg" id="mode">
+        <button type="button" class="seg-b" data-mode="sim" aria-pressed="true">
+          <b>עשור מדומה</b><span>כל משחק עשור חדש, לפי מודל עם הנחות כתובות</span>
+        </button>
+        <button type="button" class="seg-b" data-mode="real" aria-pressed="false">
+          <b>עשור אמיתי מסתורי</b><span>התשואות האמיתיות של GOOG בעשור מהעבר. איזה? יתגלה בסוף</span>
+        </button>
+      </div>
+      <p class="challenge" id="challenge" hidden></p>
+    </div>
+
+    <button type="button" class="cta" id="start">מתחילים: ינואר 2027</button>
+    <ul class="trust">
+      <li>שום נתון לא יוצא מהדפדפן</li>
+      <li>חוקי המס של 2026</li>
+      <li>משחק ללימוד, לא ייעוץ</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== תור ===================== -->
+<section id="turn" class="screen" hidden aria-labelledby="turn-h">
+  <div class="board">
+    <div class="turn-head">
+      <h1 id="turn-h"><span class="yr" id="t-year">2027</span><span class="of" id="t-of">שנה 1 מתוך 10</span></h1>
+      <ol class="pips" id="pips" aria-label="התקדמות"></ol>
+    </div>
+
+    <div class="col col-market">
+      <article class="card market" aria-labelledby="m-h">
+        <h2 id="m-h" class="card-h">מחיר מניה <span class="tag" id="m-tag">מדומה</span></h2>
+        <p class="price"><span id="m-price">957</span> <i>₪</i> <span class="chg" id="m-chg"></span></p>
+        <svg id="spark" class="spark" viewBox="0 0 300 70" preserveAspectRatio="none" role="img" aria-label="מחיר המניה עד עכשיו"></svg>
+        <p class="headline" id="m-head"></p>
+      </article>
+
+      <article class="card pile-card" aria-labelledby="p-h">
+        <h2 id="p-h" class="card-h">מה יש לכם</h2>
+        <div class="pile" id="pile" aria-hidden="true"></div>
+        <p class="pile-legend" id="pile-legend"></p>
+        <dl class="worth">
+          <div><dt>מניות (ברוטו)</dt><dd id="w-shares"></dd></div>
+          <div><dt>קרן מפוזרת</dt><dd id="w-fund"></dd></div>
+          <div class="w-total"><dt>הכל, אחרי מס <button type="button" class="why" data-why="net" aria-label="מה זה">?</button></dt><dd id="w-net"></dd></div>
+        </dl>
+      </article>
+    </div>
+
+    <div class="col col-decide">
+      <article class="card decide" aria-labelledby="d-h">
+        <h2 id="d-h" class="card-h">כמה מוכרים השנה?</h2>
+        <div class="amount"><output id="d-n" for="d-slider">0</output><span id="d-unit">מניות</span><span class="of-total" id="d-of"></span></div>
+        <input id="d-slider" type="range" min="0" max="950" step="1" value="0" aria-label="מספר המניות למכירה השנה">
+        <div class="chips" id="chips"></div>
+
+        <div class="receipt" id="receipt" aria-live="polite">
+          <div class="r-row"><span>תמורה</span><b id="r-value">0 ₪</b></div>
+          <div class="r-split" id="r-split" aria-hidden="true"><i class="fruit"></i><i class="gain"></i></div>
+          <div class="r-row sub"><span><i class="dot fruit"></i>רכיב פירותי, ממוסה כמו משכורת</span><b id="r-fruit">0 ₪</b></div>
+          <div class="r-row sub"><span><i class="dot gain"></i>רווח הון, 25%</span><b id="r-gain">0 ₪</b></div>
+          <div class="r-row tax"><span>מס <small id="r-rate"></small></span><b id="r-tax">0 ₪</b></div>
+          <div class="r-row net"><span>נכנס לקרן המפוזרת</span><b id="r-net">0 ₪</b></div>
+        </div>
+
+        <div class="meter" id="meter" aria-live="polite">
+          <p class="meter-h" id="meter-h">מדרגות המס של השנה</p>
+          <div class="meter-bar" id="meter-bar" aria-hidden="true"></div>
+          <p class="meter-note" id="meter-note"></p>
+        </div>
+
+        <button type="button" class="cta go" id="go">מחזיקים ועוברים ל-2028</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== סוף ===================== -->
+<section id="end" class="screen" hidden aria-labelledby="end-h">
+  <div class="end-wrap">
+    <p class="kicker" id="e-kicker">סוף העשור · ינואר 2037</p>
+    <h1 id="end-h" class="end-h"></h1>
+    <p class="lead" id="e-lead"></p>
+    <p class="reveal" id="e-reveal" hidden></p>
+
+    <section class="block" aria-labelledby="e1-h">
+      <h2 id="e1-h">באותו עשור בדיוק, ארבעה כללים פשוטים</h2>
+      <p class="block-sub">אותם מחירים, אותם חוקי מס. מה היה נשאר ביד בסוף, אחרי מס.</p>
+      <div class="bars" id="e-bars"></div>
+      <p class="say" id="e-bars-say"></p>
+    </section>
+
+    <section class="block" aria-labelledby="e2-h">
+      <h2 id="e2-h">כישרון או מזל? אותן החלטות, 1,000 עשורים</h2>
+      <p class="block-sub">לקחנו את מה שעשיתם בכל שנה (איזה חלק ממה שנשאר מכרתם) ושיחקנו אותו ב-1,000 עשורים מדומים. גם ארבעת הכללים שוחקו באותם עשורים.</p>
+      <div class="range" id="e-range" role="img"></div>
+      <p class="range-key"><span><i class="k-bar"></i>8 מתוך 10 עשורים נגמרו בטווח הזה</span><span><i class="k-mid"></i>העשור האמצעי</span><span><i class="k-you"></i>העשור ששיחקתם</span></p>
+      <ul class="say-list" id="e-luck"></ul>
+    </section>
+
+    <section class="block" aria-labelledby="e3-h">
+      <h2 id="e3-h">מה המשחק לימד</h2>
+      <div class="lessons" id="e-lessons"></div>
+    </section>
+
+    <section class="block rule-block" aria-labelledby="e4-h">
+      <h2 id="e4-h">כרטיס הכלל שלכם</h2>
+      <p class="block-sub">לא מה שהתכוונתם לעשות: מה שעשיתם בפועל, במשפט אחד, ורשימה לכל שנה.</p>
+      <article class="rule-card" id="rule-card"></article>
+      <div class="actions">
+        <button type="button" class="btn" id="print">הדפסה או שמירה כ-PDF</button>
+        <button type="button" class="btn" id="copy-rule">העתקת הכלל</button>
+      </div>
+    </section>
+
+    <section class="block next" aria-labelledby="e5-h">
+      <h2 id="e5-h">ומה עכשיו?</h2>
+      <div class="next-grid">
+        <button type="button" class="next-b" id="again"><b>עוד עשור</b><span>אותן מניות, עשור אחר. האם הכלל שלכם מחזיק?</span></button>
+        <button type="button" class="next-b" id="challenge-btn"><b>לאתגר עמית</b><span>קישור לאותו עשור בדיוק. בלי שום נתון שלכם.</span></button>
+        <a class="next-b" id="talk" href="mailto:rsu@amirnissim.com?subject=%D7%A9%D7%99%D7%97%D7%94%20%D7%A2%D7%9C%20%D7%94%D7%9E%D7%A0%D7%99%D7%95%D7%AA%20%D7%A9%D7%9C%D7%99"><b>לדבר על זה עם אמיר</b><span>מייל אישי. שום דבר לא נשלח בלי שתכתבו אותו.</span></a>
+      </div>
+      <p class="copied" id="copied" role="status" hidden></p>
+    </section>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================== השוק עונה (בין תורות) ===================== -->
+<div class="answer" id="answer" hidden role="dialog" aria-modal="true" aria-labelledby="a-h">
+  <div class="answer-card">
+    <p class="a-k" id="a-k">השוק עונה</p>
+    <h2 id="a-h" class="a-year">2028</h2>
+    <p class="a-ret" id="a-ret">+12%</p>
+    <p class="a-price" id="a-price"></p>
+    <p class="a-head" id="a-head"></p>
+    <p class="a-fund" id="a-fund"></p>
+    <button type="button" class="cta" id="a-go">לתור הבא</button>
+  </div>
+</div>
+
+<!-- ===================== איך זה עובד ===================== -->
+<dialog class="how" id="how" aria-labelledby="how-h">
+  <form method="dialog"><button class="close" aria-label="סגירה">×</button></form>
+  <h2 id="how-h">איך זה עובד</h2>
+  <h3>המס</h3>
+  <p>כל מכירה מתחלקת לשניים. <b>הרכיב הפירותי</b> (שווי המניה ביום ההענקה) ממוסה כמו משכורת: מדרגות מס הכנסה ועוד ביטוח לאומי ומס בריאות (12.17%, עד התקרה השנתית). <b>השאר הוא רווח הון</b>, 25%. מעל 721,560 ₪ הכנסה בשנה יש מס יסף. חוקי 2026, המדרגות קפואות עד 2027 ומ-2028 מניחים הצמדה של 2.5% בשנה. החישוב הוא אותו קובץ שהמדריך של האתר משתמש בו.</p>
+  <p>בכל שנה מוכרים ביולי, מכל ההענקות שעברו 24 חודשים, באופן יחסי. כך הרכיב הפירותי של כל מכירה שווה לממוצע של ההחזקה. ביטוח לאומי מחושב בשיעור המלא האפשרי, כמו בשאר האתר.</p>
+  <h3>השוק המדומה</h3>
+  <p>מחיר המניה בכל שנה מוגרל: תשואה צפויה של 8% בשנה עם סטיית תקן של 30% (מניה בודדת). הכסף שמוכרים נכנס לקרן מפוזרת: 7% צפוי, סטיית תקן 15%, מתאם 0.6 עם המניה. שער הדולר קבוע. הכותרות בכל שנה <b>בדויות</b>, ונכתבו רק כדי לתת לשנה הקשר. אלה הנחות שלנו, לא תחזית.</p>
+  <h3>העשור האמיתי</h3>
+  <p>התשואות השנתיות האמיתיות של GOOG בשקלים (מחיר מותאם לפיצול ולדיבידנד, כפול שער הדולר), מינואר לינואר, מעשור שמתחיל בין 2005 ל-2016. הן מוחלות על המחיר של היום. לקרן אין לנו כאן נתוני מדד, ולכן היא גדלה ב-6% קבוע בשנה. חשוב לזכור: GOOG היא מניה שאנחנו כבר יודעים שהצליחה.</p>
+  <h3>סוף העשור</h3>
+  <p>מה שנשאר במניות נמכר בינואר 2037 במכה אחת (עם המס של שנה כזאת), והקרן משלמת 25% על הרווח. כך כל הכללים מושווים לפי מה שנשאר ביד.</p>
+  <h3>פרטיות</h3>
+  <p>הדף לא מתחבר לשום שרת, גם לא ל-Google Analytics. הנתונים שלכם, אם בחרתם בהם, נקראים מהדפדפן בלבד (מהעמוד "נתונים"). קישור "לאתגר עמית" מכיל רק את מספר העשור.</p>
+  <h3>מה המשחק לא עושה</h3>
+  <p>לא מבשיל מניות חדשות למי שעדיין עובדים, לא מתחשב בצורך בכסף באמצע, בשער דולר משתנה בעשור המדומה, או בדמי ניהול. זה משחק ללימוד, לא ייעוץ השקעות או מס.</p>
+</dialog>
+
+<dialog class="how" id="why-net" aria-labelledby="wn-h">
+  <form method="dialog"><button class="close" aria-label="סגירה">×</button></form>
+  <h2 id="wn-h">"הכל, אחרי מס"</h2>
+  <p>כמה היה נשאר ביד אם הייתם מוכרים השנה את כל המניות שנשארו (עם המס של מכירה כזאת) ומוציאים את הקרן (25% על הרווח). זה המספר שהמשחק משווה בסוף.</p>
+</dialog>
+
+<footer class="foot">
+  <p>משחק ללימוד בלבד, לא ייעוץ השקעות או מס. מחירים, אירועים ותשואות במצב "עשור מדומה" מדומים. האתר אינו קשור לגוגל או ל-Alphabet.</p>
+  <p><a href="/">RSU Buddy</a> · <a href="/lara/">מי זאת לארה</a> · <a href="/about/">אודות ופרטיות</a> · <a href="mailto:rsu@amirnissim.com">rsu@amirnissim.com</a></p>
+</footer>
+</body>
+</html>
