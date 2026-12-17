@@ -62,3 +62,11 @@ Journey this round: edge cases on desktop (no shares, a single grant that is und
 **Senior engineer**
 - The "spread over 5 years" and "sell half" presets silently dropped shares from lots that weren't 24 months old yet (one 2026 grant of 40 shares: the plan sold 32 and forgot 8). **Fixed:** a year that can't sell its share carries it to the next year. Covered by the edge-case run: no NaN/Infinity on the page, no console errors, in all four cases and all five presets.
 - Checked: no horizontal scrolling at 390px (scrollWidth 390), print is one A4 page, no network requests (CSP `connect-src 'none'`, no analytics).
+
+## Round 4
+Journey this round: keyboard-only on desktop (Tab order: skip link → header → sample banner → KPI "why?" → lots → presets → need → year controls), a custom plan printed, network log, final screenshots at both sizes.
+
+- **Designer:** the bracket meters filled each band from its left edge, but in RTL the 10% band is on the right, so a half-full 10% band looked like a gap between brackets. **Fixed:** bands fill from the right, in the year cards and in the year detail.
+- **First-time user:** the "לשנות ↓" link and the section jumps landed under the sticky header. **Fixed** with a scroll margin.
+- **Engineer:** the page requests only same-origin files (HTML, CSS, 4 scripts, fonts); no other network traffic. Print of a custom plan: one A4 page. No console errors.
+- Nothing else important found. Stopping here; the remaining weaknesses are listed in the report, not polish items.

@@ -178,7 +178,7 @@
   }
   function meterHTML(y) {
     const f = E.indexFactor(y.year), top = 301200 * f, cols = ['#a9d0b8', '#a9d0b8', '#ebcb86', '#df9a87'];
-    return y.fill.bands.slice(0, 4).map((b, j) => `<i style="width:${((b.hi - b.lo) / top * 100).toFixed(2)}%;background:linear-gradient(90deg, ${cols[j]} 0 ${(b.filled / (b.hi - b.lo) * 100).toFixed(1)}%, transparent 0);box-shadow:inset -1px 0 #fff"></i>`).join('');
+    return y.fill.bands.slice(0, 4).map((b, j) => `<i style="width:${((b.hi - b.lo) / top * 100).toFixed(2)}%;background:linear-gradient(270deg, ${cols[j]} 0 ${(b.filled / (b.hi - b.lo) * 100).toFixed(1)}%, transparent 0);box-shadow:inset -1px 0 #fff"></i>`).join('');
   }
   function meterLabel(y) {
     if (!y.F && !y.labor) return { cls: '', html: y.G ? 'רק רווח הון' : '' };
@@ -243,7 +243,7 @@
     const f = E.indexFactor(y.year);
     const bandsTop = 560280 * f;
     const cols = ['#a9d0b8', '#a9d0b8', '#ebcb86', '#df9a87', '#d47a6a'];
-    const big = y.fill.bands.slice(0, 5).map((b, j) => `<i style="width:${((b.hi - b.lo) / bandsTop * 100).toFixed(2)}%;background:linear-gradient(90deg, ${cols[j]} 0 ${(b.filled / (b.hi - b.lo) * 100).toFixed(1)}%, #f1eee7 0)">${Math.round(b.rate * 100)}%</i>`).join('');
+    const big = y.fill.bands.slice(0, 5).map((b, j) => `<i style="width:${((b.hi - b.lo) / bandsTop * 100).toFixed(2)}%;background:linear-gradient(270deg, ${cols[j]} 0 ${(b.filled / (b.hi - b.lo) * 100).toFixed(1)}%, #f1eee7 0)">${Math.round(b.rate * 100)}%</i>`).join('');
     let lastPos = -100;   // boundary labels, skipping any that would touch the previous one
     const scale = y.fill.bands.slice(0, 4).map(b => { const x = b.hi / bandsTop * 100; if (x - lastPos < 10) return ''; lastPos = x; return `<span style="right:${x.toFixed(2)}%">${Math.round(b.hi / 1000)}K</span>`; }).join('') + `<span style="left:0;transform:none">${Math.round(bandsTop / 1000)}K</span>`;
     const room = y.fill.roomIn20, under = y.fill.threshold - y.fill.total;
