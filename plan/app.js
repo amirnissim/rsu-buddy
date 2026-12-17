@@ -125,6 +125,7 @@
       <div class="kpi"><span class="k">אם מוכרים הכל ${whenTxt(baseAll)}</span><b>${ILS(baseAll.totalNet)}</b><span class="s">נטו, מס ${PCT(baseAll.rate, 1)}</span></div>
       <div class="kpi"><span class="k">במניה אחת ב-${START + 4} <button type="button" class="why" data-why="conc" aria-label="מה זה ריכוז?">?</button></span><b>${PCT(y5.concentration)}</b><span class="s">${y5.sharesLeft ? `${NUM(y5.sharesLeft)} מניות נשארות` : 'כל המניות נמכרו'}</span></div>`;
 
+    $('lots-sum').innerHTML = `${lots.length} הענקות · ${NUM(total())} מניות`;
     const maxG = Math.max(...lots.map(l => l.gross), 1);
     $('lots').innerHTML = lots.map(l => {
       const wait = l.capitalFrom > START + '-07';
@@ -255,7 +256,7 @@
       <div>${head}<button type="button" class="btn small d-close" data-close>סגירת הפירוט</button></div>
       <div><table aria-label="המס ב-${y.year}">
         <tr><td>תמורה ברוטו</td><td class="n">${ILS(y.gross)}</td></tr>
-        <tr><td><span class="dot" style="background:var(--fruit)"></span>מס הכנסה על הרכיב הפירותי</td><td class="n">${ILS(t.fruitTax)}</td></tr>
+        <tr><td><span class="dot" style="background:var(--fruit)"></span>מס הכנסה על הרכיב הפירותי${y.F > 0 && t.fruitTax < 1 ? '<br><small class="muted">נקודות הזיכוי מכסות אותו</small>' : ''}</td><td class="n">${ILS(t.fruitTax)}</td></tr>
         <tr><td><span class="dot" style="background:var(--fruit-l)"></span>ביטוח לאומי ומס בריאות <button type="button" class="why" data-why="ni" aria-label="איך מחושב הביטוח הלאומי?">?</button></td><td class="n">${ILS(t.ni)}</td></tr>
         <tr><td><span class="dot" style="background:var(--cap)"></span>מס רווח הון (25%)</td><td class="n">${ILS(t.capTax)}</td></tr>
         <tr><td><span class="dot" style="background:var(--tax)"></span>מס יסף <button type="button" class="why" data-why="surtax" aria-label="מה זה מס יסף?">?</button></td><td class="n">${ILS(t.surtax)}</td></tr>
@@ -467,7 +468,7 @@
       if (popFor === w) { closePop(); return; }
       closePop();
       $('pop-body').innerHTML = (WHY[w.dataset.why] || (() => ''))();
-      pop.hidden = false; popFor = w; w.setAttribute('aria-expanded', 'true');
+      pop.hidden = false; popFor = w; popAt = Date.now(); w.setAttribute('aria-expanded', 'true');
       const r = w.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
       let left = Math.min(innerWidth - pw - 12, Math.max(12, r.left + r.width / 2 - pw / 2));
       let top = r.bottom + 8; if (top + ph > innerHeight - 8) top = Math.max(8, r.top - ph - 8);
@@ -477,7 +478,8 @@
     if (!e.target.closest('#pop')) closePop();
   }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
-  addEventListener('scroll', () => { if (!pop.hidden) closePop(); }, { passive: true });
+  let popAt = 0;   // a scroll right after opening (e.g. the tap itself scrolling the page) shouldn't close it
+  addEventListener('scroll', () => { if (!pop.hidden && Date.now() - popAt > 400) closePop(); }, { passive: true });
   addEventListener('resize', () => { closePop(); renderDetail(); });
 
   /* print, share */
@@ -555,6 +557,11 @@
   personField('f-savings', 'savings', 0, 1e10); personField('f-capital', 'otherCapital', 0, 1e9);
   const marketField = (id, key) => $(id).addEventListener('change', e => { const v = parseNum(e.target.value); if (v > 0) { data[key] = v; saveData(); } else e.target.value = data[key]; });
   marketField('f-price', 'price'); marketField('f-fx', 'fx');
+
+  /* On a phone the lots list starts folded, so the plan is reachable; on a wide screen it is always open. */
+  const phoneMQ = matchMedia('(max-width: 700px)');
+  const syncLots = () => { $('lots-box').open = !phoneMQ.matches; };
+  phoneMQ.addEventListener('change', syncLots); syncLots();
 
   /* ---------- go ---------- */
   rebuildLots(); ensureSells();

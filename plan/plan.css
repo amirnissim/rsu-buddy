@@ -86,6 +86,7 @@ button, input { font: inherit; color: inherit; }
 .kpi .split i { display: block; height: 100%; }
 
 .lots { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px 6px; }
+.lots-sum { display: none; }
 .lots-head, .lot { display: grid; grid-template-columns: 116px 1fr 44px 132px; align-items: center; gap: 12px; }
 .lots-head { color: var(--ink-3); font-size: 13px; padding: 0 0 6px; border-bottom: 1px solid var(--soft); }
 .lots-head .lh-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
@@ -171,6 +172,7 @@ button, input { font: inherit; color: inherit; }
 .detail table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .detail td { padding: 4px 0; border-bottom: 1px solid var(--soft); }
 .detail td.n { text-align: start; font-weight: 600; white-space: nowrap; padding-inline-start: 10px; }
+.detail small.muted { color: var(--ink-3); font-size: 12px; }
 .detail tr.tot td { border-bottom: 0; font-weight: 700; }
 .detail .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; }
 .bigmeter { margin: 8px 0 4px; }
@@ -276,6 +278,11 @@ dialog::backdrop { background: rgba(27, 35, 48, .45); }
   .kpi.hero b { font-size: 26px; }
   .kpi b { font-size: 19px; }
   .lots { padding: 8px 10px 4px; }
+  .lots-sum { display: flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 600; cursor: pointer; list-style: none; }
+  .lots-sum::-webkit-details-marker { display: none; }
+  .lots-sum::after { content: "▾"; margin-inline-start: auto; color: var(--ink-3); }
+  .lots[open] .lots-sum::after { content: "▴"; }
+  .lots-sum small { color: var(--ink-3); font-weight: 400; }
   .lots-head, .lot { grid-template-columns: 40px 1fr 34px; gap: 8px; }
   .lot { padding: 4px 0; }
   .lot-l small { display: none; }

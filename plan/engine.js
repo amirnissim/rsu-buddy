@@ -233,7 +233,17 @@
     const total = lots.reduce((a, l) => a + l.shares, 0);
     const sells = new Array(years).fill(0);
     const plan = { start, sells };
-    const even = (n, k) => { for (let i = 0; i < k && i < years; i++) sells[i] = Math.floor(n / k) + (i < n % k ? 1 : 0); };
+    // Even split over k years; whatever a year can't sell yet (lots under 24 months) moves to the next year.
+    const even = (n, k) => {
+      let carry = 0;
+      for (let i = 0; i < years; i++) {
+        const want = (i < k ? Math.floor(n / k) + (i < n % k ? 1 : 0) : 0) + carry;
+        if (!want) continue;
+        sells[i] = want;
+        const got = runPlan(lots, person, plan, P).years[i].shares;
+        sells[i] = got; carry = want - got;
+      }
+    };
     if (id === 'all') asap(lots, person, P, start, years, total).forEach((n, i) => { sells[i] = n; });
     else if (id === 'spread5') even(total, 5);
     else if (id === 'half') even(Math.round(total / 2), 3);

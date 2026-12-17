@@ -48,3 +48,17 @@ Journey this round: a present employee on the phone. Opened "הנתונים של
 **Senior engineer**
 - On the phone the year detail is moved inside the year list, which shifted `children[i]` and threw "Cannot set properties of null" on every render after an edit. **Fixed:** years are looked up by class, and the list is a `div role=list` (a `div` inside an `ol` was invalid HTML anyway).
 - The sample banner's button handler threw when the banner had no button. **Fixed.**
+
+## Round 3
+Journey this round: edge cases on desktop (no shares, a single grant that is under 24 months, a grant priced above today's price, a 10,800-share holding) and the phone journey again (fold/unfold lots, keyboard on a year slider, open/close a year, type a net need, "why?" on a phone).
+
+**First-time user**
+- Phone: the plan started about 1.5 screens down, below eleven lot rows. **Fixed:** on a phone the lots list starts folded into one line ("11 הענקות · 950 מניות"), and opens on tap. On a wide screen it is always open.
+- "Income tax on the fruit: 0 ₪" with no reason looked like a bug. **Added** "נקודות הזיכוי מכסות אותו" when that is why.
+
+**Senior designer**
+- On a phone, tapping a "?" could open and instantly close the popover (the tap scrolls the page a little, and scrolling closes it). **Fixed:** scrolling only closes it after 400ms.
+
+**Senior engineer**
+- The "spread over 5 years" and "sell half" presets silently dropped shares from lots that weren't 24 months old yet (one 2026 grant of 40 shares: the plan sold 32 and forgot 8). **Fixed:** a year that can't sell its share carries it to the next year. Covered by the edge-case run: no NaN/Infinity on the page, no console errors, in all four cases and all five presets.
+- Checked: no horizontal scrolling at 390px (scrollWidth 390), print is one A4 page, no network requests (CSP `connect-src 'none'`, no analytics).
