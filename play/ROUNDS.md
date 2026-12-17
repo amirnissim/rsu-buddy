@@ -37,3 +37,20 @@ Ten turns, a live tax receipt and bracket meter for every slider position, a "th
 - Slider had no spoken value beyond a bare number. *Added* `aria-valuetext` ("300 shares out of 950").
 - Checked: end-screen computation (1,000 replays × 5 strategies) takes about 235 ms in headless Chromium on this machine; print view shows only the rule card; resume after reload restores year, holdings and fund, verified by script.
 - Not a bug (checked): the receipt's fruit/capital bar appeared full at 0 shares in one screenshot; that was its 0.2 s width transition caught mid-way.
+
+## Round 3
+
+**First-time user**
+- On a 390px phone the header links wrapped into two lines each and pushed the year down. *Fixed:* on phones the header shows "RSU Buddy", "new game" and "how it works" on one line; the tax-rules link stays in the footer of the "how it works" dialog and on desktop.
+- The running score showed "−0%" for a change that rounds to zero. *Fixed:* zero has no sign.
+
+**Senior designer**
+- Nothing structural. The intro's start button sits just below the fold on a 390×844 phone; left as is because the holding summary above it is what makes the start meaningful.
+
+**Senior engineer**
+- With a 300,000 ₪ salary the "up to the bracket top" chip offered 6 shares (only 1,200 ₪ of room left in the 31% bracket), and the same rule drove the "brackets" comparison. *Fixed:* one shared function, `bracketTarget`, picks the 20% bracket top, or the salary's own bracket if at least 10% of it is still free, otherwise the next one. The chip and the end-screen rule both use it, and the definition text says so.
+- Verified by script: the page makes requests only to its own origin (no analytics, no fonts or scripts from elsewhere), and the CSP has `connect-src 'none'`. "My shares" mode with a recent grant shows the under-24-months warning and taxes those shares in full as salary.
+
+## Round 4 (check)
+
+Re-ran all six scripted plays at both sizes after round 3: no page errors, texts read correctly for each play style, and the screenshots in `play/screenshots/` are from this run. Nothing important found, so the rounds stop here. Known limits are listed in `play/README.md`.

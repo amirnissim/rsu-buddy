@@ -152,12 +152,17 @@
     return { bands, work, salary, fruit, rate, total: work + gain, threshold, surtax: work + gain > threshold };
   }
 
-  /** כמה מניות אפשר למכור לפני שהרכיב הפירותי עובר את סוף המדרגה הנוכחית (לפחות 20%). */
-  function sharesToBracketTop(grants, held, priceILS, year, salary) {
+  /** עד איזו מדרגה מוכרים בכלל "עד סוף המדרגה": סוף מדרגת 20%, או סוף המדרגה שהמשכורת
+      נמצאת בה, אבל רק אם נשאר בה מקום של לפחות 10% מהתקרה (אחרת המדרגה הבאה). */
+  function bracketTarget(salary, year) {
     const f = indexFactor(year);
-    const tops = TAX.brackets.map(([c]) => c * f);
-    const top = tops.find(t => t > salary && t >= 228000 * f) || tops[tops.length - 2];
-    const room = Math.max(0, top - salary);
+    const bands = TAX.brackets.slice(0, -1).map(([c, r]) => ({ top: c * f, rate: r }));
+    return bands.find(b => b.top >= 228000 * f && b.top - salary >= 0.1 * b.top) || bands[bands.length - 1];
+  }
+
+  /** כמה מניות אפשר למכור לפני שהרכיב הפירותי עובר את המדרגה של bracketTarget. */
+  function sharesToBracketTop(grants, held, priceILS, year, salary) {
+    const room = Math.max(0, bracketTarget(salary, year).top - salary);
     const total = held.reduce((a, b) => a + b, 0);
     // חיפוש בינארי על מספר המניות
     let lo = 0, hi = total;
@@ -259,7 +264,7 @@
   window.TenYears = {
     MODEL, START_YEAR, YEARS, SALE_MONTH, RULES,
     rng, simulatedPath, historicalPath, historicalStarts,
-    prepGrants, pickLots, sale, bracketInfo, sharesToBracketTop,
+    prepGrants, pickLots, sale, bracketInfo, bracketTarget, sharesToBracketTop,
     play, finish, scheduleRule, replays, stats, percentile, todayNet,
   };
 })();

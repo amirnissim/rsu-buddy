@@ -326,6 +326,9 @@ dialog.how p b { color: var(--ink); }
   .market .spark { height: 50px; margin: 0; }
   main { padding: 0 12px 30px; }
   .top { padding: 10px 14px; }
+  .brand span { display: none; }
+  .top-links { gap: 14px; white-space: nowrap; }
+  .top-links a[href="/help/"] { display: none; }
   .lead { font-size: 16px; }
   .seg-b { padding: 12px 10px 10px; }
   .seg-b b { font-size: 15px; }

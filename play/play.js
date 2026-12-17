@@ -16,7 +16,7 @@
   const ilsK = v => nf.format(Math.round(v / 1000) * 1000) + ' ₪';
   const pct = (v, d = 0) => (v * 100).toFixed(d) + '%';
   // עטיפה בכיוון שמאל-לימין, כדי שהסימן יופיע לפני המספר גם בתוך טקסט עברי
-  const signed = v => '\u2066' + (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 100)) + '%\u2069';
+  const signed = v => { const n = Math.round(v * 100); return '\u2066' + (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + '%\u2069'; };
   function short(v) {
     if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, '') + ' מיליון';
     return nf.format(Math.round(v / 1000)) + ' אלף';
@@ -166,8 +166,7 @@
     chips.push(['כלום', 0]);
     if (held) {
       const b = T.sharesToBracketTop(S.setup.grants, S.held, priceNow(), year(), S.setup.salary);
-      const info = T.bracketInfo(S.setup.salary, 0, 0, year());
-      const band = info.bands.find(x => x.to > S.setup.salary && x.to >= 228000 * info.bands[0].to / TAX.brackets[0][0]) || info.bands[4];
+      const band = T.bracketTarget(S.setup.salary, year());
       if (b > 0 && b < held) chips.push([`עד סוף מדרגת ${Math.round(band.rate * 100)}%`, b, 'bracket']);
       const q = Math.round(held / 4), h = Math.round(held / 2);
       if (q > 0 && q !== b) chips.push(['רבע', q]);
