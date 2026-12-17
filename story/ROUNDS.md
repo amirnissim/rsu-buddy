@@ -87,3 +87,30 @@ current employee: five grants from 2018 to 2025-09, a 480,000 ₪ salary, entere
 - The three option simulations run as three separate tasks, so the page stays responsive between them.
 
 Checked after the round: no console errors in Lara or "my numbers" mode, at both sizes.
+
+## Round 4 (focus: unusual holdings)
+
+Four holdings typed in through the same storage the drawer uses, read on a phone: a single grant from
+March 2026 (nothing in the capital track until 2028), shares worth less than at grant with a 200K salary,
+a large old holding (5,500 shares) with a 1.2M salary, and one grant entered with the trustee's fruit value only.
+Each page was scanned for errors and for NaN / Infinity / undefined in text and SVG.
+
+**What I saw**
+
+| As | Finding | Severity |
+|---|---|---|
+| Engineer | The 10-year range bars in ch. 7 drew `NaN` when every future ends at 0 (holdings smaller than the 2027 need) | Medium: blank bars exactly when the reader most needs the message |
+| First-time user | Ch. 4's slider was stuck at 0 ₪ for someone whose grants are all younger than 24 months in July 2027, with the text "a sale of 0 ₪" | Medium |
+| – | No script errors, no NaN in any text, in all four cases | – |
+
+**What changed**
+
+- Range scale has a floor, so those cards show the bars at zero and "money does not cover spending: 100%".
+- Ch. 4's slider now runs to the whole holding. Past the shares already in the capital track, the young ones join the sale (taxed as salary) and the readout says so.
+
+## Round 5 (stop check)
+
+Re-read all seven chapters at 1440 and 390 on Lara and on the employee holding, plus the four unusual holdings.
+No console errors, no horizontal scroll, no text that contradicts its figure that I could find. Remaining
+weaknesses are about scope, not polish, and are listed in the report (no live price, no spouse or
+losses, NI shown at its maximum, simulated futures). Nothing important found, so the rounds stop here.

@@ -298,11 +298,12 @@
   function renderCh4() {
     const c = st.ch, el = $('#chart4'), V = E.grossValue(H), left = H.grants.map(g => g.shares), m = '2027-07';
     const Vel = E.eligibleValue(H, left, m, 'blend');
-    if (c.sale4 == null) c.sale4 = Vel;
-    c.sale4 = Math.min(c.sale4, Vel);
-    const sl = $('#sale4'); sl.max = Math.ceil(Vel / 1000) * 1000; sl.step = 1000; sl.value = c.sale4;
+    // up to everything; beyond the shares already in the capital track, the young ones join (taxed as salary)
+    if (c.sale4 == null) c.sale4 = V;
+    c.sale4 = Math.min(c.sale4, V);
+    const sl = $('#sale4'); sl.max = Math.ceil(V / 1000) * 1000; sl.step = 1000; sl.value = c.sale4;
     $('#sale4Out').textContent = ILS(c.sale4);
-    const r = E.evaluate(H, left, c.sale4, m, 'blend'), L = H.labor, Th = E.TAX.surtaxThreshold;
+    const r = E.evaluate(H, left, Math.min(c.sale4, V), m, c.sale4 > Vel + 1 ? 'all' : 'blend'), L = H.labor, Th = E.TAX.surtaxThreshold;
     const total = L + r.F + r.G, xMax = Math.max(Th * 1.35, total * 1.06);
     const Wd = widthOf(el), Hh = 110, x0 = 6, x1 = Wd - 6, yb = 40, bh = 30;
     const x = v => x1 - (x1 - x0) * v / xMax;   // income grows from right to left, like the Hebrew text
@@ -319,6 +320,7 @@
     const room = Math.max(0, Th - L);
     $('#read4').innerHTML = `מכירה של <b>${ILS(r.S)}</b> ברוטו ב-2027${L ? `, על משכורת של ${ILS(L)}` : ''}: סך ההכנסה ${ILS(total)}. ` +
       (r.tax.surtax > 0 ? `מעל הסף ב-${ILS(total - Th)}, ולכן <b>מס יסף של ${ILS(r.tax.surtax)}</b>.` : `מתחת לסף, <b>בלי מס יסף</b>.`) +
+      (c.sale4 > Vel + 1 ? ` המכירה כוללת מניות שעוד לא עברו 24 חודשים, והן ממוסות כמו משכורת.` : '') +
       ` כל המס על המכירה: ${ILS(r.tax.total)} (${PCT(r.S ? r.tax.total / r.S : 0)}).`;
     const one = E.planEqual(H, 1).total, two = E.planEqual(H, 2).total;
     bind('ch4After', one.surtax > 0
@@ -476,7 +478,7 @@
   }
   function drawOptions(defs) {
     const hasSim = defs.every(d => d.sim);
-    const max = hasSim ? Math.max(...defs.map(d => d.sim.p90)) * 1.05 : 1;
+    const max = hasSim ? Math.max(1, ...defs.map(d => d.sim.p90)) * 1.05 : 1;
     const taxes = defs.map(d => d.flat.taxMedian + d.flat.deferredMedian), tSpread = Math.max(...taxes) - Math.min(...taxes);
     if (hasSim) {
       const h = defs[0].sim, a = defs[2].sim;
