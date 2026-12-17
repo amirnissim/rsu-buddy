@@ -143,6 +143,9 @@ h1 { font-family: "Frank", "Plex", serif; font-weight: 700; line-height: 1.05; m
 .worth dd { margin: 0; font-weight: 600; }
 .worth .w-total { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 2px; }
 .worth .w-total dd { font-size: 20px; font-weight: 700; color: var(--cash); }
+.w-start { margin: 4px 0 0; font-size: 13px; color: var(--ink-3); text-align: end; }
+.w-start .up { color: var(--up); font-weight: 600; } .w-start .down { color: var(--down); font-weight: 600; }
+body[data-screen="intro"] [data-act="new"] { display: none; }
 .why { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--ink-3); background: none; color: var(--ink-2); font-size: 12px; line-height: 1; cursor: pointer; padding: 0; margin-inline-start: 4px; }
 
 .decide .card-h { font-size: 20px; color: var(--ink); font-weight: 700; }
@@ -217,6 +220,12 @@ input[type=range]:disabled { opacity: .4; }
 .block-sub { color: var(--ink-3); margin: 0 0 14px; font-size: 14px; }
 .say { color: var(--ink-2); margin: 10px 0 0; }
 
+.rules-def { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+.rules-def summary { cursor: pointer; color: var(--gold); min-height: 32px; }
+.rules-def dl { margin: 6px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
+.rules-def dt { font-weight: 600; color: var(--ink); }
+.rules-def dd { margin: 0; }
+@media (max-width: 640px) { .rules-def dl { grid-template-columns: 1fr; gap: 0; } .rules-def dd { margin-bottom: 8px; } }
 .bars { display: grid; gap: 8px; }
 .bar-row { display: grid; grid-template-columns: 150px 1fr 82px; gap: 10px; align-items: center; }
 .bar-name { font-size: 14px; color: var(--ink-2); }

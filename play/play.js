@@ -103,6 +103,7 @@
     S.challenged = false;
     S.t = 0; S.held = S.setup.grants.map(g => g.shares); S.fund = 0; S.basis = 0;
     S.fractions = []; S.sold = []; S.sales = [];
+    saveGame();
     show('turn');
     renderTurn();
     window.scrollTo(0, 0);
@@ -147,7 +148,9 @@
     const all = previewSale(held).s;
     $('w-shares').textContent = ils(held * p);
     $('w-fund').textContent = ils(S.fund);
-    $('w-net').textContent = ils(all.net + fundNet);
+    const netNow = all.net + fundNet, start = T.todayNet(S.setup).net;
+    $('w-net').textContent = ils(netNow);
+    $('w-start').innerHTML = S.t === 0 ? 'זו נקודת הפתיחה שלכם' : `בהתחלה: ${ils(start)} · <span class="${netNow >= start ? 'up' : 'down'}">${signed(netNow / start - 1)}</span>`;
 
     // החלטה
     const sl = $('d-slider');
@@ -180,8 +183,8 @@
     const svg = $('spark'), W = 300, H = 70, pad = 6;
     const pts = S.path.g.slice(0, S.t + 1).map(g => g * S.setup.priceILS);
     const lo = Math.min(...pts, S.setup.priceILS) * 0.92, hi = Math.max(...pts, S.setup.priceILS) * 1.06;
-    // RTL: הזמן זורם מימין לשמאל
-    const x = k => W - pad - (W - 2 * pad) * k / 10;
+    // ציר הזמן משמאל לימין, כמו בכל גרף מחירים (גם באתרים בעברית)
+    const x = k => pad + (W - 2 * pad) * k / 10;
     const yy = v => H - pad - (H - 2 * pad) * (v - lo) / Math.max(1, hi - lo);
     const d = pts.map((v, k) => (k ? 'L' : 'M') + x(k).toFixed(1) + ' ' + yy(v).toFixed(1)).join(' ');
     const base = yy(S.setup.priceILS).toFixed(1);
@@ -209,6 +212,7 @@
     const n = Number($('d-slider').value), held = totalHeld();
     const { s } = previewSale(n);
     $('d-n').textContent = nf.format(n);
+    $('d-slider').setAttribute('aria-valuetext', `${nf.format(n)} מניות מתוך ${nf.format(held)}`);
     $('d-unit').textContent = n === 1 ? 'מניה' : 'מניות';
     renderPile(n);
     $('r-value').textContent = ils(s.value);
@@ -278,7 +282,7 @@
       : '<span class="tag real">תשואה אמיתית</span> מהעשור המסתורי';
     const fr = S.path.f[k] - 1;
     $('a-fund').textContent = fundBefore > 0 ? `הקרן המפוזרת: ${signed(fr)}${S.mode === 'real' ? ' (קבוע, הנחה)' : ' (מדומה)'} · עכשיו ${ils(S.fund)}` : 'אין עדיין כסף בקרן המפוזרת.';
-    $('a-go').textContent = last ? 'לתוצאות' : `לתור הבא: ${T.START_YEAR + k}`;
+    $('a-go').textContent = last ? 'לתוצאות' : `להחלטה של ${T.START_YEAR + k}`;
     const a = $('answer');
     a.hidden = false;
     a.classList.remove('in'); void a.offsetWidth; a.classList.add('in');
@@ -289,6 +293,7 @@
     if ($('answer').hidden) return;
     $('answer').hidden = true;
     S.t++;
+    saveGame();
     if (S.t >= 10) { endGame(); return; }
     renderTurn();
     $('t-year').focus({ preventScroll: true });
@@ -518,6 +523,31 @@
       <footer class="rc-foot">${esc(whoLine)} · RSU Buddy · משחק ללימוד, לא ייעוץ השקעות או מס</footer>`;
   }
 
+  /* ---------- שמירת משחק באמצע (בדפדפן בלבד, נמחק כשסוגרים את הלשונית) ---------- */
+  const SAVE_KEY = 'rsu-buddy-play-v1';
+  function saveGame() {
+    try {
+      sessionStorage.setItem(SAVE_KEY, JSON.stringify({ who: S.who, mode: S.mode, seed: S.seed, histStart: S.histStart, salary: S.setup.salary,
+        t: S.t, held: S.held, fund: S.fund, basis: S.basis, fractions: S.fractions, sold: S.sold, sales: S.sales }));
+    } catch (e) { /* גלישה פרטית: בלי שמירה */ }
+  }
+  function clearGame() { try { sessionStorage.removeItem(SAVE_KEY); } catch (e) { /* */ } }
+  function resumeGame() {
+    let g = null;
+    try { g = JSON.parse(sessionStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { g = null; }
+    if (!g || !Array.isArray(g.held)) return false;
+    S.who = g.who === 'mine' && hasMine() ? 'mine' : 'lara';
+    if (g.who !== S.who) return false;
+    $('salary').value = g.salary ? nf.format(g.salary) : '0';
+    S.mode = g.mode === 'real' ? 'real' : 'sim'; S.seed = g.seed; S.histStart = g.histStart;
+    S.setup = buildSetup();
+    if (S.setup.grants.length !== g.held.length) return false;
+    S.path = S.mode === 'sim' ? T.simulatedPath(T.rng(S.seed)) : T.historicalPath(S.histStart);
+    Object.assign(S, { t: g.t, held: g.held, fund: g.fund, basis: g.basis, fractions: g.fractions, sold: g.sold, sales: g.sales });
+    if (S.t >= 10) endGame(); else { show('turn'); renderTurn(); }
+    return true;
+  }
+
   /* ---------- מעברים ---------- */
   function show(id) {
     ['intro', 'turn', 'end'].forEach(s => { $(s).hidden = s !== id; });
@@ -560,6 +590,9 @@
       const v = readSalary(); $('salary').value = v ? nf.format(v) : ''; renderIntro();
     });
     $('start').addEventListener('click', startGame);
+    document.querySelectorAll('[data-act="home"], [data-act="new"]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault(); clearGame(); S.challenged = false; S.seed = null; S.histStart = null; renderIntro(); show('intro'); window.scrollTo(0, 0);
+    }));
     $('d-slider').addEventListener('input', update);
     $('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; $('d-slider').value = c.dataset.n; update(); });
     $('go').addEventListener('click', commit);
@@ -580,7 +613,7 @@
     readChallenge();
     wire();
     renderIntro();
-    show('intro');
+    if (S.challenged || !resumeGame()) show('intro');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

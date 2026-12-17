@@ -21,3 +21,19 @@ Ten turns, a live tax receipt and bracket meter for every slider position, a "th
 - Ties: "hold everything" played exactly was reported as "you beat all four rules". *Fixed:* the text now says you played exactly like that rule.
 - Rule-card copy contradicted itself for "sell everything" (sell all now + keep fruit under 228,000 ₪). *Fixed:* that card now suggests splitting the sale across two tax years, with the computed saving (about 25,000 ₪ for Lara). Also: Hebrew agreement ("הרכיב הפירותי ... לא עובר"), "in one year" instead of "in 1 years", a no-sales stats line, and a lesson-2 variant when no GOOG is left.
 - Guards: double-advance on Enter, committing twice while the answer card is open, and starting with a holding of zero shares. Focus moves to the result heading at the end.
+
+## Round 2
+
+**First-time user**
+- No running score during play: you could not tell if you were doing well until the end. *Added:* under "everything, after tax" a line with the starting value and the change so far (for example "at the start: 673,799 ₪ · +43%").
+- The rule names on the end screen ("up to the bracket top, every year") were opaque. *Added:* a "what each rule does" disclosure under the bar chart.
+- A reload in the middle of a game threw it away. *Fixed:* the game in progress is kept in `sessionStorage` (this tab only, gone when the tab closes; nothing leaves the browser) and resumes on reload. A "new game" link in the header clears it.
+
+**Senior designer**
+- The price sparkline ran right to left (following the page direction), unlike any price chart people know, including Hebrew finance sites. *Fixed:* time now runs left to right in the sparkline. The end-screen bars keep the RTL convention (names on the right, bars growing from the right).
+- The answer card's button repeated the year already in its title ("2028 ... next turn: 2028"). *Changed* to "the 2028 decision".
+
+**Senior engineer**
+- Slider had no spoken value beyond a bare number. *Added* `aria-valuetext` ("300 shares out of 950").
+- Checked: end-screen computation (1,000 replays × 5 strategies) takes about 235 ms in headless Chromium on this machine; print view shows only the rule card; resume after reload restores year, holdings and fund, verified by script.
+- Not a bug (checked): the receipt's fruit/capital bar appeared full at 0 shares in one screenshot; that was its 0.2 s width transition caught mid-way.

@@ -21,6 +21,7 @@
 <header class="top">
   <a class="brand" href="/play/" data-act="home">RSU Buddy <span>· משחק</span></a>
   <nav class="top-links" aria-label="קישורים">
+    <button type="button" class="linklike" data-act="new">משחק חדש</button>
     <button type="button" class="linklike" data-act="how">איך זה עובד</button>
     <a href="/help/">חוקי המס</a>
   </nav>
@@ -100,6 +101,7 @@
           <div><dt>קרן מפוזרת</dt><dd id="w-fund"></dd></div>
           <div class="w-total"><dt>הכל, אחרי מס <button type="button" class="why" data-why="net" aria-label="מה זה">?</button></dt><dd id="w-net"></dd></div>
         </dl>
+        <p class="w-start" id="w-start"></p>
       </article>
     </div>
 
@@ -144,6 +146,15 @@
       <p class="block-sub">אותם מחירים, אותם חוקי מס. מה היה נשאר ביד בסוף, אחרי מס.</p>
       <div class="bars" id="e-bars"></div>
       <p class="say" id="e-bars-say"></p>
+      <details class="rules-def">
+        <summary>מה כל כלל עושה</summary>
+        <dl>
+          <dt>מוכרים הכל עכשיו</dt><dd>כל המניות נמכרות ביולי 2027, והכסף נטו עובר לקרן.</dd>
+          <dt>עד סוף המדרגה, כל שנה</dt><dd>בכל שנה מוכרים רק עד שהרכיב הפירותי (ועוד המשכורת) מגיע לסוף מדרגת 20%, או לסוף המדרגה הנוכחית אם המשכורת כבר מעליה.</dd>
+          <dt>פורסים שווה על 5 שנים</dt><dd>חמישית מהמניות בכל שנה, 2027–2031.</dd>
+          <dt>מחזיקים הכל</dt><dd>לא מוכרים כלום עד הסוף. בינואר 2037 הכל נמכר במכה אחת, כמו אצל כולם.</dd>
+        </dl>
+      </details>
     </section>
 
     <section class="block" aria-labelledby="e2-h">
