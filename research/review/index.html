@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSU Buddy morning review</title>
+<meta name="claude:search" content="A one-page review comparing three prototype directions for an RSU tax-planning web app against the current site. It gives a recommendation, desktop and phone screenshots of each prototype, strengths and weaknesses, a side-by-side table, ideas to combine, caveats and five open decisions. Reads like a newspaper graphics-desk report.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff4f0,#271e1a);--ink:light-dark(#1a1817,#f3ebe6);--mute:light-dark(#5b524e,#b9aca5);--teal:light-dark(#0d7680,#4fc1cb);--claret:light-dark(#990f3d,#ff7ea6);--line:light-dark(#e9c3b8,#4a3a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+main{max-width:1240px;margin:0 auto;padding:0 20px 64px}
+header.top{padding:40px 0 8px;border-bottom:3px solid var(--ink)}
+h1{font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:6px 0 14px;max-width:22ch}
+h2{font-weight:800;font-size:28px;line-height:1.1;margin:48px 0 12px}
+h3{font-weight:800;font-size:22px;margin:0 0 4px}
+p{max-width:70ch}
+.meta{color:var(--mute);font-size:14px;margin:0}
+.rec{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;margin-top:24px;align-items:start}
+.rec p{font-size:18px;margin:0 0 12px}
+.rec b{color:var(--teal)}
+.scores{display:grid;gap:10px}
+.score{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.score .bar{height:22px;background:var(--line);border-radius:2px;position:relative}
+.score .bar i{position:absolute;inset:0 auto 0 0;background:var(--teal);border-radius:2px}
+.score.k .bar i{background:var(--claret)}
+.scroll{overflow-x:auto;display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.scroll a{flex:none;color:var(--ink);font-weight:600;font-size:14px;text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:3px}
+.scroll a:hover,.scroll a:focus-visible{border-color:var(--ink)}
+@media(max-width:900px){.scroll{position:static}.rec{grid-template-columns:1fr}}
+.alt{border-top:2px solid var(--ink);padding-top:20px;margin-top:40px}
+.alt .tag{color:var(--claret);font-weight:600;font-size:14px}
+.promise{font-size:19px;font-weight:600;margin:6px 0 14px}
+.shots{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(0,1fr);gap:14px;margin:14px 0}
+.shots.three{grid-template-columns:minmax(0,2.5fr) minmax(0,2.5fr) minmax(0,1fr)}
+figure{margin:0}figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:3px;background:#fff}
+figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+@media(max-width:760px){.shots,.shots.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.shots figure:first-child{grid-column:1/-1}}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+.facts div{border-top:1px solid var(--line);padding-top:8px}
+.facts h4{margin:0 0 4px;font-size:14px;color:var(--teal);font-weight:800}
+.facts div.weak h4{color:var(--claret)}
+.facts p{margin:0;font-size:15.5px}
+@media(max-width:700px){.facts{grid-template-columns:1fr}}
+code{font-size:14px;background:var(--card);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card)}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+thead th{font-weight:800;border-bottom:2px solid var(--ink)}
+tbody th{font-weight:600;color:var(--mute);width:15%}
+td.best{color:var(--teal);font-weight:600}
+ul.tight{padding-left:20px;max-width:80ch}ul.tight li{margin:6px 0}
+ol.dec{padding-left:0;list-style:none;counter-reset:d;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+ol.dec li{counter-increment:d;background:var(--card);border-top:4px solid var(--claret);padding:12px 14px;font-size:15px}
+ol.dec li::before{content:counter(d);display:block;font-weight:800;font-size:28px;color:var(--claret);line-height:1}
+ol.dec b{display:block;margin:4px 0}
+a{color:var(--teal)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack th,.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;width:auto}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack tbody th{padding-inline-start:0;color:var(--ink);font-weight:800}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<header class="top">
+  <p class="meta">RSU Buddy · Morning review · 18 Dec 2026</p>
+  <h1>Build “My plan” as the product, with the story in front of it</h1>
+  <p class="meta">Read-only review of branches alt-a (0074740), alt-b (bcc3a1a) and alt-c (cb97202). I re-ran each in headless Chromium at 1440×900 and iPhone 13 size, ran its main journey, and checked for page errors and network calls. Screenshots were taken by me tonight unless marked “from the branch”.</p>
+</header>
+
+<nav class="scroll" aria-label="Sections"><a href="#rec">Recommendation</a><a href="#alt-a">A · My plan</a><a href="#alt-b">B · The story</a><a href="#alt-c">C · Ten years</a><a href="#compare">Side by side</a><a href="#combine">Combine</a><a href="#caveats">Caveats</a><a href="#decide">Decisions</a></nav>
+
+<section id="rec" class="rec">
+  <div>
+    <p><b>Build A, “My plan”, as the product.</b> It is the only one that answers “what do I sell, when, from which grants, and what does it cost” for your own lots on one screen. It also has the only test suite: 10 engine checks pass, and its tax is within 39 ₪ of the live calculator.</p>
+    <p><b>Put B’s guess-then-reveal opening and its seven chapters in front of it</b> as the learning layer, because that is what delivers your ambition: people leave understanding, not just holding a number.</p>
+    <p><b>Keep C as an optional side door for sharing.</b> Its rule card and “challenge a colleague” link are the best referral mechanics of the three. Do that only after its assumptions match A’s.</p>
+  </div>
+  <figure><img src="img/a-desk-plan.jpg" alt="The recommended direction: My plan, one column per year with bars and bracket meters"><figcaption>The recommended core: A’s plan band (from the branch)</figcaption></figure>
+</section>
+
+<section id="alt-a" class="alt">
+  <span class="tag">A · Bold</span>
+  <h3>התוכנית שלי · My plan</h3>
+  <p class="promise">All your lots and a 10-year selling plan on one screen. Change any year and see net cash, tax, that year’s brackets, how much stays in one stock, and a simulated range.</p>
+  <p class="meta">Open: <code>git checkout alt-a &amp;&amp; python3 -m http.server 8000</code> → <code>http://localhost:8000/plan/</code> (also linked from the home page on that branch)</p>
+  <div class="shots three">
+    <figure><img src="img/a-desk.jpg" alt="Desktop first view of My plan: net after tax per plan and every lot split into fruit and capital" loading="lazy"><figcaption>Desktop, first view</figcaption></figure>
+    <figure><img src="img/a-desk-plan.jpg" alt="Desktop plan band: one column per year with bars, bracket meters and a year detail" loading="lazy"><figcaption>Desktop, the plan band (from the branch)</figcaption></figure>
+    <figure><img src="img/a-phone.jpg" alt="Phone first view of My plan" loading="lazy"><figcaption>Phone</figcaption></figure>
+  </div>
+  <div class="facts">
+    <div><h4>Verified tonight</h4><p>It opens on Lara: 713,395 ₪ net (spread over 5 years) vs. 673,799 ₪ all in 2027. The presets change the headline (691,575 ₪ no-surtax; 356,680 ₪ for half). A 480k salary until 2030 gives 657,015 ₪ and the tip “salary years tax the fruit up to 35%”. The + button and data dialog work. <code>engine.test.js</code>: 10 passed. No errors, no sideways scroll, no requests to other hosts.</p></div>
+    <div><h4>Strongest point</h4><p>A real decision instrument: a bracket meter for every year, the lots used named, and “worth knowing” tips computed from your own plan.</p></div>
+    <div class="weak"><h4>Biggest weakness</h4><p>Still a tool: you learn “why” only through “?” popovers. The presets don’t plan around salary years; the tip tells you to move shares yourself. Every year is priced at today’s price.</p></div>
+    <div><h4>To become real</h4><p>One shared engine for the site (this one is tested), a salary-aware preset, an accountant’s check of the national-insurance upper-bound assumption, and testing on a real phone and in Safari.</p></div>
+  </div>
+</section>
+
+<section id="alt-b" class="alt">
+  <span class="tag">B · Radical</span>
+  <h3>הסיפור של המניות שלכם · The story of your shares</h3>
+  <p class="promise">Seven short chapters, one live figure each. Leave understanding why your shares are worth what they are after tax, then see three sensible options in your own numbers.</p>
+  <p class="meta">Open: <code>git checkout alt-b &amp;&amp; python3 -m http.server 8000</code> → <code>http://localhost:8000/story/</code></p>
+  <div class="shots three">
+    <figure><img src="img/b-desk.jpg" alt="Desktop opening of the story: a headline question and a guess slider" loading="lazy"><figcaption>Desktop, the opening guess</figcaption></figure>
+    <figure><img src="img/b-desk-decision.jpg" alt="Desktop chapter 7: three options, the conclusion that total tax is nearly equal, and questions for an accountant" loading="lazy"><figcaption>Desktop, chapter 7 and accountant questions</figcaption></figure>
+    <figure><img src="img/b-phone.jpg" alt="Phone chapter 3: the tax bracket staircase with a slider" loading="lazy"><figcaption>Phone, chapter 3</figcaption></figure>
+  </div>
+  <div class="facts">
+    <div><h4>Verified tonight</h4><p>The guess reveals 673,799 ₪ (74%) for selling all at once vs. 713,395 ₪ (78%) spread out, matching A. Chapter 7 concludes that total tax is almost the same in all three options (1,524 ₪ apart for Lara), so the real choice is between ranges. Six questions for an accountant follow. No errors, no requests to other hosts.</p></div>
+    <div><h4>Strongest point</h4><p>The only one that teaches. The text checks itself against the reader’s own numbers: chapter 5 was rewritten for salaries above the 20% bracket.</p></div>
+    <div class="weak"><h4>Biggest weakness</h4><p>Long (8 A4 pages printed, per the branch). The decision is three coarse options, not a year-by-year plan, and there are no engine tests.</p></div>
+    <div><h4>To become real</h4><p>Your editorial pass, an accountant’s read of each chapter, a short path for returning visitors, and a hand-off from chapter 7 into A’s plan.</p></div>
+  </div>
+</section>
+
+<section id="alt-c" class="alt">
+  <span class="tag">C · Wild card</span>
+  <h3>עשר שנים בעשר דקות · Ten years in ten minutes</h3>
+  <p class="promise">Live ten years with your GOOG shares in about five minutes, one decision a year. Leave knowing whether your instinct was skill or luck, and which rule you actually follow.</p>
+  <p class="meta">Open: <code>git checkout alt-c &amp;&amp; python3 -m http.server 8000</code> → <code>http://localhost:8000/play/</code></p>
+  <div class="shots three">
+    <figure><img src="img/c-desk.jpg" alt="Desktop start screen of the game: choose Lara or my shares, simulated or a mystery real decade" loading="lazy"><figcaption>Desktop, start</figcaption></figure>
+    <figure><img src="img/c-desk-end.jpg" alt="Desktop end screen: result against four rules on the same decade, then 1,000 replays" loading="lazy"><figcaption>Desktop, end of a scripted game</figcaption></figure>
+    <figure><img src="img/c-phone.jpg" alt="Phone turn screen: year 2027, price, a slider for shares to sell and quick chips" loading="lazy"><figcaption>Phone, one turn</figcaption></figure>
+  </div>
+  <div class="facts">
+    <div><h4>Verified tonight</h4><p>A scripted 10-turn game reaches the end screen at both sizes. It shows the result against four rules on the same decade, 1,000 replays, lessons and a rule card. In my run the card read “steady drip, about 40 shares a year”. No errors; same-origin requests only.</p></div>
+    <div><h4>Strongest point</h4><p>The most memorable and shareable. The replay makes skill versus luck concrete, the rule card works as a commitment device, and the challenge link carries only a decade number.</p></div>
+    <div class="weak"><h4>Biggest weakness</h4><p>Furthest from a real tax plan: no cash needs, no new vesting, a constant salary. It assumes an 8% expected return vs. 9.75% in A and B. The rule card says “every January” while the model sells in July (<code>play/engine.js:28</code>).</p></div>
+    <div><h4>To become real</h4><p>A’s assumptions, cash needs and vesting for present employees, the January/July fix, and playtesting with a few real people.</p></div>
+  </div>
+</section>
+
+<section id="compare">
+  <h2>Side by side, including today’s site</h2>
+  <div class="shots" style="grid-template-columns:minmax(0,2.5fr) minmax(0,1fr)">
+    <figure><img src="img/cur-desk.jpg" alt="Current site calculator on desktop, with tour and consent already dismissed" loading="lazy"><figcaption>Current site 0.5.2: the calculator, after the consent box and tour (the blank square at bottom left is the invisible help button)</figcaption></figure>
+    <figure><img src="img/cur-phone.jpg" alt="Current site future tool on phone showing a works-best-on-computer notice" loading="lazy"><figcaption>Current site on a phone: “works best on a computer”</figcaption></figure>
+  </div>
+  <table class="stack">
+    <thead><tr><th></th><th>Current site</th><th>A · My plan</th><th>B · The story</th><th>C · Ten years</th></tr></thead>
+    <tbody>
+      <tr><th>Core idea</th><td>Three tools in three steps</td><td>One living plan</td><td>Learn first, decide last</td><td>Live the decision</td></tr>
+      <tr><th>Opens on</th><td>Consent checkbox, then a 5-step tour, then a tool</td><td class="best">Lara’s plan, net figure in the first view</td><td>A question and a guess slider</td><td>Start screen, Lara or my shares</td></tr>
+      <tr><th>Before a useful number</th><td>0 inputs, 2 dismissals</td><td class="best">0</td><td>1 click</td><td>~10 decisions for the result</td></tr>
+      <tr><th>Main output</th><td>Sale breakdown; A4 report of 6 ways</td><td class="best">Year-by-year plan, 1-page print</td><td>3 options, accountant questions, summary</td><td>Rule card and yearly checklist</td></tr>
+      <tr><th>Teaches why</th><td>Help page, 4th tab (~1,700 words)</td><td>“?” popovers and computed tips</td><td class="best">Every chapter</td><td>By experience and 3 computed lessons</td></tr>
+      <tr><th>Phone</th><td>Report is a shrunken A4; shares column hidden</td><td>Year cards, no sideways scroll</td><td class="best">Native vertical read</td><td>Portrait-first, sticky action</td></tr>
+      <tr><th>Network</th><td>Google Analytics loads</td><td>Own origin only, no GA</td><td>Own origin only, no GA</td><td>Own origin only, no GA</td></tr>
+      <tr><th>Tests</th><td>None</td><td class="best">10 engine checks, pass</td><td>None</td><td>None (scripted plays)</td></tr>
+      <tr><th>Rounds</th><td>–</td><td>4</td><td>5</td><td>4</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="combine">
+  <h2>Ideas worth combining</h2>
+  <ul class="tight">
+    <li><b>B’s opening as the front door.</b> “How much of 909,150 ₪ is really yours?” with a guess is the best first ten seconds of any version.</li>
+    <li><b>C’s rule card as A’s export.</b> A one-sentence selling policy and a yearly checklist is a better takeaway than a table.</li>
+    <li><b>C’s “challenge a colleague” link plus a quiet “talk it through with Amir”</b> (mailto, nothing filled in) everywhere. These are the referral and thank-you paths your ambition asks for.</li>
+    <li><b>A’s computed tips plus B’s self-checking text:</b> copy that is always true for this reader.</li>
+    <li><b>One engine:</b> A’s tested <code>engine.js</code> in place of today’s three copies of the tax parameters and B’s and C’s engines.</li>
+    <li><b>C’s “mystery real decade”</b> (real GOOG returns) as a figure in B’s chapter 6.</li>
+    <li><b>One time-axis convention.</b> B and C run time left to right; A’s concentration chart runs right to left.</li>
+  </ul>
+</section>
+
+<section id="caveats">
+  <h2>Assumptions, gaps and what I couldn’t verify</h2>
+  <ul class="tight">
+    <li><b>Assumptions:</b> Lara (a leaver) is the default everywhere. Tax rules are 2026’s, with national insurance at its full possible rate (an upper estimate, as on the live site). All futures are simulated and labelled. The previews drop Google Analytics: stricter than the live site, but you’d lose usage stats.</li>
+    <li><b>Doesn’t work or isn’t there yet:</b> the seven live bugs in today’s site (see BRIEF.md) are unfixed, because that was out of scope and the live site was untouched. A doesn’t plan around salary years by itself. B has no tests. C has the January/July mismatch and different market assumptions.</li>
+    <li><b>Not verified:</b> real phones, Safari and Firefox (headless Chromium only, as each branch also says). Print layouts (I relied on the branches’ notes). Real trustee export formats. Any real-user reaction: no feedback was gathered.</li>
+    <li><b>Process:</b> nothing merged or deployed. The research files live on <code>claude/project-thread-wqibhv</code>, not a branch called <code>research</code>.</li>
+  </ul>
+</section>
+
+<section id="decide">
+  <h2>Five decisions for you</h2>
+  <ol class="dec">
+    <li><b>Direction</b>A as the core with B’s learning layer in front (recommended), or one alternative on its own?</li>
+    <li><b>Analytics</b>Keep Google Analytics on the new pages like the live site, or go analytics-free like the previews?</li>
+    <li><b>The game</b>Keep C as a shareable side door once its assumptions match A’s, or drop it?</li>
+    <li><b>Contact path</b>How visible should “talk it through with me” be: an email in the footer, or a short consultation page? This also affects the “not advice” wording.</li>
+    <li><b>Live site now</b>Fix its seven bugs in a small separate PR while the new direction is built?</li>
+  </ol>
+</section>
+</main>
+</body>
+</html>
