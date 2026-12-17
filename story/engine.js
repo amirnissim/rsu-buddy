@@ -231,7 +231,7 @@
    */
   function runPolicy(h, fut, plan, opts = {}) {
     const years = opts.years || fut.years, nPaths = opts.paths || fut.paths;
-    const out = { end: [], googShare5: [], tax: [], short: 0 };
+    const out = { end: [], googShare5: [], tax: [], deferred: [], short: 0 };
     for (let p = 0; p < nPaths; p++) {
       const left = h.grants.map(g => g.shares);
       let fund = 0, basis = 0, taxPaid = 0, short = false, googAt5 = 0;
@@ -254,18 +254,20 @@
         if (t === 5) { const gv = left.reduce((a, x) => a + x, 0) * P; googAt5 = gv + fund > 0 ? gv / (gv + fund) : 0; }
       }
       const hp = Object.assign({}, h, { price: h.price * fut.g[p][years] });
-      let googNet = 0;
+      let googNet = 0, deferred = 0;
       if (left.reduce((a, x) => a + x, 0) > 1e-6) {
         const hl = Object.assign({}, hp, { grants: h.grants.map((g, k) => Object.assign({}, g, { shares: left[k] })) });
-        googNet = planEqual(hl, 3, 2026 + years + 1).total.net;
+        const fin = planEqual(hl, 3, 2026 + years + 1).total;
+        googNet = fin.net; deferred = fin.tax;
       }
+      out.deferred.push(deferred);
       out.end.push(googNet + fund - TAX.capitalRate * pos(fund - basis)); out.googShare5.push(googAt5); out.tax.push(taxPaid);
       if (short) out.short++;
     }
     const s = a => a.slice().sort((x, y) => x - y);
     const e = s(out.end), c = s(out.googShare5), tx = s(out.tax);
     return { p10: quantile(e, 0.1), p25: quantile(e, 0.25), p50: quantile(e, 0.5), p75: quantile(e, 0.75), p90: quantile(e, 0.9),
-             googShare5: quantile(c, 0.5), taxMedian: quantile(tx, 0.5), shortRate: out.short / nPaths, paths: nPaths };
+             googShare5: quantile(c, 0.5), taxMedian: quantile(tx, 0.5), deferredMedian: quantile(s(out.deferred), 0.5), shortRate: out.short / nPaths, paths: nPaths };
   }
   /** One future where nothing moves: today's price and a flat fund, to show a plan at today's numbers. */
   function flatFuture(years = 10) { const one = Array(years + 1).fill(1); return { g: [one], f: [one], years, paths: 1 }; }

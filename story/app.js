@@ -62,11 +62,32 @@
   }
   function bind(k, html) { $$(`[data-k="${k}"]`).forEach(el => { el.innerHTML = html; }); }
 
+  /* Numbers with a percent sign inside Hebrew text: isolate them so "10%" never shows as "%10". */
+  const PCT_RE = /(\d[\d,.]*%)/;
+  function bidiFix(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+      n.parentNode.closest('svg, script, style, .bd, textarea') || !PCT_RE.test(n.nodeValue) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(n => {
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split(PCT_RE).forEach((part, i) => {
+        if (!part) return;
+        if (i % 2) { const b = document.createElement('span'); b.className = 'bd'; b.dir = 'ltr'; b.textContent = part; frag.appendChild(b); }
+        else frag.appendChild(document.createTextNode(part));
+      });
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+  new MutationObserver(muts => { muts.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && !n.closest('svg')) bidiFix(n); else if (n.nodeType === 3 && n.parentNode && !n.parentNode.closest('svg, .bd')) bidiFix(n.parentNode); })); })
+    .observe(document.querySelector('main'), { childList: true, subtree: true });
+  bidiFix(document.querySelector('main'));
+
   /* ---------------- tiny SVG helpers ---------------- */
   function svgEl(w, h) { return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="${NS}" role="img">`; }
-  const T = (x, y, txt, o = {}) => `<text x="${x}" y="${y}" font-size="${o.size || 12}" fill="${o.fill || '#4d473d'}" text-anchor="${o.anchor || 'middle'}" font-weight="${o.weight || 400}" direction="${o.dir || 'ltr'}"${o.halo ? ' stroke="#fffdf8" stroke-width="3.5" paint-order="stroke"' : ''}>${txt}</text>`;
+  /* o.anchor is visual: 'start' = the text's left edge sits at x, 'end' = its right edge does (also for RTL text). */
+  const T = (x, y, txt, o = {}) => `<text x="${x}" y="${y}" font-size="${o.size || 12}" fill="${o.fill || '#4d473d'}" text-anchor="${o.dir === 'rtl' && o.anchor !== 'middle' && o.anchor ? (o.anchor === 'start' ? 'end' : 'start') : (o.anchor || 'middle')}" font-weight="${o.weight || 400}" direction="${o.dir || 'ltr'}"${o.halo ? ' stroke="#fffdf8" stroke-width="3.5" paint-order="stroke"' : ''}>${txt}</text>`;
   const widthOf = el => Math.max(280, Math.round(el.clientWidth || 600));
-  const HATCH = (id, a, b) => `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${b}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${a}" stroke-width="2.5"/></pattern>`;
+  const HATCH = (id, a, b) => `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${b || 'none'}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${a}" stroke-width="2.5"/></pattern>`;
   const C = { fruit: '#c99a22', capital: '#35649f', tax: '#9f3428', fund: '#00897b', ink: '#1f1c17', ink2: '#4d473d', ink3: '#7a7264', rule: '#d9d0bd', rule2: '#e8e1d2', salary: '#a59c8a', paper: '#f7f3ea', card: '#fffdf8', band: '#cfc6b4', band2: '#b3a990' };
 
   /* ======================================================================
@@ -98,17 +119,18 @@
     if ($('#guessReveal').hidden) return;
     const one = E.planEqual(H, 1).total, best = BEST.best;
     const el = $('#guessChart'), Wd = widthOf(el), Hh = 128, x0 = 8, x1 = Wd - 8;
-    const x = v => x0 + (x1 - x0) * v / V;
     let s = svgEl(Wd, Hh);
+    const xr = v => x1 - (x1 - x0) * v / V;   // right to left, like the text
     const row = (y, net, label, col) => {
-      s += `<rect x="${x0}" y="${y}" width="${x(net) - x0}" height="18" fill="${col}" rx="2"/>`;
-      s += `<rect x="${x(net) + 2}" y="${y}" width="${Math.max(0, x1 - x(net) - 2)}" height="18" fill="${C.tax}" opacity=".85" rx="2"/>`;
-      s += T(x1 - 4, y - 5, label, { anchor: 'end', dir: 'rtl', size: 12.5, fill: C.ink, weight: 600 });
-      s += T(x0 + 4, y + 13, PCT(net / V), { anchor: 'start', size: 12, fill: '#fff', weight: 700 });
+      s += `<rect x="${xr(net)}" y="${y}" width="${x1 - xr(net)}" height="18" fill="${col}" rx="2"/>`;
+      s += `<rect x="${x0}" y="${y}" width="${Math.max(0, xr(net) - x0 - 2)}" height="18" fill="${C.tax}" opacity=".85" rx="2"/>`;
+      s += T(x1, y - 5, label, { anchor: 'end', dir: 'rtl', size: 12.5, fill: C.ink, weight: 600 });
+      s += T(x1 - 4, y + 13, PCT(net / V), { anchor: 'end', size: 12, fill: '#fff', weight: 700 });
+      s += T(x0 + 4, y + 13, 'מס ' + PCT(1 - net / V), { anchor: 'start', dir: 'rtl', size: 11.5, fill: '#fff', weight: 600 });
     };
     row(22, one.net, `מוכרים הכל בבת אחת: ${ILS(one.net)} נטו`, C.ink);
     row(72, best.total.net, `מפזרים על ${best.N} שנים: ${ILS(best.total.net)} נטו`, C.ink);
-    const gx = x(g * V);
+    const gx = xr(g * V);
     s += `<line x1="${gx}" x2="${gx}" y1="12" y2="${Hh - 18}" stroke="${C.fruit}" stroke-width="2.5" stroke-dasharray="5 3"/>`;
     s += T(gx, Hh - 4, `הניחוש: ${Math.round(g * 100)}%`, { size: 12, fill: C.ink, weight: 700, dir: 'rtl', halo: true });
     s += '</svg>';
@@ -237,27 +259,26 @@
     $('#fruit3Out').textContent = ILS(c.fruit3);
     const L = c.sal3, F = c.fruit3, cc = E.creditCovered(H.points);
     const xMax = Math.max(330000, (L + F) * 1.12, 250000);
-    const Wd = widthOf(el), Hh = 220, x0 = 34, x1 = Wd - 6, y0 = 22, y1 = Hh - 26;
-    const x = v => x0 + (x1 - x0) * Math.min(v, xMax) / xMax, y = r => y1 - (y1 - y0) * r / 0.5;
-    let s = svgEl(Wd, Hh) + `<defs>${HATCH('h3', '#b8ad97', '#f3eee2')}</defs>`;
-    [0.1, 0.2, 0.3, 0.4, 0.5].forEach(r => { s += `<line x1="${x0}" x2="${x1}" y1="${y(r)}" y2="${y(r)}" stroke="${C.rule2}"/>` + T(x0 - 5, y(r) + 4, r * 100 + '%', { anchor: 'end', size: 10.5, fill: C.ink3 }); });
+    const Wd = widthOf(el), Hh = 220, x0 = 6, x1 = Wd - 34, y0 = 22, y1 = Hh - 26;
+    const x = v => x1 - (x1 - x0) * Math.min(v, xMax) / xMax, y = r => y1 - (y1 - y0) * r / 0.5;   // income grows right to left
+    let s = svgEl(Wd, Hh) + `<defs>${HATCH('h3', '#7a7264', '')}</defs>`;
+    [0.1, 0.2, 0.3, 0.4, 0.5].forEach(r => { s += `<line x1="${x0}" x2="${x1}" y1="${y(r)}" y2="${y(r)}" stroke="${C.rule2}"/>` + T(x1 + 5, y(r) + 4, r * 100 + '%', { anchor: 'start', size: 10.5, fill: C.ink3 }); });
+    const box = (u, v, rate, fill, op = 1) => { if (v > u) s += `<rect x="${x(v) + 1}" y="${y(rate)}" width="${Math.max(0, x(u) - x(v) - 1)}" height="${y1 - y(rate)}" fill="${fill}" opacity="${op}"/>`; };
     let lo = 0;
     for (const [hi, rate] of E.TAX.brackets) {
       const a = lo, b = Math.min(hi, xMax);
       if (a >= xMax) break;
-      s += `<rect x="${x(a)}" y="${y(rate)}" width="${x(b) - x(a) - 1}" height="${y1 - y(rate)}" fill="#efe9dc"/>`;
-      const seg = (p, q, fill, op = 1) => { const u = Math.max(a, p), v = Math.min(b, q); if (v > u) s += `<rect x="${x(u)}" y="${y(rate)}" width="${Math.max(0, x(v) - x(u) - 1)}" height="${y1 - y(rate)}" fill="${fill}" opacity="${op}"/>`; };
-      seg(0, L, C.salary); seg(L, L + F, C.fruit);
-      seg(0, Math.min(cc, Infinity), 'url(#h3)', 0.85);
+      box(a, b, rate, '#efe9dc');
+      const seg = (p, q, fill, op) => box(Math.max(a, p), Math.min(b, q), rate, fill, op);
+      seg(0, L, C.salary); seg(L, L + F, C.fruit); seg(0, cc, 'url(#h3)', 0.55);
       s += T((x(a) + x(b)) / 2, y(rate) - 5, Math.round(rate * 100) + '%', { size: 11.5, fill: C.ink, weight: 700 });
       lo = hi;
     }
-    // x axis
     const step = xMax > 600000 ? 200000 : xMax > 300000 ? 100000 : 50000;
     for (let v = 0; v <= xMax; v += step) s += T(x(v), y1 + 15, AX(v), { size: 10.5, fill: C.ink3 });
     s += `<line x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}" stroke="${C.ink3}"/>`;
-    if (L + F > xMax) s += T(x1 - 2, y0, '←', { size: 14, fill: C.ink });
-    s += T(x0 + 4, y(0.5) + 2, 'הכנסה מעבודה בשנה, ₪', { anchor: 'start', size: 10.5, fill: C.ink3, dir: 'rtl' });
+    if (L + F > xMax) s += T(x0 + 2, y0, '←', { size: 14, fill: C.ink });
+    s += T(x1, 10, '← הכנסה מעבודה בשנה, ₪', { anchor: 'end', size: 10.5, fill: C.ink3, dir: 'rtl' });
     s += '</svg>';
     el.innerHTML = s;
     const it = E.incomeTax(L + F, H.points) - E.incomeTax(L, H.points), ni = E.TAX.niRate * Math.min(F, E.TAX.niYearCap);
@@ -362,7 +383,12 @@
     }
     let back = null;
     for (let ym = worst.to; ym <= M.END; ym = E.addMonths(ym, 1)) if (M.priceAt(ym) >= worst.peak) { back = ym; break; }
-    DRAW = Object.assign(worst, { back });
+    // realized volatility of monthly closes, for an honest cross-check of the 34% implied figure
+    const r = []; let prev = M.priceAt(M.START);
+    for (let ym = E.addMonths(M.START, 1); ym <= M.END; ym = E.addMonths(ym, 1)) { const p = M.priceAt(ym); r.push(Math.log(p / prev)); prev = p; }
+    const mean = r.reduce((a, b) => a + b, 0) / r.length;
+    const vol = Math.sqrt(r.reduce((a, b) => a + (b - mean) ** 2, 0) / (r.length - 1) * 12);
+    DRAW = Object.assign(worst, { back, vol });
     return DRAW;
   }
   function fanStats(k) {
@@ -407,6 +433,7 @@
       `<div><b>${PCT(e.below)}</b>הסיכוי לסיים מתחת לשווי של היום</div>`;
     const dd = drawdown();
     bind('ch6History', `לפי מחירי סוף החודש, המניה ירדה ב-${PCT(dd.d)} מ${monthName(dd.from)} עד ${monthName(dd.to)}${dd.back ? `, ולקח לה עד ${monthName(dd.back)} לחזור לשיא` : ''}.`);
+    bind('ch6Vol', `לשם השוואה, התנודתיות בפועל של מחירי סוף החודש מאז 2004 הייתה כ-${PCT(dd.vol)} בשנה.`);
     const a = fanStats(1)[yrs], z = fanStats(0)[yrs];
     bind('ch6After', `${isLara() ? 'אם לארה משאירה' : 'אם משאירים'} הכל במניה, העתיד האמצעי מגיע בעוד 10 שנים ל-${KM(a.p50)}, אבל בעתיד הרע מבין 10 רק ${KM(a.p10)}. אם הכל עובר לקרן עולמית: ${KM(z.p50)} באמצע ו-${KM(z.p10)} בעתיד הרע. ` +
       `כאן כל השווי מתחיל מאותו סכום נטו (${ILS(base)}, אחרי מס על מכירה מפוזרת), ובלי מס על רווחים עתידיים. זו הדמיה לפי הנחות השוק, לא תחזית.`);
@@ -452,7 +479,8 @@
           `<p class="note" style="margin:2px 0 0">אמצע: <b>${KM(r.p50)}</b> · רע מבין 10: ${KM(r.p10)} · טוב מבין 10: ${KM(r.p90)}${r.shortRate > 0.005 ? ` · ב-${PCT(r.shortRate)} מהעתידים הכסף לא מספיק להוצאות` : ''}</p>`;
       }
       return `<div class="opt"><h4>${d.title}</h4><p class="what">${d.what}</p>` +
-        `<dl><dt>מס על המכירות, במחיר של היום</dt><dd>${ILS(d.flat.taxMedian)}</dd>` +
+        `<dl><dt>מס על המכירות בתוכנית</dt><dd>${ILS(d.flat.taxMedian)}</dd>` +
+        (d.flat.deferredMedian > 1 ? `<dt>ועוד מס כשיימכר מה שנשאר</dt><dd>${ILS(d.flat.deferredMedian)}</dd>` : '') +
         `<dt>החלק במניה אחרי 5 שנים</dt><dd>${hasSim ? PCT(d.sim.googShare5) : '…'}</dd></dl>` +
         `<div class="range"><p class="note" style="margin:6px 0 0">בעוד 10 שנים, נטו <span class="sim">מדומה</span></p>${range}</div>` +
         `<p class="good">${d.good}</p></div>`;
@@ -478,7 +506,7 @@
     L.push(`רכיב פירותי כולל: ${ILS(E.fruitTotal(H))}. ${young.length ? `עוד לא עברו 24 חודשים: ${young.map(x => x.label).join(', ')}.` : 'כל ההענקות כבר במסלול ההוני.'}`);
     L.push(`סף מס יסף: עד כ-${KM(Math.max(0, E.TAX.surtaxThreshold - H.labor))} מכירה ברוטו בשנה${H.labor ? ', עם המשכורת' : ''}.`);
     L.push(`צורך בכסף: ${ILS(+s.need1 || 0)} ב-2027, ו-${ILS(+s.needLater || 0)} בכל שנה אחרי כן.`);
-    (st.ch.opts || []).forEach(d => { L.push(`${d.title}: מס ${ILS(d.flat.taxMedian)} במחיר של היום${d.sim ? `; בעוד 10 שנים נטו כ-${KM(d.sim.p50)} באמצע (${KM(d.sim.p10)} עד ${KM(d.sim.p90)}, מדומה)` : ''}.`); });
+    (st.ch.opts || []).forEach(d => { L.push(`${d.title}: מס ${ILS(d.flat.taxMedian + d.flat.deferredMedian)} במחיר של היום (כולל מה שנשאר)${d.sim ? `; בעוד 10 שנים נטו כ-${KM(d.sim.p50)} באמצע (${KM(d.sim.p10)} עד ${KM(d.sim.p90)}, מדומה)` : ''}.`); });
     L.push('חוקי המס של 2026. מידע וחישובים בלבד, לא ייעוץ. RSU Buddy, "הסיפור של המניות שלכם".');
     return L;
   }

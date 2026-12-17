@@ -29,6 +29,7 @@
   --col: 640px;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 500 19px/1.75 var(--serif); -webkit-text-size-adjust: 100%; }
 a { color: var(--ink); text-decoration-color: var(--fruit); text-underline-offset: 3px; }
