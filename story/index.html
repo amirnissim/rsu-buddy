@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>הסיפור של המניות שלכם · RSU Buddy</title>
+<meta name="description" content="סיפור אינטראקטיבי בשבעה פרקים על מניות גוגל בסעיף 102: מה כל מניה שווה אחרי מס, למה התזמון חשוב, ואיך מחליטים מה לעשות. החישוב רץ בדפדפן בלבד.">
+<meta name="theme-color" content="#f7f3ea">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="story.css">
+</head>
+<body>
+<a class="skip" href="#ch1">דילוג לפרק הראשון</a>
+
+<header class="mast" id="mast">
+  <div class="mast-in">
+    <a class="mast-title" href="#top">הסיפור של המניות <span class="mast-who" data-k="whoseShort">של לארה</span></a>
+    <p class="mast-sum" aria-live="polite"><span data-k="mastGross">909,150 ₪</span> ברוטו <span class="dot">·</span> כ-<b data-k="mastNet">713,400 ₪</b> נטו</p>
+    <div class="switch" role="group" aria-label="של מי המספרים">
+      <button type="button" data-mode="lara" aria-pressed="true">לארה</button>
+      <button type="button" data-mode="mine" aria-pressed="false">המספרים שלי</button>
+    </div>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+</header>
+
+<main id="top">
+
+<!-- ============ פתיחה ============ -->
+<section class="opening">
+  <p class="kicker">RSU Buddy <span>·</span> סיפור אינטראקטיבי <span>·</span> דצמבר 2026</p>
+  <h1 data-k="headline">לארה מחזיקה 950 מניות של גוגל, בשווי 909,150 ₪. כמה מזה באמת שלה?</h1>
+  <p class="stand">שבעה פרקים קצרים על מניות בסעיף 102: מה כל מניה שווה אחרי מס, למה התזמון חשוב, ואיך מחליטים מה לעשות עם השאר. כל גרף כאן חי: אפשר להזיז, לגעת ולבדוק.</p>
+  <p class="byline" data-k="byline">מתחילים עם <a href="/lara/">לארה ברין</a>, דמות בדויה שעבדה בגוגל 11 שנים ועזבה במרץ 2026. בכל רגע אפשר לעבור למספרים שלכם בכפתור שלמעלה. הם נשמרים רק בדפדפן הזה ולא נשלחים לשום מקום.</p>
+
+  <figure class="fig guess" id="guess">
+    <figcaption class="fig-q">נחשו: איזה חלק מהשווי יישאר ביד אחרי כל המסים?</figcaption>
+    <div class="guess-row">
+      <input type="range" id="guessIn" min="50" max="100" step="1" value="85" aria-label="הניחוש שלכם באחוזים">
+      <output id="guessOut" for="guessIn">85%</output>
+    </div>
+    <button type="button" class="btn" id="guessGo">בדקו</button>
+    <div class="guess-reveal" id="guessReveal" hidden>
+      <div class="chart" id="guessChart"></div>
+      <p data-k="guessText"></p>
+    </div>
+  </figure>
+
+  <nav class="toc" aria-label="הפרקים">
+    <ol>
+      <li><a href="#ch1"><b>מניה אחת, שני חלקים</b><span>מה באמת ממוסה</span></a></li>
+      <li><a href="#ch2"><b>השעון של 24 החודשים</b><span>מתי מניה נכנסת למסלול ההוני</span></a></li>
+      <li><a href="#ch3"><b>מדרגות המס</b><span>למה אותו סכום עולה אחרת בכל שנה</span></a></li>
+      <li><a href="#ch4"><b>מס יסף</b><span>המחיר של שנה גדולה</span></a></li>
+      <li><a href="#ch5"><b>באיזה סדר מוכרים</b><span>הרעיון שחוסך את רוב המס</span></a></li>
+      <li><a href="#ch6"><b>מניה אחת מול העולם</b><span>כמה סיכון להשאיר</span></a></li>
+      <li><a href="#ch7"><b>ההחלטה</b><span>שלוש דרכים סבירות, והשאלות שנשארו</span></a></li>
+    </ol>
+  </nav>
+</section>
+
+<!-- ============ פרק 1 ============ -->
+<article class="chapter" id="ch1">
+  <p class="ch-n">פרק 1</p>
+  <h2>מניה אחת, שני חלקים</h2>
+  <p>מניה שקיבלתם מגוגל במסלול רווח הון של סעיף 102 נמכרת כיחידה אחת, אבל מס הכנסה רואה בה שני חלקים.</p>
+  <p><b class="c-fruit">הרכיב הפירותי</b> הוא מה שהמניה הייתה שווה כשקיבלתם אותה. הוא נחשב חלק מהמשכורת, ולכן ממוסה לפי מדרגות המס, מ-10% ועד 47%, ועוד ביטוח לאומי ומס בריאות. <b class="c-capital">רווח ההון</b> הוא כל מה שהמניה עלתה מאז, וממוסה ב-25%.</p>
+
+  <figure class="fig" id="fig1">
+    <figcaption class="fig-q">כל עמודה היא מניה אחת מכל הענקה. געו בעמודה כדי לפרק אותה.</figcaption>
+    <div class="legend"><span><i class="sw fruit"></i>רכיב פירותי</span><span><i class="sw capital"></i>רווח הון</span></div>
+    <div class="chart" id="chart1"></div>
+    <div class="control">
+      <label for="price1">מחיר המניה היום</label>
+      <input type="range" id="price1" min="100" max="500" step="5">
+      <output id="price1Out"></output>
+    </div>
+    <p class="readout" id="read1" aria-live="polite"></p>
+  </figure>
+
+  <p>הזיזו את המחיר וראו מה קורה: הצהוב לא זז. הרכיב הפירותי נקבע ביום ההענקה ונשאר קבוע, ורק רווח ההון גדל או קטן. לכן בהענקות ישנות, שניתנו כשהמניה הייתה זולה, רוב השווי הוא רווח הון. בהענקות חדשות החלק הפירותי גדול בהרבה.</p>
+  <p class="take"><b>בשורה אחת:</b> אותה מניה, באותו מחיר, משאירה סכום אחר לפי השנה שבה קיבלתם אותה.</p>
+</article>
+
+<!-- ============ פרק 2 ============ -->
+<article class="chapter" id="ch2">
+  <p class="ch-n">פרק 2</p>
+  <h2>השעון של 24 החודשים</h2>
+  <p>החלוקה לשני חלקים מתחילה רק אחרי שעברו 24 חודשים מיום ההענקה. מניה שנמכרת לפני כן ממוסה כולה כמו משכורת, גם החלק שהיה אמור להיות רווח הון.</p>
+
+  <figure class="fig" id="fig2">
+    <figcaption class="fig-q">כל שורה היא הענקה. הקו המקווקו הוא 24 החודשים שלה. גררו את מועד המכירה.</figcaption>
+    <div class="legend"><span><i class="sw wait"></i>עוד לא עברו 24 חודשים</span><span><i class="sw ok"></i>במסלול ההוני</span></div>
+    <div class="chart" id="chart2"></div>
+    <div class="control">
+      <label for="date2">מועד המכירה</label>
+      <input type="range" id="date2" min="0" max="24" step="1">
+      <output id="date2Out"></output>
+    </div>
+    <p class="readout" id="read2" aria-live="polite"></p>
+    <div class="compare" id="cmp2"></div>
+  </figure>
+
+  <p data-k="ch2After"></p>
+  <p class="take"><b>בשורה אחת:</b> לפני שמוכרים, בודקים שעברו 24 חודשים מכל הענקה. כשהמדרגה גבוהה מ-25%, כמו כמעט תמיד כשיש משכורת, ההמתנה חוסכת הרבה.</p>
+</article>
+
+<!-- ============ פרק 3 ============ -->
+<article class="chapter" id="ch3">
+  <p class="ch-n">פרק 3</p>
+  <h2>מדרגות המס</h2>
+  <p>הרכיב הפירותי מצטרף להכנסה מעבודה של אותה שנה, ועולה במדרגות: 10%, 14%, 20%, 31%, 35% ו-47%. המשכורת תופסת קודם את המדרגות הזולות, והרכיב הפירותי נכנס מעליה.</p>
+  <p data-k="ch3Credits"></p>
+
+  <figure class="fig" id="fig3">
+    <figcaption class="fig-q">גובה כל מדרגה הוא שיעור המס עליה. הזיזו את הרכיב הפירותי שנמכר השנה.</figcaption>
+    <div class="legend"><span><i class="sw salary"></i>משכורת</span><span><i class="sw fruit"></i>רכיב פירותי מהמכירה</span><span><i class="sw credit"></i>מכוסה בנקודות זיכוי</span></div>
+    <div class="chart" id="chart3"></div>
+    <div class="control">
+      <label for="fruit3">רכיב פירותי שנמכר השנה</label>
+      <input type="range" id="fruit3" min="0" max="100" step="1">
+      <output id="fruit3Out"></output>
+    </div>
+    <div class="chips" role="group" aria-label="משכורת באותה שנה" id="sal3"></div>
+    <p class="readout" id="read3" aria-live="polite"></p>
+  </figure>
+
+  <p>זו הסיבה שאותו רכיב פירותי זול יותר כשהוא מתחלק על כמה שנים: כל שנה מתחילה מחדש מהמדרגה התחתונה, עם נקודות זיכוי חדשות. ומאותה סיבה, שנה בלי משכורת (אחרי עזיבה, בחופשה ארוכה, בפרישה) היא שנה זולה למכור בה.</p>
+  <p class="take"><b>בשורה אחת:</b> הרכיב הפירותי זול כשהוא מתחלק על כמה שנים, ויקר כשהוא נדחס לשנה אחת או נכנס על משכורת גבוהה.</p>
+</article>
+
+<!-- ============ פרק 4 ============ -->
+<article class="chapter" id="ch4">
+  <p class="ch-n">פרק 4</p>
+  <h2>מס יסף</h2>
+  <p>מעל 721,560 ₪ של הכנסה בשנה נוסף מס יסף: 3% על כל שקל מעל הסף, ועוד 2% על הכנסה הונית שמעליו. כאן הכל נספר יחד: משכורת, רכיב פירותי ורווח הון.</p>
+
+  <figure class="fig" id="fig4">
+    <figcaption class="fig-q">כל ההכנסה של השנה, מול סף מס היסף. הזיזו את סכום המכירה.</figcaption>
+    <div class="legend"><span><i class="sw salary"></i>משכורת</span><span><i class="sw fruit"></i>רכיב פירותי</span><span><i class="sw capital"></i>רווח הון</span><span><i class="sw tax"></i>החלק שמעל הסף</span></div>
+    <div class="chart" id="chart4"></div>
+    <div class="control">
+      <label for="sale4">מכירה ברוטו השנה</label>
+      <input type="range" id="sale4" min="0" max="100" step="1">
+      <output id="sale4Out"></output>
+    </div>
+    <p class="readout" id="read4" aria-live="polite"></p>
+  </figure>
+
+  <p data-k="ch4After"></p>
+  <p class="take"><b>בשורה אחת:</b> שנה גדולה משלמת על הגודל שלה. <span data-k="ch4Take"></span></p>
+</article>
+
+<!-- ============ פרק 5 ============ -->
+<article class="chapter" id="ch5">
+  <p class="ch-n">פרק 5</p>
+  <h2>באיזה סדר מוכרים</h2>
+  <p data-k="ch5Intro"></p>
+  <p>מוכרים קודם את ההענקות הישנות? בשנים הראשונות הרכיב הפירותי קטן, והוא מצטבר לקראת הסוף. מוכרים קודם את החדשות? ההפך. הכלל של RSU Buddy מערבב בכל מכירה שתי הענקות, כך שהחלק הפירותי במכירה שווה לממוצע של כל מה שנשאר. אז גם מה שנשאר שומר על אותו ממוצע, והרכיב הפירותי מתחלק שווה בין השנים בלי לדעת מראש כמה שנים תמכרו.</p>
+
+  <figure class="fig" id="fig5">
+    <figcaption class="fig-q">הרכיב הפירותי שנכנס בכל שנה, כשמוכרים סכום נטו קבוע בשנה עד שהמניות נגמרות (במחיר של היום).</figcaption>
+    <div class="seg" role="radiogroup" aria-label="סדר המכירה" id="strat5">
+      <button type="button" role="radio" data-s="oldest" aria-checked="false">הישנות קודם</button>
+      <button type="button" role="radio" data-s="newest" aria-checked="false">החדשות קודם</button>
+      <button type="button" role="radio" data-s="blend" aria-checked="true">תערובת לפי הממוצע</button>
+    </div>
+    <div class="legend"><span><i class="sw fruit"></i>רכיב פירותי בשנה</span><span><i class="ln credit"></i>מכוסה בנקודות זיכוי</span><span><i class="ln br"></i>סוף מדרגת 14%</span></div>
+    <div class="chart" id="chart5"></div>
+    <div class="control">
+      <label for="need5">נטו בכל שנה</label>
+      <input type="range" id="need5" min="50000" max="400000" step="10000">
+      <output id="need5Out"></output>
+    </div>
+    <table class="mini" id="tab5"></table>
+  </figure>
+
+  <p data-k="ch5After"></p>
+  <p class="take"><b>בשורה אחת:</b> את הרכיב הפירותי אי אפשר להקטין, רק לבחור באיזו שנה הוא ייכנס. כשמחלקים אותו שווה, הוא נשאר במדרגות הזולות.</p>
+
+  <aside class="yours" id="yours">
+    <p class="yours-k" data-k="yoursKicker">עד כאן המספרים של לארה</p>
+    <p data-k="yoursText">כל גרף בסיפור הזה יכול להתחלף למניות שלכם: מספיקים תאריך, כמות ומחיר לכל הענקה. הכל נשאר בדפדפן הזה, ואין הרשמה.</p>
+    <button type="button" class="btn" data-open="drawer">להזין את ההענקות שלי</button>
+  </aside>
+</article>
+
+<!-- ============ פרק 6 ============ -->
+<article class="chapter" id="ch6">
+  <p class="ch-n">פרק 6</p>
+  <h2>מניה אחת מול העולם</h2>
+  <p>עד עכשיו דיברנו על מס. השאלה הגדולה יותר היא כמה מהכסף להשאיר במניה אחת. <span data-k="ch6History"></span></p>
+  <p>אף אחד לא יודע לאן המניה תלך. מה שאפשר לעשות הוא לשאול את השוק: מחירי האופציות על המניה מגלמים תנודתיות של כ-34% בשנה. מזה בונים 2,000 עתידים אפשריים ומשווים בין החזקה במניה לבין קרן מחקה של המדדים העולמיים.</p>
+
+  <figure class="fig" id="fig6">
+    <figcaption class="fig-q">השווי נטו לאורך 10 שנים, ב-2,000 עתידים <span class="sim">מדומים</span>. הזיזו כמה להשאיר במניה.</figcaption>
+    <div class="legend"><span><i class="sw band"></i>8 מכל 10 עתידים</span><span><i class="ln mid"></i>העתיד האמצעי</span><span><i class="ln all"></i>הכל במניה (להשוואה)</span></div>
+    <div class="chart" id="chart6"></div>
+    <div class="control">
+      <label for="keep6">להשאיר במניה</label>
+      <input type="range" id="keep6" min="0" max="100" step="10" value="100">
+      <output id="keep6Out"></output>
+    </div>
+    <div class="stats" id="stats6"></div>
+  </figure>
+
+  <p data-k="ch6After"></p>
+  <p class="take"><b>בשורה אחת:</b> ריכוז במניה אחת לא מבטיח יותר. הוא בעיקר מרחיב את הטווח, לשני הכיוונים. השאלה היא איזה תרחיש רע אתם יכולים להרשות לעצמכם.</p>
+</article>
+
+<!-- ============ פרק 7 ============ -->
+<article class="chapter" id="ch7">
+  <p class="ch-n">פרק 7</p>
+  <h2>ההחלטה</h2>
+  <p>עכשיו, כשהמנגנון ברור, אפשר לדבר על ההחלטה עצמה. הנה שלוש דרכים סבירות. אף אחת מהן לא "הנכונה"; זה תלוי כמה סיכון אתם רוצים לשאת ומה הכסף צריך לעשות בשבילכם.</p>
+
+  <div class="needs">
+    <label>נטו שצריך ב-2027 <input type="number" id="need1" min="0" step="10000" inputmode="numeric"></label>
+    <label>ובכל שנה אחרי כן <input type="number" id="needLater" min="0" step="10000" inputmode="numeric"></label>
+  </div>
+
+  <div class="options" id="options"></div>
+  <p class="note">הטווח: מהעתיד הרע מבין 10 ועד הטוב מבין 10, ב-2,000 עתידים <span class="sim">מדומים</span>, בשקלים של היום ואחרי כל המסים. המס: אם המחיר נשאר כמו היום.</p>
+
+  <section class="ask">
+    <h3>השאלות שכדאי להביא לרואה חשבון</h3>
+    <ol id="questions"></ol>
+  </section>
+
+  <section class="summary" id="summary">
+    <h3>הסיכום שלכם</h3>
+    <div id="sumBody"></div>
+    <div class="actions">
+      <button type="button" class="btn" id="printBtn">הדפסה או PDF</button>
+      <button type="button" class="btn ghost" id="copyBtn">העתקת הסיכום</button>
+    </div>
+    <p class="note" id="copyNote" aria-live="polite"></p>
+  </section>
+
+  <section class="amir">
+    <h3>רוצים לחשוב על זה יחד?</h3>
+    <p>בניתי את RSU Buddy אחרי יותר מעשור בגוגל, כשניסיתי להבין בעצמי מה לעשות עם המניות. אם הסיפור עזר, או אם נשארו שאלות, אשמח לשמוע. כדאי לצרף את הסיכום שלמעלה רק אם אתם רוצים; שום דבר לא נשלח אוטומטית.</p>
+    <div class="actions">
+      <a class="btn" id="mailBtn" href="mailto:rsu@amirnissim.com">לכתוב לאמיר</a>
+      <button type="button" class="btn ghost" id="shareBtn">לשלוח לחבר או חברה מגוגל</button>
+    </div>
+    <p class="note" id="shareNote" aria-live="polite">הקישור לא כולל אף נתון שלכם.</p>
+  </section>
+</article>
+
+<section class="fine" id="fine">
+  <details>
+    <summary>הנחות, מגבלות ומקורות</summary>
+    <ul>
+      <li><b>חוקי המס:</b> מדרגות 2026 (84,120 / 120,720 / 228,000 / 301,200 / 560,280 ₪), נקודת זיכוי 2,904 ₪ לשנה, מס רווח הון 25%, מס יסף 3% מעל 721,560 ₪ ועוד 2% על הכנסה הונית. כל השנים מחושבות לפי כללי 2026, בלי הצמדה.</li>
+      <li><b>ביטוח לאומי ומס בריאות:</b> 12.17% על הרכיב הפירותי עד תקרה שנתית של 622,920 ₪. זה התשלום המלא האפשרי. בפועל הוא תלוי במשכורות ב-12 החודשים האחרונים אצל המעסיק, ולכן אצל רבים הוא נמוך יותר.</li>
+      <li><b>הרכיב הפירותי</b> מחושב כמחיר ההענקה בדולרים כפול שער הדולר בחודש ההענקה, אלא אם הזנתם את הסכום מהנאמן. הנאמן יודע את הסכום המדויק.</li>
+      <li><b>בחירת ההענקות</b> זהה למחשבון של RSU Buddy: תערובת לפי הממוצע, עם תקרה בסוף מדרגת 20%.</li>
+      <li><b>העתידים מדומים.</b> המניה: תשואה צפויה 9.75% בשנה ותנודתיות 34% (התנודתיות המשתמעת במחירי האופציות, נובמבר 2026). הקרן העולמית: תשואה חציונית 7%, תנודתיות 16%, מתאם 0.6 עם המניה. אלה אותן הנחות כמו בכלי "העתיד" של RSU Buddy. 2,000 עתידים, אותו זרע בכל פעם. זו לא תחזית.</li>
+      <li><b>לא נכללים:</b> שינויי שער הדולר, הפסדים לקיזוז, הכנסות של בן או בת זוג, מכירות קודמות באותה שנה, דמי ניהול, ומניות שעוד לא הבשילו.</li>
+      <li><b>מחירי עבר:</b> מחיר הסגירה החודשי של GOOGL, מותאם לפיצול, 2004 עד נובמבר 2026 (אותם נתונים כמו בשאר RSU Buddy).</li>
+      <li><b>פרטיות:</b> אין בעמוד הזה שום קוד מעקב. הנתונים שתזינו נשמרים רק ב-localStorage של הדפדפן הזה, ואפשר למחוק אותם בכל רגע.</li>
+    </ul>
+  </details>
+  <p class="disclaimer">מידע וחישובים בלבד, לא ייעוץ השקעות או מס. לפני מכירה כדאי לאמת את המספרים עם רואה חשבון. האתר אינו קשור לגוגל או ל-Alphabet. לארה ברין היא דמות בדויה.</p>
+  <p class="foot">RSU Buddy · גרסת תצוגה B · <a href="/calculator/">המחשבון המלא</a> · <a href="/about/">אודות ופרטיות</a></p>
+</section>
+</main>
+
+<!-- ============ המספרים שלי ============ -->
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-back" data-close></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <h2 id="drawerTitle">המספרים שלי</h2>
+      <button type="button" class="x" data-close aria-label="סגירה">×</button>
+    </div>
+    <p class="drawer-lead">הכל נשמר רק בדפדפן הזה. את ההענקות מוצאים באתר הנאמן או בפורטל המניות: לכל הענקה תאריך, כמה מניות זמינות היום (הבשילו ולא נמכרו), ומחיר ההענקה בדולרים.</p>
+    <div class="grid2">
+      <label>מחיר מניה ($)<input type="number" id="fPrice" step="any" inputmode="decimal"></label>
+      <label>שער דולר (₪)<input type="number" id="fFx" step="any" inputmode="decimal"></label>
+      <label>משכורת ב-2027 (₪ לשנה)<input type="number" id="fLabor" step="1000" inputmode="numeric"><small>0 אם כבר לא עובדים</small></label>
+      <label>נקודות זיכוי<input type="number" id="fPoints" step="0.25" inputmode="decimal"><small>לתושב 2.25</small></label>
+    </div>
+    <h3>ההענקות</h3>
+    <div class="grants" id="fGrants"></div>
+    <button type="button" class="btn ghost small" id="fAdd">+ הענקה</button>
+    <details class="paste">
+      <summary>הדבקה מגיליון</summary>
+      <p>שורה לכל הענקה: חודש (YYYY-MM), מניות, מחיר ההענקה ($). למשל: <code>2019-03, 100, 58.41</code></p>
+      <textarea id="fPaste" rows="4" dir="ltr" spellcheck="false"></textarea>
+      <button type="button" class="btn ghost small" id="fPasteGo">להוסיף</button>
+    </details>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="drawer-foot">
+      <button type="button" class="btn" id="fSave">להציג את הסיפור עם המספרים שלי</button>
+      <button type="button" class="btn ghost" id="fWipe">מחיקת הנתונים שלי</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/market.js"></script>
+<script src="/assets/data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
