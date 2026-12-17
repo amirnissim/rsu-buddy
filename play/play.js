@@ -15,7 +15,8 @@
   const ils = v => nf.format(Math.round(v)) + ' ₪';
   const ilsK = v => nf.format(Math.round(v / 1000) * 1000) + ' ₪';
   const pct = (v, d = 0) => (v * 100).toFixed(d) + '%';
-  const signed = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 100)) + '%';
+  // עטיפה בכיוון שמאל-לימין, כדי שהסימן יופיע לפני המספר גם בתוך טקסט עברי
+  const signed = v => '\u2066' + (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 100)) + '%\u2069';
   function short(v) {
     if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, '') + ' מיליון';
     return nf.format(Math.round(v / 1000)) + ' אלף';
@@ -69,9 +70,10 @@
       $('start').disabled = true;
       return;
     }
-    $('start').disabled = false;
     const setup = buildSetup();
     const shares = setup.grants.reduce((a, g) => a + g.shares, 0);
+    $('start').disabled = !shares;
+    if (!shares) { h.innerHTML = '<p>בטבלת ההענקות שלכם אין מניות זמינות. <a href="/data/">לעמוד "נתונים"</a></p>'; return; }
     const now = T.todayNet(setup);
     const years = setup.grants.map(g => g.date.slice(0, 4));
     const who = S.who === 'lara'
@@ -135,7 +137,7 @@
     else { const r = S.path.r[S.t]; chg.textContent = signed(r) + ' בשנה'; chg.className = 'chg ' + (r >= 0 ? 'up' : 'down'); }
     renderSpark();
     $('m-head').innerHTML = S.t === 0
-      ? 'ינואר 2027. כל המניות כבר שלכם. מה עושים איתן?'
+      ? 'ינואר 2027. כל המניות כבר שלכם. מה שמוכרים עובר, אחרי מס, לקרן מפוזרת. בסוף העשור סופרים כמה נשאר ביד.'
       : S.mode === 'sim'
         ? `<span class="tag sim">כותרת בדויה</span> ${esc(headline(S.path.r[S.t], S.t))}`
         : `<span class="tag real">אמיתי</span> כך זזה GOOG בשנה הזאת של העשור המסתורי. איזה עשור? בסוף.`;
@@ -230,7 +232,8 @@
 
   function renderMeter(s) {
     const info = T.bracketInfo(S.setup.salary, s.fruit, s.gain, year());
-    const scale = Math.max(info.bands[4].to * 1.12, info.work * 1.08);
+    // מציגים עד קצת אחרי המדרגה הרלוונטית, כדי שהתנועה תהיה גלויה (לא כל הסרגל מדרגות של 35% ו-47%)
+    const scale = Math.max(info.bands[2].to * 1.2, info.work * 1.3);
     const w = v => Math.max(0, Math.min(100, v / scale * 100));
     let html = info.bands.map(b => {
       const from = w(b.from), to = w(Math.min(b.to, scale));
@@ -249,6 +252,7 @@
   }
 
   function commit() {
+    if (!$('answer').hidden) return;
     const n = Number($('d-slider').value), held = totalHeld();
     const { take, s } = previewSale(n);
     take.forEach((k, i) => { S.held[i] -= k; });
@@ -282,6 +286,7 @@
   }
 
   function nextTurn() {
+    if ($('answer').hidden) return;
     $('answer').hidden = true;
     S.t++;
     if (S.t >= 10) { endGame(); return; }
@@ -324,7 +329,8 @@
     renderLuck(R);
     renderLessons(R);
     renderRuleCard(R);
-    $('end-h').focus && $('end-h').setAttribute('tabindex', '-1');
+    $('end-h').setAttribute('tabindex', '-1');
+    $('end-h').focus({ preventScroll: true });
   }
 
   function renderBars(R) {
@@ -337,7 +343,10 @@
         <b class="bar-v">${short(r.v)}</b>
       </div>`).join('') + `<p class="bar-legend"><i></i>הקו: מה שיכולתם לקחת כבר בינואר 2027 (${short(R.now.net)})</p>`;
     const best = rows[0], rank = rows.findIndex(r => r.you) + 1;
-    $('e-bars-say').textContent = best.you
+    const twin = R.here.find(h => Math.abs(h.res.final - R.you.final) < 0.002 * R.you.final);
+    $('e-bars-say').textContent = twin
+      ? `שיחקתם בדיוק כמו "${twin.rule.name}". ${best.you || best.name === twin.rule.name ? 'בעשור הזה זה השאיר הכי הרבה.' : `בעשור הזה "${best.name}" השאיר יותר.`} אבל עשור אחד הוא לא מבחן: בואו נראה 1,000.`
+      : best.you
       ? 'בעשור הזה עשיתם יותר מכל ארבעת הכללים. עכשיו השאלה: זה בגלל ההחלטות או בגלל העשור?'
       : `בעשור הזה "${best.name}" השאיר הכי הרבה. אתם במקום ה-${rank} מתוך 5. אבל עשור אחד הוא לא מבחן: בואו נראה 1,000.`;
   }
@@ -394,6 +403,7 @@
     const rest = held.map((h, i) => h - take1[i]);
     const s2 = T.sale(setup.grants, rest, setup.priceILS, T.START_YEAR + 1, setup.salary);
     const saving = R.now.tax - (s1.tax + s2.tax);
+    R.splitSaving = saving;
     const spread = R.rep.you.p90 - R.rep.you.p10;
     L.push(['המס זז באלפים. השוק זז במאות אלפים.',
       `אם מוכרים הכל, פריסה על שנתיים במקום שנה אחת חוסכת כאן כ-${ilsK(Math.max(0, saving))} במס (באותו מחיר). הפער בין עשור רע לעשור טוב, עם אותן החלטות שלכם: ${short(spread)} ₪. ` +
@@ -403,7 +413,7 @@
     const hold = R.rep.rules.find(r => r.rule.id === 'hold');
     const under = hold.sorted.filter(x => x < R.now.net).length / hold.sorted.length;
     L.push(['מניה אחת היא הימור, גם כשהיא טובה.',
-      `בסוף העשור ${Math.round(end * 100)}% מהכסף שלכם (לפני מס) עדיין היה ב-GOOG. במודל, מי שהחזיקו הכל סיימו ב-${Math.round(under * 100)}% מהעשורים עם פחות ממה שיכלו לקחת ביד כבר היום, אבל בעשורים הטובים הגיעו הכי רחוק. זה המחיר של ריכוז: טווח רחב מאוד.`]);
+      (end < 0.005 ? 'מכרתם את כל המניות, אז הסיכון של מניה אחת ירד לאפס. מנגד, ויתרתם על העשורים הגדולים שלה, לפחות בחלקם. במודל,' : `בסוף העשור ${Math.round(end * 100)}% מהכסף שלכם (לפני מס) עדיין היה ב-GOOG. במודל,`) + ` מי שהחזיקו הכל סיימו ב-${Math.round(under * 100)}% מהעשורים עם פחות ממה שיכלו לקחת ביד כבר היום, אבל בעשורים הטובים הגיעו הכי רחוק. זה המחיר של ריכוז: טווח רחב מאוד.`]);
     // 3. הרכיב הפירותי
     const fruitShare = R.now.fruit / R.now.value;
     const maxFruit = Math.max(0, ...S.sales.map(s => s.fruit));
@@ -438,9 +448,9 @@
     const share = total / start;
     if (y1 >= 0.9) return { id: 'rip', title: 'קורעים את הפלסטר', rule: 'מוכרים הכל בבת אחת, משלמים את המס, ומפזרים את הכסף.', share, years, mean, y1 };
     if (share < 0.1) return { id: 'hold', title: 'נאמנים למניה', rule: 'לא מוכרים. כמעט כל ההון נשאר ב-GOOG.', share, years, mean, y1 };
+    if (years >= 6 && cv < 0.5) return { id: 'drip', title: 'טפטוף קבוע', rule: `מוכרים כ-${nf.format(Math.round(mean / 5) * 5 || Math.round(mean))} מניות כמעט בכל שנה, בלי להסתכל על המחיר.`, share, years, mean, y1 };
     if (corr !== null && corr <= -0.4 && years >= 2) return { id: 'flee', title: 'מוכרים כשכואב', rule: 'מוכרים יותר אחרי שנה רעה, ומחזיקים אחרי שנה טובה.', share, years, mean, y1 };
     if (corr !== null && corr >= 0.4 && years >= 2) return { id: 'profit', title: 'מממשים בעליות', rule: 'מוכרים יותר אחרי שנה טובה, ומחכים אחרי שנה רעה.', share, years, mean, y1 };
-    if (years >= 4 && cv < 0.6) return { id: 'drip', title: 'טפטוף קבוע', rule: `מוכרים כ-${nf.format(Math.round(mean / 5) * 5 || Math.round(mean))} מניות בכל שנה, בלי להסתכל על המחיר.`, share, years, mean, y1 };
     if (first3 >= 0.8) return { id: 'fast', title: 'פורסים מהר', rule: 'מוכרים את רוב המניות בשלוש השנים הראשונות, בכמה מנות.', share, years, mean, y1 };
     return { id: 'mixed', title: 'חצי-חצי', rule: `מוכרים בהדרגה כ-${Math.round(share * 100)}% מהמניות לאורך העשור, ושומרים את השאר.`, share, years, mean, y1 };
   }
@@ -457,19 +467,32 @@
     const f = TAX.brackets, setup = S.setup, items = [];
     const avgFrac = S.fractions.filter(x => x > 0);
     const meanFrac = avgFrac.reduce((a, b) => a + b, 0) / Math.max(1, avgFrac.length);
-    if (A.id === 'drip') items.push(`בכל ינואר: למכור כ-${nf.format(Math.round(A.mean))} מניות.`);
+    if (A.id === 'drip') items.push(`בכל ינואר: למכור כ-${nf.format(Math.round(A.mean / 5) * 5 || Math.round(A.mean))} מניות.`);
     else if (A.id === 'rip') items.push('השנה: למכור את כל המניות שעברו 24 חודשים.');
     else if (A.id === 'hold') items.push('בכל ינואר: להחליט מראש מה יגרום לכם למכור (מחיר, צורך בכסף, אחוז מההון), ולכתוב את זה.');
     else items.push(`בכל ינואר: למכור כ-${Math.round(meanFrac * 100)}% ממה שנשאר, עד שנשאר כמה שהחלטתם להשאיר.`);
     if (A.id !== 'hold') items.push('למכור מכל ההענקות שעברו 24 חודשים באופן יחסי, כדי שהרכיב הפירותי של כל מכירה יהיה ממוצע.');
     const top20 = 228000;
-    if (setup.salary < top20) items.push(`לבדוק שהרכיב הפירותי${setup.salary ? ' ועוד המשכורת' : ''} לא עוברים ${ils(top20)} בשנה (סוף מדרגת 20%, ערכי 2026).`);
-    else items.push(`לזכור שהמשכורת כבר במדרגה גבוהה: כל רכיב פירותי ימוסה לפחות ב-${Math.round(T.bracketInfo(setup.salary, 0, 0, 2027).rate * 100)}%, ועוד ביטוח לאומי.`);
+    if (A.id === 'rip') {
+      const sv = S.result && S.result.splitSaving;
+      if (sv > 1000) items.push(`אם אפשר לחכות כמה חודשים: לחלק את המכירה לשתי שנות מס (למשל דצמבר וינואר). אצלכם זה חוסך כ-${ilsK(sv)}.`);
+    } else if (A.id === 'hold') { /* אין מכירות: המדרגות לא רלוונטיות עדיין */ }
+    else if (setup.salary < top20) items.push(setup.salary
+      ? `לבדוק שהרכיב הפירותי ועוד המשכורת לא עוברים ${ils(top20)} בשנה (סוף מדרגת 20%, ערכי 2026).`
+      : `לבדוק שהרכיב הפירותי של השנה לא עובר ${ils(top20)} (סוף מדרגת 20%, ערכי 2026).`);
+    else items.push(`לזכור שהמשכורת כבר במדרגה גבוהה: כל רכיב פירותי ימוסה לפחות ב-${Math.round(T.bracketInfo(setup.salary, 0, 0, 2027).rate * 100)}%, ועוד ביטוח לאומי עד התקרה.`);
     if (S.sales.some((s, t) => T.bracketInfo(setup.salary, s.fruit, s.gain, T.START_YEAR + t).surtax) || A.id === 'rip')
       items.push(`לשים לב לסף מס היסף: ${ils(TAX.surtaxThreshold)} הכנסה בשנה, כולל רווח ההון. מעליו עוד 3%.`);
     if (A.id !== 'hold') items.push('להעביר את הכסף נטו לקרן מפוזרת, לא להשאיר בעו"ש.');
     items.push('פעם בשנה: כמה אחוז מכל ההון שלכם ב-GOOG? אם יותר ממה שהחלטתם, למכור עוד.');
     return items;
+  }
+
+  function statsLine(A, R) {
+    if (A.share === 0) return 'לא מכרתם אף מניה. בסוף העשור כל ההון היה ב-GOOG.';
+    const yrs = A.years === 1 ? 'בשנה אחת' : `ב-${A.years} שנים מתוך 10`;
+    const g = Math.round(R.you.googShare * 100);
+    return `מכרתם ${Math.round(A.share * 100)}% מהמניות, ${yrs}. ` + (g ? `בסוף העשור ${g}% מההון ב-GOOG.` : 'בסוף העשור לא נשארו מניות GOOG.');
   }
 
   function renderRuleCard(R) {
@@ -480,16 +503,16 @@
     S.ruleText = [
       'כרטיס הכלל שלי · עשר שנים בעשר דקות',
       A.title, A.rule, '',
-      `מכרתי ${Math.round(A.share * 100)}% מהמניות, ב-${A.years} שנים מתוך 10.`,
-      '', 'בכל שנה:', ...items.map(i => '☐ ' + i), '',
+      statsLine(A, R),
+      '', A.id === 'rip' ? 'הצ\'קליסט:' : 'בכל שנה:', ...items.map(i => '☐ ' + i), '',
       'RSU Buddy · משחק ללימוד, לא ייעוץ',
     ].join('\n');
     $('rule-card').innerHTML = `
       <header class="rc-head"><span class="rc-k">כרטיס הכלל שלי</span><span class="rc-date">${esc(date)}</span></header>
       <h3 class="rc-title">${esc(A.title)}</h3>
       <p class="rc-rule">${esc(A.rule)}</p>
-      <p class="rc-stats">מכרתם ${Math.round(A.share * 100)}% מהמניות, ב-${A.years} שנים מתוך 10. בסוף העשור ${Math.round(R.you.googShare * 100)}% מההון ב-GOOG.</p>
-      <h4>בכל שנה</h4>
+      <p class="rc-stats">${statsLine(A, R)}</p>
+      <h4>${A.id === 'rip' ? 'הצ\'קליסט' : 'בכל שנה'}</h4>
       <ul class="rc-list">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
       <p class="rc-hint">במודל, בעשורים הרעים (1 מתוך 10) הכי הרבה נשאר עם "${esc(best10.rule.name)}": ${short(best10.p10)} ₪. זה ממצא של המשחק, לא המלצה.</p>
       <footer class="rc-foot">${esc(whoLine)} · RSU Buddy · משחק ללימוד, לא ייעוץ השקעות או מס</footer>`;
