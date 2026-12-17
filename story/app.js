@@ -83,7 +83,7 @@
   bidiFix(document.querySelector('main'));
 
   /* ---------------- tiny SVG helpers ---------------- */
-  function svgEl(w, h) { return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="${NS}" role="img">`; }
+  function svgEl(w, h, label) { return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="${NS}" role="img" aria-label="${esc(label || 'גרף')}">`; }
   /* o.anchor is visual: 'start' = the text's left edge sits at x, 'end' = its right edge does (also for RTL text). */
   const T = (x, y, txt, o = {}) => `<text x="${x}" y="${y}" font-size="${o.size || 12}" fill="${o.fill || '#4d473d'}" text-anchor="${o.dir === 'rtl' && o.anchor !== 'middle' && o.anchor ? (o.anchor === 'start' ? 'end' : 'start') : (o.anchor || 'middle')}" font-weight="${o.weight || 400}" direction="${o.dir || 'ltr'}"${o.halo ? ' stroke="#fffdf8" stroke-width="3.5" paint-order="stroke"' : ''}>${txt}</text>`;
   const widthOf = el => Math.max(280, Math.round(el.clientWidth || 600));
@@ -119,7 +119,7 @@
     if ($('#guessReveal').hidden) return;
     const one = E.planEqual(H, 1).total, best = BEST.best;
     const el = $('#guessChart'), Wd = widthOf(el), Hh = 128, x0 = 8, x1 = Wd - 8;
-    let s = svgEl(Wd, Hh);
+    let s = svgEl(Wd, Hh, 'השוואת נטו מול הניחוש');
     const xr = v => x1 - (x1 - x0) * v / V;   // right to left, like the text
     const row = (y, net, label, col) => {
       s += `<rect x="${xr(net)}" y="${y}" width="${x1 - xr(net)}" height="18" fill="${col}" rx="2"/>`;
@@ -154,11 +154,11 @@
     const P = c.price1 * H.fx, gs = H.grants, el = $('#chart1');
     const Wd = widthOf(el), Hh = 230, x0 = 34, x1 = Wd - 4, y0 = 26, y1 = Hh - 28;
     const n = gs.length, bw = (x1 - x0) / n, w = Math.min(46, bw * 0.72);
-    let s = svgEl(Wd, Hh);
+    let s = svgEl(Wd, Hh, 'רכיב פירותי ורווח הון בכל הענקה');
     [0, .25, .5, .75, 1].forEach(v => { const y = y1 - (y1 - y0) * v; s += `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="${C.rule2}"/>` + T(x0 - 5, y + 4, v * 100 + '%', { anchor: 'end', size: 11, fill: C.ink3 }); });
     gs.forEach((g, i) => {
       const r = Math.min(g.fps, P) / P, cx = x0 + bw * i + bw / 2, yF = y1 - (y1 - y0) * r, sel = i === c.sel1;
-      s += `<g class="bar1" data-i="${i}" style="cursor:pointer"><rect x="${cx - bw / 2}" y="${y0 - 20}" width="${bw}" height="${y1 - y0 + 44}" fill="transparent"/>`;
+      s += `<g class="bar1" data-i="${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="הענקת ${g.label}" aria-pressed="${sel}"><rect x="${cx - bw / 2}" y="${y0 - 20}" width="${bw}" height="${y1 - y0 + 44}" fill="transparent"/>`;
       s += `<rect x="${cx - w / 2}" y="${y0}" width="${w}" height="${Math.max(0, yF - y0 - 1)}" fill="${C.capital}" opacity="${sel ? 1 : .55}" rx="3"/>`;
       s += `<rect x="${cx - w / 2}" y="${yF + 1}" width="${w}" height="${Math.max(0, y1 - yF - 1)}" fill="${C.fruit}" opacity="${sel ? 1 : .55}" rx="3"/>`;
       if (sel) s += `<rect x="${cx - w / 2 - 3}" y="${y0 - 3}" width="${w + 6}" height="${y1 - y0 + 6}" fill="none" stroke="${C.ink}" stroke-width="1.5" rx="4"/>`;
@@ -168,7 +168,10 @@
     });
     s += '</svg>';
     el.innerHTML = s;
-    el.querySelectorAll('.bar1').forEach(b => b.addEventListener('click', () => { c.sel1 = +b.dataset.i; renderCh1(); }));
+    el.querySelectorAll('.bar1').forEach(b => {
+      b.addEventListener('click', () => { c.sel1 = +b.dataset.i; renderCh1(); });
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.sel1 = +b.dataset.i; renderCh1(); el.querySelector(`.bar1[data-i="${c.sel1}"]`).focus(); } });
+    });
     const g = gs[c.sel1], fr = Math.min(g.fps, P), cap = P - fr;
     const other = gs[c.sel1 === n - 1 ? 0 : n - 1];
     const ofr = Math.min(other.fps, P);
@@ -191,7 +194,7 @@
     const Wd = widthOf(el), rowH = Math.max(13, Math.min(20, 220 / gs.length)), x0 = 40, x1 = Wd - 6, y0 = 26;
     const Hh = y0 + rowH * gs.length + 26;
     const x = t => x0 + (x1 - x0) * (t - first) / (last - first);
-    let s = svgEl(Wd, Hh) + `<defs>${HATCH('h2', '#b8ad97', C.card)}</defs>`;
+    let s = svgEl(Wd, Hh, 'ציר הזמן של 24 החודשים לכל הענקה') + `<defs>${HATCH('h2', '#b8ad97', C.card)}</defs>`;
     for (let yr = Math.ceil(first); yr <= last; yr++) {
       if ((yr % 2 && Wd < 520) || yr < first) continue;
       s += `<line x1="${x(yr)}" x2="${x(yr)}" y1="${y0 - 4}" y2="${Hh - 22}" stroke="${C.rule2}"/>` + T(x(yr), Hh - 8, yr, { size: 11, fill: C.ink3 });
@@ -261,7 +264,7 @@
     const xMax = Math.max(330000, (L + F) * 1.12, 250000);
     const Wd = widthOf(el), Hh = 220, x0 = 6, x1 = Wd - 34, y0 = 22, y1 = Hh - 26;
     const x = v => x1 - (x1 - x0) * Math.min(v, xMax) / xMax, y = r => y1 - (y1 - y0) * r / 0.5;   // income grows right to left
-    let s = svgEl(Wd, Hh) + `<defs>${HATCH('h3', '#7a7264', '')}</defs>`;
+    let s = svgEl(Wd, Hh, 'מדרגות המס והרכיב הפירותי') + `<defs>${HATCH('h3', '#7a7264', '')}</defs>`;
     [0.1, 0.2, 0.3, 0.4, 0.5].forEach(r => { s += `<line x1="${x0}" x2="${x1}" y1="${y(r)}" y2="${y(r)}" stroke="${C.rule2}"/>` + T(x1 + 5, y(r) + 4, r * 100 + '%', { anchor: 'start', size: 10.5, fill: C.ink3 }); });
     const box = (u, v, rate, fill, op = 1) => { if (v > u) s += `<rect x="${x(v) + 1}" y="${y(rate)}" width="${Math.max(0, x(u) - x(v) - 1)}" height="${y1 - y(rate)}" fill="${fill}" opacity="${op}"/>`; };
     let lo = 0;
@@ -303,7 +306,7 @@
     const total = L + r.F + r.G, xMax = Math.max(Th * 1.35, total * 1.06);
     const Wd = widthOf(el), Hh = 110, x0 = 6, x1 = Wd - 6, yb = 40, bh = 30;
     const x = v => x1 - (x1 - x0) * v / xMax;   // income grows from right to left, like the Hebrew text
-    let s = svgEl(Wd, Hh) + `<defs>${HATCH('h4', C.tax, '#f0d6cf')}</defs>`;
+    let s = svgEl(Wd, Hh, 'סך ההכנסה מול סף מס היסף') + `<defs>${HATCH('h4', C.tax, '#f0d6cf')}</defs>`;
     let at = 0;
     const seg = (v, fill, label) => { if (v <= 0) return; s += `<rect x="${x(at + v) + 1}" y="${yb}" width="${Math.max(0, x(at) - x(at + v) - 1)}" height="${bh}" fill="${fill}"><title>${label}: ${ILS(v)}</title></rect>`; at += v; };
     seg(L, C.salary, 'משכורת'); seg(r.F, C.fruit, 'רכיב פירותי'); seg(r.G, C.capital, 'רווח הון');
@@ -342,7 +345,7 @@
     const Wd = widthOf(el), Hh = 210, x0 = 40, x1 = Wd - 6, y0 = 14, y1 = Hh - 26;
     const n = Math.max(rows.length, 1), bw = (x1 - x0) / n, w = Math.min(40, bw * 0.66);
     const y = v => y1 - (y1 - y0) * Math.min(v, yMax) / yMax;
-    let s = svgEl(Wd, Hh);
+    let s = svgEl(Wd, Hh, 'רכיב פירותי בכל שנה');
     const tick = yMax > 300000 ? 100000 : yMax > 120000 ? 50000 : 20000;
     for (let v = 0; v <= yMax; v += tick) s += `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="${C.rule2}"/>` + T(x0 - 5, y(v) + 4, AX(v), { anchor: 'end', size: 10.5, fill: C.ink3 });
     rows.forEach((r, i) => {
@@ -353,7 +356,6 @@
     });
     if (cc > 0 && cc < yMax) s += `<line x1="${x0}" x2="${x1}" y1="${y(cc)}" y2="${y(cc)}" stroke="${C.ink3}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
     if (b14 > 0 && b14 < yMax) s += `<line x1="${x0}" x2="${x1}" y1="${y(b14)}" y2="${y(b14)}" stroke="${C.tax}" stroke-width="1.6" stroke-dasharray="2 3"/>`;
-    s += T(x1, y0 - 2, 'המספר האדום: מס הכנסה על הרכיב הפירותי באותה שנה', { anchor: 'end', size: 10.5, fill: C.ink3, dir: 'rtl' });
     s += '</svg>';
     el.innerHTML = s;
     const best = Object.keys(STRAT).reduce((a, k) => plans[k].total.tax < plans[a].total.tax ? k : a, 'blend');
@@ -407,7 +409,7 @@
     const yMax = Math.max(...qa.map(v => v.p90)) * 1.04;
     const Wd = widthOf(el), Hh = 250, x0 = 44, x1 = Wd - 8, y0 = 12, y1 = Hh - 26, yrs = FUT.years;
     const x = t => x0 + (x1 - x0) * t / yrs, y = v => y1 - (y1 - y0) * v / yMax;
-    let s = svgEl(Wd, Hh);
+    let s = svgEl(Wd, Hh, 'טווח השווי לאורך 10 שנים, מדומה');
     const tick = yMax > 6e6 ? 2e6 : yMax > 3e6 ? 1e6 : 5e5;
     for (let v = 0; v <= yMax; v += tick) s += `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="${C.rule2}"/>` + T(x0 - 5, y(v) + 4, AX(v), { anchor: 'end', size: 10.5, fill: C.ink3 });
     for (let t = 0; t <= yrs; t += (Wd < 480 ? 2 : 1)) s += T(x(t), y1 + 15, 2026 + t, { size: 10.5, fill: C.ink3 });
@@ -467,6 +469,12 @@
   function drawOptions(defs) {
     const hasSim = defs.every(d => d.sim);
     const max = hasSim ? Math.max(...defs.map(d => d.sim.p90)) * 1.05 : 1;
+    const taxes = defs.map(d => d.flat.taxMedian + d.flat.deferredMedian), tSpread = Math.max(...taxes) - Math.min(...taxes);
+    if (hasSim) {
+      const h = defs[0].sim, a = defs[2].sim;
+      bind('ch7After', (tSpread < 0.05 * Math.max(...taxes) ? `שימו לב לשורה הראשונה: <b>סך המס כמעט זהה בשלוש הדרכים</b> (הפרש של ${ILS(tSpread)}), כי בכולן מוכרים בסוף את כל המניות בקצב שנשאר במדרגות הזולות. מה שבאמת משתנה הוא הטווח: ` : `סך המס שונה בין הדרכים ב-${ILS(tSpread)}, בעיקר בגלל שנים שבהן נדחסת מכירה גדולה. אבל ההבדל הגדול באמת הוא בטווח: `) +
+        `בהשארה במניה, הרע מבין 10 הוא ${KM(h.p10)} והטוב ${KM(h.p90)}; בפיזור מלא, ${KM(a.p10)} ו-${KM(a.p90)}. הבחירה היא בין שני הטווחים האלה, לא בין מסים.`);
+    }
     $('#options').innerHTML = defs.map(d => {
       let range = '<p class="note">מחשבים 2,000 עתידים…</p>';
       if (hasSim) {
@@ -475,14 +483,16 @@
           `<rect x="${x(r.p10)}" y="8" width="${Math.max(2, x(r.p90) - x(r.p10))}" height="12" fill="${C.band}" rx="3"/>` +
           `<rect x="${x(r.p25)}" y="8" width="${Math.max(2, x(r.p75) - x(r.p25))}" height="12" fill="${C.band2}" rx="2"/>` +
           `<line x1="${x(r.p50)}" x2="${x(r.p50)}" y1="4" y2="24" stroke="${C.ink}" stroke-width="2.5"/>` +
-          `<text x="${x(r.p10)}" y="33" font-size="10" fill="${C.ink3}" text-anchor="middle">${AX(r.p10)}</text><text x="${x(r.p90)}" y="33" font-size="10" fill="${C.ink3}" text-anchor="middle">${AX(r.p90)}</text></svg>` +
-          `<p class="note" style="margin:2px 0 0">אמצע: <b>${KM(r.p50)}</b> · רע מבין 10: ${KM(r.p10)} · טוב מבין 10: ${KM(r.p90)}${r.shortRate > 0.005 ? ` · ב-${PCT(r.shortRate)} מהעתידים הכסף לא מספיק להוצאות` : ''}</p>`;
+          `<text x="${x(r.p10)}" y="33" font-size="10" fill="${C.ink3}" text-anchor="middle">${AX(r.p10)}</text><text x="${x(r.p90)}" y="33" font-size="10" fill="${C.ink3}" text-anchor="middle">${AX(r.p90)}</text></svg>` ;
       }
+      const tot = d.flat.taxMedian + d.flat.deferredMedian;
+      const rows = hasSim ? `<dt>הרע מבין 10</dt><dd>${KM(d.sim.p10)}</dd><dt>האמצעי</dt><dd>${KM(d.sim.p50)}</dd><dt>הטוב מבין 10</dt><dd>${KM(d.sim.p90)}</dd>` +
+        (d.sim.shortRate > 0.005 ? `<dt>הכסף לא מספיק להוצאות</dt><dd>${PCT(d.sim.shortRate)}</dd>` : '') : '';
       return `<div class="opt"><h4>${d.title}</h4><p class="what">${d.what}</p>` +
-        `<dl><dt>מס על המכירות בתוכנית</dt><dd>${ILS(d.flat.taxMedian)}</dd>` +
-        (d.flat.deferredMedian > 1 ? `<dt>ועוד מס כשיימכר מה שנשאר</dt><dd>${ILS(d.flat.deferredMedian)}</dd>` : '') +
+        `<dl><dt>סך המס, במחיר של היום</dt><dd>${ILS(tot)}</dd>` +
+        (d.flat.deferredMedian > 1 ? `<dt>מתוכו נדחה עד שתמכרו</dt><dd>${ILS(d.flat.deferredMedian)}</dd>` : '') +
         `<dt>החלק במניה אחרי 5 שנים</dt><dd>${hasSim ? PCT(d.sim.googShare5) : '…'}</dd></dl>` +
-        `<div class="range"><p class="note" style="margin:6px 0 0">בעוד 10 שנים, נטו <span class="sim">מדומה</span></p>${range}</div>` +
+        `<div class="range"><p class="note" style="margin:8px 0 0">בעוד 10 שנים, נטו <span class="sim">מדומה</span></p>${hasSim ? range : '<p class="note">מחשבים 2,000 עתידים…</p>'}<dl>${rows}</dl></div>` +
         `<p class="good">${d.good}</p></div>`;
     }).join('');
   }
@@ -561,7 +571,12 @@
   let rz = null, lastW = window.innerWidth;
   window.addEventListener('resize', () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(() => { renderGuess(); renderCh1(); renderCh2(); renderCh3(); renderCh4(); renderCh5(); renderCh6(); }, 150); });
   const bar = $('#progress');
-  window.addEventListener('scroll', () => { const h = document.documentElement; bar.style.width = (100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + '%'; }, { passive: true });
+  const chs = $$('.chapter'), mastCh = $('#mastCh');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement; bar.style.width = (100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + '%';
+    let cur = 0; chs.forEach((c, i) => { if (c.getBoundingClientRect().top < 140) cur = i + 1; });
+    mastCh.hidden = !cur; if (cur) mastCh.textContent = `פרק ${cur}/7`;
+  }, { passive: true });
 
   /* ======================================================================
      The drawer: entering the reader's own grants
@@ -644,4 +659,6 @@
   });
 
   renderAll(true);
+  // charts change the page height once drawn: land on the chapter a shared link points to
+  if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(() => t.scrollIntoView(), 60); }
 })();

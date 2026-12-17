@@ -38,3 +38,28 @@ answer for Lara (100,000 ₪ net in July 2027 → 127,440 ₪ gross, 27,440 ₪ 
 Checked after the round: no console errors on desktop or phone; no horizontal scroll at 390 px;
 the drawer flow (paste five grants with a 480K salary, save, reload) keeps the reader's numbers in
 `localStorage` only (`rsu-buddy-data-v1`, `rsu-buddy-story-v1`).
+
+## Round 2
+
+**What I saw**
+
+| As | Finding | Severity |
+|---|---|---|
+| First-time user | Ch. 7 made the reader add two tax rows to compare options. The single most useful lesson of the page (total tax is about the same in all three; the difference is risk) was left for the reader to discover | High |
+| First-time user | The 10-year ranges were squeezed into one line ("middle: … · bad 1 in 10: … · good 1 in 10: …") that broke badly in RTL on a phone | Medium |
+| First-time user | A long phone scroll with no sense of where I am, besides a thin bar | Medium |
+| Designer | Ch. 5's "the red number is income tax" caption floated over the plot in tiny type | Low |
+| Engineer | Charts had `role=img` with no label; ch. 1's bars were mouse/touch only | Medium |
+| Engineer | A link to `#ch3` landed in the wrong place: charts render after load and push content down; on a phone the taller masthead also covered the heading | Low |
+| Engineer | Print: checked, 8 A4 pages, controls and drawer hidden, summary included. No change needed | – |
+
+**What changed**
+
+- Ch. 7 cards show one "total tax at today's price" row, with "of which deferred until you sell" underneath, then the 10-year range as three labelled rows (bad 1 in 10, middle, good 1 in 10).
+- A sentence under the cards, computed: when total tax differs by less than 5% it says so and puts the two ranges side by side ("the choice is between these ranges, not between taxes"); otherwise it names the tax gap.
+- Masthead shows "פרק 3/7" while reading.
+- Ch. 5 legend carries the red-number key; the in-chart caption is gone.
+- Every chart SVG has an `aria-label`; ch. 1 bars are focusable buttons (Enter/Space).
+- Hash links re-scroll after the charts draw; larger scroll padding on phones.
+
+Checked after the round: no console errors at either size; drawer flow passes again.

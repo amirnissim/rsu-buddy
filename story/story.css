@@ -42,6 +42,7 @@ b { font-weight: 700; }
 .mast { position: sticky; top: 0; z-index: 20; background: rgba(247, 243, 234, .96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
 .mast-in { max-width: 1080px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 12px; font-family: var(--sans); }
 .mast-title { font: 700 17px/1.2 var(--serif); text-decoration: none; white-space: nowrap; }
+.mast-ch { font: 600 12px/1 var(--sans); color: var(--tax); margin-left: 6px; }
 .mast-sum { margin: 0; font-size: 14px; color: var(--ink-2); flex: 1; text-align: center; white-space: nowrap; }
 .mast-sum b { color: var(--ink); }
 .mast-sum .dot { color: var(--ink-3); margin: 0 4px; }
@@ -51,6 +52,7 @@ b { font-weight: 700; }
 .progress { height: 3px; background: transparent; }
 .progress i { display: block; height: 100%; width: 0; background: var(--fruit); transition: width .1s linear; }
 @media (max-width: 620px) {
+  html { scroll-padding-top: 104px; }
   .mast-in { flex-wrap: wrap; gap: 4px 10px; padding: 6px 12px; }
   .mast-title { font-size: 15px; flex: 1; }
   .mast-sum { order: 3; flex-basis: 100%; text-align: right; font-size: 13px; }
@@ -167,6 +169,8 @@ table.mini tr.on td { font-weight: 700; background: var(--paper); }
 .opt dl { margin: 4px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 13.5px; }
 .opt dt { color: var(--ink-2); } .opt dd { margin: 0; font-weight: 700; text-align: left; direction: ltr; }
 .opt .range { margin-top: 6px; }
+.opt .range dl { margin-top: 2px; }
+#ch7 > p[data-k] { margin-top: 16px; }
 .opt .good { font-size: 13px; color: var(--ink-2); line-height: 1.45; margin: 4px 0 0; border-top: 1px dashed var(--rule); padding-top: 6px; }
 .ask ol { padding-right: 22px; margin: 0; font-size: 17px; }
 .ask li { margin-bottom: 8px; }
